@@ -1,0 +1,239 @@
+@model List<QLCuaHangQuanAo.Models.KhachHang>
+@{
+    ViewData["Title"] = "Quản Lý Khách Hàng";
+    int tongKhach = Model?.Count ?? 0;
+    int khachVip = Model?.Count(k => k.DiemTichLuy >= 200) ?? 0;
+    int tongDiem = Model?.Sum(k => k.DiemTichLuy) ?? 0;
+}
+
+<!-- HEADER TIÊU ĐỀ & NÚT TẠO MỚI -->
+<div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
+            <i class="bi bi-people-fill fs-4"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold text-dark mb-1">Quản Lý Hồ Sơ Khách Hàng</h4>
+            <p class="text-muted small mb-0">Lưu trữ thông tin khách hàng, phân hạng thành viên VIP và theo dõi lịch sử tích lũy điểm thưởng</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success px-3 py-2 fw-semibold d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemKhachHang">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Thêm Khách Hàng Mới</span>
+        </button>
+    </div>
+</div>
+
+<!-- THỐNG KÊ NHANH (CARDS 2026) -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-4">
+        <div class="card p-3 border-0 shadow-sm bg-white rounded-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-semibold text-uppercase">Tổng Khách Hàng</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">@tongKhach</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-4">
+                    <i class="bi bi-people fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-4">
+        <div class="card p-3 border-0 shadow-sm bg-white rounded-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-semibold text-uppercase">Thành Viên VIP (&ge;200đ)</span>
+                    <h3 class="fw-bold text-warning mt-1 mb-0">@khachVip</h3>
+                </div>
+                <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-4">
+                    <i class="bi bi-award fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-4">
+        <div class="card p-3 border-0 shadow-sm bg-white rounded-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-semibold text-uppercase">Tổng Điểm Tích Lũy</span>
+                    <h3 class="fw-bold text-success mt-1 mb-0">@tongDiem.ToString("N0") <span class="fs-6 fw-normal text-muted">điểm</span></h3>
+                </div>
+                <div class="bg-success bg-opacity-10 text-success p-3 rounded-4">
+                    <i class="bi bi-stars fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- THANH TÌM KIẾM -->
+<div class="card p-3 border-0 shadow-sm rounded-4 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-12 col-md-9">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control bg-light border-0 py-2" placeholder="Tìm theo họ tên, số điện thoại hoặc email khách hàng..." />
+            </div>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-funnel me-1"></i> Tìm Kiếm
+            </button>
+            <a asp-action="Index" class="btn btn-light border py-2" title="Tải lại">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- DANH SÁCH KHÁCH HÀNG -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary small text-uppercase fw-semibold">
+                <tr>
+                    <th class="ps-4 py-3">Khách Hàng</th>
+                    <th class="py-3">Số Điện Thoại</th>
+                    <th class="py-3">Email</th>
+                    <th class="py-3">Hạng Thành Viên</th>
+                    <th class="text-center py-3">Điểm Thưởng</th>
+                    <th class="text-center py-3">Số Hóa Đơn</th>
+                    <th class="text-end pe-4 py-3">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var kh in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); font-size: 1.1rem;">
+                                        @(string.IsNullOrWhiteSpace(kh.HoTen) ? "K" : kh.HoTen.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div>
+                                        <a asp-action="ChiTiet" asp-route-id="@kh.MaKhachHang" class="fw-bold text-dark text-decoration-none hover-primary">
+                                            @kh.HoTen
+                                        </a>
+                                        <div class="text-muted small">
+                                            <i class="bi bi-geo-alt me-1"></i>@(string.IsNullOrWhiteSpace(kh.DiaChi) ? "Chưa cập nhật" : kh.DiaChi)
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                <span class="fw-semibold text-primary">@kh.SoDienThoai</span>
+                            </td>
+                            <td class="py-3 text-secondary small">
+                                @(string.IsNullOrWhiteSpace(kh.Email) ? "-" : kh.Email)
+                            </td>
+                            <td class="py-3">
+                                @if (kh.DiemTichLuy >= 400)
+                                {
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 fw-bold">
+                                        <i class="bi bi-gem me-1"></i> VIP Kim Cương
+                                    </span>
+                                }
+                                else if (kh.DiemTichLuy >= 200)
+                                {
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1 fw-bold">
+                                        <i class="bi bi-award-fill me-1"></i> VIP Vàng
+                                    </span>
+                                }
+                                else if (kh.DiemTichLuy >= 100)
+                                {
+                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-1 fw-semibold">
+                                        <i class="bi bi-star-fill me-1"></i> VIP Bạc
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-light text-secondary border px-3 py-1">
+                                        Thành viên
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center py-3">
+                                <span class="fw-bold fs-6 text-dark">@kh.DiemTichLuy</span>
+                                <span class="text-muted small">đ</span>
+                            </td>
+                            <td class="text-center py-3">
+                                <span class="badge bg-secondary-subtle text-secondary px-2 py-1">
+                                    @(kh.HoaDons?.Count ?? 0) đơn
+                                </span>
+                            </td>
+                            <td class="text-end pe-4 py-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="ChiTiet" asp-route-id="@kh.MaKhachHang" class="btn btn-outline-primary" title="Xem hồ sơ & Lịch sử mua hàng">
+                                        <i class="bi bi-eye-fill me-1"></i> Hồ sơ
+                                    </a>
+                                    @if (User.IsInRole("Admin") && (kh.HoaDons == null || !kh.HoaDons.Any()) && kh.SoDienThoai != "0000000000")
+                                    {
+                                        <form asp-action="Xoa" asp-route-id="@kh.MaKhachHang" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa khách hàng này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-person-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                            Không tìm thấy dữ liệu khách hàng nào phù hợp!
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL THÊM KHÁCH HÀNG MỚI -->
+<div class="modal fade" id="modalThemKhachHang" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="TaoMoi" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark">
+                        <i class="bi bi-person-plus text-primary me-2"></i>Thêm Khách Hàng Mới
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Họ Và Tên Khách Hàng <span class="text-danger">*</span></label>
+                        <input type="text" name="HoTen" required class="form-control rounded-3 py-2" placeholder="VD: Nguyễn Thị Lan..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Số Điện Thoại <span class="text-danger">*</span></label>
+                        <input type="tel" name="SoDienThoai" required class="form-control rounded-3 py-2" placeholder="VD: 0988112233" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Địa Chỉ Email</label>
+                        <input type="email" name="Email" class="form-control rounded-3 py-2" placeholder="VD: lan.nguyen@gmail.com" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Địa Chỉ Nhận Hàng</label>
+                        <input type="text" name="DiaChi" class="form-control rounded-3 py-2" placeholder="Số nhà, tên đường, quận/huyện..." />
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4 fw-semibold">Lưu Khách Hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using QLCuaHangQuanAo.Models;
+
+namespace QLCuaHangQuanAo.DAL
+{
+    public class SanPhamDAL
+    {
+        private readonly QLCuaHangQuanAoDbContext _context;
+
+        public SanPhamDAL(QLCuaHangQuanAoDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<SanPhamViewModel>> LayDanhSachSanPhamAsync(string? tuKhoa = null, int? maDanhMuc = null, int? maThuongHieu = null)
+        {
+            var query = _context.SanPhams
+                .Include(s => s.DanhMuc)
+                .Include(s => s.ThuongHieu)
+                .Include(s => s.BienTheSanPhams)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                tuKhoa = tuKhoa.Trim().ToLower();
+                query = query.Where(s => s.TenSanPham.ToLower().Contains(tuKhoa) || s.MaSPCode.ToLower().Contains(tuKhoa));
+            }
+
+            if (maDanhMuc.HasValue && maDanhMuc.Value > 0)
+            {
+                query = query.Where(s => s.MaDanhMuc == maDanhMuc.Value);
+            }
+
+            if (maThuongHieu.HasValue && maThuongHieu.Value > 0)
+            {
+                query = query.Where(s => s.MaThuongHieu == maThuongHieu.Value);
+            }
+
+            var list = await query.OrderByDescending(s => s.MaSanPham).ToListAsync();
+
+            return list.Select(s => new SanPhamViewModel
+            {
+                MaSanPham = s.MaSanPham,
+                MaSPCode = s.MaSPCode,
+                TenSanPham = s.TenSanPham,
+                MaDanhMuc = s.MaDanhMuc,
+                TenDanhMuc = s.DanhMuc?.TenDanhMuc,
+                MaThuongHieu = s.MaThuongHieu,
+                TenThuongHieu = s.ThuongHieu?.TenThuongHieu,
+                GiaNhap = s.GiaNhap,
+                GiaBan = s.GiaBan,
+                HinhAnh = s.HinhAnh,
+                MoTa = s.MoTa,
+                TrangThai = s.TrangThai,
+                TongSoLuongTon = s.BienTheSanPhams.Sum(b => b.SoLuongTon),
+                BienThes = s.BienTheSanPhams.ToList()
+            }).ToList();
+        }
+
+        public async Task<SanPham?> LayTheoIdAsync(int id)
+        {
+            return await _context.SanPhams
+                .Include(s => s.DanhMuc)
+                .Include(s => s.ThuongHieu)
+                .Include(s => s.BienTheSanPhams)
+                .FirstOrDefaultAsync(s => s.MaSanPham == id);
+        }
+
+        public async Task<bool> ThemSanPhamAsync(SanPham sp, List<BienTheSanPham>? bienThes = null)
+        {
+            using var trans = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                _context.SanPhams.Add(sp);
+                await _context.SaveChangesAsync();
+
+                if (bienThes != null && bienThes.Any())
+                {
+                    foreach (var bt in bienThes)
+                    {
+                        bt.MaSanPham = sp.MaSanPham;
+                        _context.BienTheSanPhams.Add(bt);
+                    }
+                    await _context.SaveChangesAsync();
+                }
+
+                await trans.CommitAsync();
+                return true;
+            }
+            catch
+            {
+                await trans.RollbackAsync();
+                return false;
+            }
+        }
+
+        public async Task<bool> CapNhatSanPhamAsync(SanPham sp)
+        {
+            var existing = await _context.SanPhams.FindAsync(sp.MaSanPham);
+            if (existing == null) return false;
+
+            existing.TenSanPham = sp.TenSanPham;
+            existing.MaDanhMuc = sp.MaDanhMuc;
+            existing.MaThuongHieu = sp.MaThuongHieu;
+            existing.GiaNhap = sp.GiaNhap;
+            existing.GiaBan = sp.GiaBan;
+            existing.MoTa = sp.MoTa;
+            existing.TrangThai = sp.TrangThai;
+            if (!string.IsNullOrEmpty(sp.HinhAnh))
+            {
+                existing.HinhAnh = sp.HinhAnh;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> XoaSanPhamAsync(int id)
+        {
+            var sp = await _context.SanPhams.FindAsync(id);
+            if (sp == null) return false;
+
+            _context.SanPhams.Remove(sp);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        // ================= BIẾN THỂ =================
+        public async Task<bool> ThemBienTheAsync(BienTheSanPham bt)
+        {
+            _context.BienTheSanPhams.Add(bt);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> CapNhatBienTheAsync(BienTheSanPham bt)
+        {
+            var existing = await _context.BienTheSanPhams.FindAsync(bt.MaBienThe);
+            if (existing == null) return false;
+
+            existing.KichThuoc = bt.KichThuoc;
+            existing.MauSac = bt.MauSac;
+            existing.SoLuongTon = bt.SoLuongTon;
+            existing.Barcode = bt.Barcode;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> XoaBienTheAsync(int maBienThe)
+        {
+            var bt = await _context.BienTheSanPhams.FindAsync(maBienThe);
+            if (bt == null) return false;
+
+            _context.BienTheSanPhams.Remove(bt);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<BienTheSanPham?> LayBienTheTheoIdAsync(int maBienThe)
+        {
+            return await _context.BienTheSanPhams
+                .Include(b => b.SanPham)
+                .FirstOrDefaultAsync(b => b.MaBienThe == maBienThe);
+        }
+    }
+}

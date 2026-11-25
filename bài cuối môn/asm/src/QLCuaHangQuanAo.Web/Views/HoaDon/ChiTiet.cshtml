@@ -1,0 +1,129 @@
+@model QLCuaHangQuanAo.Models.HoaDon
+@{
+    ViewData["Title"] = "Chi Tiết Hóa Đơn #" + Model.SoHoaDon;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold text-dark mb-0">Hóa Đơn: @Model.SoHoaDon</h3>
+        <p class="text-muted small mb-0">Thời gian tạo: @Model.NgayTao.ToString("dd/MM/yyyy HH:mm:ss")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="InHoaDon" asp-route-id="@Model.MaHoaDon" target="_blank" class="btn btn-outline-primary">
+            <i class="bi bi-printer me-1"></i> In Hóa Đơn
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            &larr; Quay lại danh sách
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-4">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Thông Tin Giao Dịch</h6>
+            <div class="mb-2">
+                <span class="text-muted small">Thu ngân phục vụ:</span>
+                <div class="fw-semibold">@(Model.NguoiDung != null ? Model.NguoiDung.HoTen : "-")</div>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small">Phương thức thanh toán:</span>
+                <div class="fw-semibold text-primary">@Model.PhuongThucThanhToan</div>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small">Trạng thái:</span>
+                <div><span class="badge bg-success-subtle text-success">@Model.TrangThai</span></div>
+            </div>
+            <div>
+                <span class="text-muted small">Ghi chú đơn hàng:</span>
+                <div class="text-secondary small fst-italic">@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Thông Tin Khách Hàng</h6>
+            @if (Model.KhachHang != null)
+            {
+                <div class="mb-2">
+                    <span class="text-muted small">Họ và tên:</span>
+                    <div class="fw-semibold">@Model.KhachHang.HoTen</div>
+                </div>
+                <div class="mb-2">
+                    <span class="text-muted small">Số điện thoại:</span>
+                    <div class="fw-semibold">@Model.KhachHang.SoDienThoai</div>
+                </div>
+                <div class="mb-2">
+                    <span class="text-muted small">Địa chỉ:</span>
+                    <div class="text-secondary small">@(Model.KhachHang.DiaChi ?? "Tại quầy")</div>
+                </div>
+                <div>
+                    <span class="text-muted small">Điểm tích lũy hiện tại:</span>
+                    <div class="fw-bold text-warning">@Model.KhachHang.DiemTichLuy điểm</div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted my-auto">Khách vãng lai mua trực tiếp tại quầy.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card p-3 h-100 bg-light border-0">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Thanh Toán</h6>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Tổng tiền hàng:</span>
+                <span class="fw-semibold">@Model.TongTienHang.ToString("N0") đ</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Chiết khấu / Giảm giá:</span>
+                <span class="text-danger">-@Model.GiamGia.ToString("N0") đ</span>
+            </div>
+            <hr />
+            <div class="d-flex justify-content-between">
+                <span class="fw-bold fs-6">TỔNG THANH TOÁN:</span>
+                <span class="fw-bold fs-5 text-danger">@Model.TongThanhToan.ToString("N0") đ</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mt-4">
+    <h6 class="fw-bold text-dark mb-3">Danh Mục Sản Phẩm Đã Mua</h6>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Tên Sản Phẩm Quần Áo</th>
+                    <th>Biến Thể (Size / Màu)</th>
+                    <th class="text-center">Số Lượng</th>
+                    <th class="text-end">Đơn Giá</th>
+                    <th class="text-end">Thành Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int stt = 1; }
+                @foreach (var ct in Model.ChiTietHoaDons)
+                {
+                    <tr>
+                        <td class="text-center">@(stt++)</td>
+                        <td class="fw-semibold">
+                            @(ct.BienTheSanPham?.SanPham?.TenSanPham ?? "Sản phẩm")
+                            <div class="text-muted small">Mã: @ct.BienTheSanPham?.SanPham?.MaSPCode</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">Size @ct.BienTheSanPham?.KichThuoc</span>
+                            <span class="badge bg-light text-dark border">@ct.BienTheSanPham?.MauSac</span>
+                        </td>
+                        <td class="text-center fw-bold">@ct.SoLuong</td>
+                        <td class="text-end">@ct.DonGia.ToString("N0") đ</td>
+                        <td class="text-end fw-bold text-dark">@ct.ThanhTien.ToString("N0") đ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

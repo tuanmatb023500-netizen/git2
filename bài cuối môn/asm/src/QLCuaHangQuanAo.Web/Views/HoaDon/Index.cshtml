@@ -1,0 +1,165 @@
+@model List<QLCuaHangQuanAo.Models.HoaDon>
+@{
+    ViewData["Title"] = "Quản Lý Hóa Đơn Bán Hàng";
+    int tongDon = Model?.Count ?? 0;
+    decimal tongDoanhThu = Model?.Sum(x => x.TongThanhToan) ?? 0;
+    decimal tongGiamGia = Model?.Sum(x => x.GiamGia) ?? 0;
+    int donTienMat = Model?.Count(x => x.PhuongThucThanhToan == "Tiền mặt") ?? 0;
+    int donQR = tongDon - donTienMat;
+}
+
+<!-- BANNER TIÊU ĐỀ -->
+<div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
+            <i class="bi bi-receipt-cutoff fs-4"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold text-dark mb-1">Danh Sách Hóa Đơn Bán Hàng</h4>
+            <p class="text-muted small mb-0">Tra cứu giao dịch theo thời gian, xem chi tiết mặt hàng và in lại hóa đơn cho khách</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="ThongKe" asp-action="XuatBaoCaoExcel" class="btn btn-outline-success bg-white fw-semibold">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất Excel
+            </a>
+        }
+        @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
+        {
+            <a asp-controller="BanHang" asp-action="Index" class="btn btn-success fw-semibold shadow-sm">
+                <i class="bi bi-cart-plus me-1"></i> Bán đơn mới (POS)
+            </a>
+        }
+    </div>
+</div>
+
+<!-- 4 THẺ KPI HÓA ĐƠN -->
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Số Hóa Đơn</div>
+                <div class="fw-bold fs-4 text-primary mt-1">@tongDon <span class="fs-6 fw-normal text-muted">đơn</span></div>
+            </div>
+            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3"><i class="bi bi-receipt fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Tiền Thực Thu</div>
+                <div class="fw-bold fs-4 text-success mt-1">@tongDoanhThu.ToString("N0") <span class="fs-6 fw-normal text-muted">đ</span></div>
+            </div>
+            <div class="p-2 bg-success bg-opacity-10 text-success rounded-3"><i class="bi bi-cash-stack fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Chiết Khấu / Giảm</div>
+                <div class="fw-bold fs-4 text-danger mt-1">@tongGiamGia.ToString("N0") <span class="fs-6 fw-normal text-muted">đ</span></div>
+            </div>
+            <div class="p-2 bg-danger bg-opacity-10 text-danger rounded-3"><i class="bi bi-percent fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tiền Mặt / VietQR</div>
+                <div class="fw-bold fs-4 text-dark mt-1">@donTienMat <span class="text-muted fs-6">/</span> <span class="text-info">@donQR</span></div>
+            </div>
+            <div class="p-2 bg-info bg-opacity-10 text-info rounded-3"><i class="bi bi-qr-code-scan fs-4"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- BỘ LỌC TÌM KIẾM -->
+<div class="card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+            <label class="form-label small text-secondary">Từ ngày</label>
+            <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small text-secondary">Đến ngày</label>
+            <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label small text-secondary">Từ khóa</label>
+            <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control form-control-sm" placeholder="Tìm theo số HĐ, tên khách, số ĐT..." />
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i> Lọc</button>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- BẢNG HÓA ĐƠN -->
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Số HĐ</th>
+                    <th>Ngày Bán</th>
+                    <th>Khách Hàng</th>
+                    <th>Thu Ngân</th>
+                    <th>Tổng Tiền</th>
+                    <th>Giảm Giá</th>
+                    <th>Thanh Toán</th>
+                    <th>Phương Thức</th>
+                    <th class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@item.SoHoaDon</td>
+                            <td>@item.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @if (item.KhachHang != null)
+                                {
+                                    <div class="fw-semibold">@item.KhachHang.HoTen</div>
+                                    <div class="text-muted small">@item.KhachHang.SoDienThoai</div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Khách vãng lai</span>
+                                }
+                            </td>
+                            <td>@(item.NguoiDung != null ? item.NguoiDung.HoTen : "-")</td>
+                            <td>@item.TongTienHang.ToString("N0") đ</td>
+                            <td class="text-danger">-(@item.GiamGia.ToString("N0") đ)</td>
+                            <td class="fw-bold text-success fs-6">@item.TongThanhToan.ToString("N0") đ</td>
+                            <td>
+                                <span class="badge @(item.PhuongThucThanhToan == "Tiền mặt" ? "bg-success-subtle text-success" : "bg-info-subtle text-info")">
+                                    @item.PhuongThucThanhToan
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="ChiTiet" asp-route-id="@item.MaHoaDon" class="btn btn-sm btn-light border text-primary" title="Xem chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="InHoaDon" asp-route-id="@item.MaHoaDon" class="btn btn-sm btn-light border text-secondary" title="In hóa đơn">
+                                    <i class="bi bi-printer"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">Không tìm thấy hóa đơn nào trong khoảng thời gian đã chọn!</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

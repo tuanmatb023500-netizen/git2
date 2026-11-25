@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VirtualFit: Spatial Try-On</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --MH: min(78vh, 62vw);
+  --CW: min(14.8vw, 33vh);
+  --room: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080623_c94c85a3-23d5-4a0c-afff-41be1b5b8191.png&w=2400&q=85");
+  --model: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080717_e02cb856-b812-4c9b-9b86-8a741c7f65eb.png&w=2688&q=85");
+  --garm: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080719_f5a4cca2-cf42-4957-ab3b-ddec34d2b71a.png&w=2048&q=85");
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: #e9e4dc;
+  color: #fff;
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+@media (pointer: fine) {
+  html, body, button {
+    cursor: none;
+  }
+}
+
+.room {
+  position: fixed;
+  inset: -3%;
+  z-index: 1;
+  background: var(--room) center / cover no-repeat;
+  filter: blur(2.5px) saturate(1.05);
+  transform: scale(1.08);
+  will-change: transform;
+}
+
+.room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 50% 45%, rgba(255,252,246,.10), rgba(40,30,20,.16));
+}
+
+.ghost {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: calc(50% - var(--MH) * .42);
+  transform: translate(-50%, 0);
+  font-weight: 900;
+  font-size: calc(var(--MH) * .42);
+  line-height: .8;
+  letter-spacing: -.04em;
+  color: rgba(255,255,255,.3);
+  -webkit-text-stroke: 1px rgba(255,255,255,.35);
+  text-shadow: 0 1px 0 rgba(255,255,255,.35);
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.ghost span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.glass {
+  background: linear-gradient(155deg, rgba(250,248,245,.30), rgba(150,144,136,.20) 48%, rgba(205,200,192,.24));
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -1px 0 rgba(255,255,255,.12),
+    0 20px 50px -24px rgba(40,30,20,.45);
+}
+
+.tabs {
+  position: fixed;
+  left: 50%;
+  top: 4.2vh;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border-radius: 999px;
+  gap: 2px;
+  max-width: calc(100vw - 24px);
+}
+
+.t-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 4px 14px -6px rgba(0,0,0,.3);
+  transition: transform .6s var(--ease), width .6s var(--ease);
+  pointer-events: none;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 14px;
+  color: rgba(30,30,32,.72);
+  white-space: nowrap;
+  transition: color .3s var(--ease);
+}
+
+.tab.on {
+  color: #111;
+}
+
+.rail {
+  position: fixed;
+  left: max(18px, 1.8vw);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 10px;
+  border-radius: 999px;
+}
+
+.r-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(30,30,32,.8);
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+
+.r-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.r-btn.on {
+  background: rgba(255,255,255,.9);
+  color: #111;
+}
+
+.r-btn:not(.on):hover {
+  background: rgba(255,255,255,.35);
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  touch-action: pan-y;
+}
+
+.arc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.card {
+  position: absolute;
+  width: var(--CW);
+  height: calc(var(--CW) * 1.42);
+  left: calc(var(--CW) * -.5);
+  top: calc(var(--CW) * -.71);
+  border-radius: 22px;
+  overflow: hidden;
+  will-change: transform, opacity, filter;
+}
+
+.card .g {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 5%;
+  height: 66%;
+  background-image: var(--garm);
+  background-repeat: no-repeat;
+  background-size: 320% 212.5%;
+  filter: drop-shadow(0 14px 14px rgba(40,30,20,.22));
+  pointer-events: none;
+}
+
+.card .cn {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 17%;
+  text-align: center;
+  font-weight: 500;
+  font-size: calc(var(--CW) * .068);
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0,0,0,.18);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.card .cp {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 7%;
+  text-align: center;
+  font-weight: 700;
+  font-size: calc(var(--CW) * .095);
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0,0,0,.18);
+  pointer-events: none;
+}
+
+.card .sheen {
+  position: absolute;
+  inset: -25%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.model {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: var(--MH);
+  aspect-ratio: 524 / 1360;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.m-fig {
+  position: absolute;
+  inset: 0;
+  background-image: var(--model);
+  background-repeat: no-repeat;
+  background-size: 513% 111.76%;
+  background-position-y: 100%;
+  will-change: clip-path, transform;
+}
+
+#mCur {
+  opacity: 0;
+}
+
+#mNext {
+  clip-path: inset(0 0 100% 0);
+}
+
+.model .grid {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255,255,255,.22) 5px 6px);
+  mix-blend-mode: screen;
+  clip-path: inset(0 0 100% 0);
+  -webkit-mask-image: var(--model);
+  mask-image: var(--model);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 513% 111.76%;
+  mask-size: 513% 111.76%;
+  -webkit-mask-position: var(--mp, 0.37%) 100%;
+  mask-position: var(--mp, 0.37%) 100%;
+}
+
+.model .scan {
+  position: absolute;
+  left: -14%;
+  width: 128%;
+  top: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff 18%, #fff 82%, transparent);
+  box-shadow:
+    0 0 18px 4px rgba(255,255,255,.75),
+    0 0 60px 10px rgba(190,225,255,.45);
+  opacity: 0;
+  transform: scaleX(.2);
+  will-change: top, transform, opacity;
+}
+
+.model .scan::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--MH) * .12);
+  background: linear-gradient(to top, rgba(220,238,255,.32), transparent);
+  pointer-events: none;
+}
+
+.arr {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #222;
+  transition: transform .25s var(--ease), background .25s var(--ease);
+}
+
+.arr:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.arr:active {
+  transform: translateY(-50%) scale(.95);
+}
+
+.arr svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arr.prev {
+  left: calc(max(18px, 1.8vw) + 76px);
+}
+
+.arr.next {
+  right: max(18px, 1.8vw);
+}
+
+.buy {
+  position: fixed;
+  left: 50%;
+  bottom: 4.6vh;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(640px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 12px 22px 12px 12px;
+  border-radius: 24px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0,0,0,.18);
+}
+
+.thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.3);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.thumb-g {
+  position: absolute;
+  inset: 6px;
+  background-image: var(--garm);
+  background-repeat: no-repeat;
+  background-size: 320% 212.5%;
+  will-change: transform;
+}
+
+.b-info {
+  flex: 1;
+  min-width: 110px;
+}
+
+.ln {
+  position: relative;
+  height: 1.15em;
+  line-height: 1.15;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ln span {
+  display: block;
+  will-change: transform;
+}
+
+.b-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.b-price {
+  font-weight: 500;
+  font-size: 14px;
+  opacity: .9;
+  margin-top: 4px;
+}
+
+.b-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.b-lbl {
+  font-weight: 500;
+  font-size: 12px;
+  opacity: .85;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.22);
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  transition: transform .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+}
+
+.chip.on {
+  background: #fff;
+  color: #111;
+  text-shadow: none;
+}
+
+.chip:active {
+  transform: scale(.9);
+}
+
+.b-col {
+  min-width: 132px;
+}
+
+.dots {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 30px;
+}
+
+.dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transition: box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+
+.dot.on {
+  box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 0 0 4px rgba(0,0,0,.12);
+}
+
+.cur {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  z-index: 100;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity .25s var(--ease);
+}
+
+@media (pointer: coarse) {
+  .cur {
+    display: none;
+  }
+}
+
+.cur.vis {
+  opacity: 1;
+}
+
+.c-press {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform .5s var(--ease);
+}
+
+.cur.down .c-press {
+  transform: scale(1.05);
+}
+
+.c-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.95);
+  background: rgba(255,255,255,.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px -8px rgba(0,0,0,.35);
+  transition: transform .5s var(--ease), background .5s var(--ease);
+}
+
+.c-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .4s var(--ease), opacity .4s var(--ease);
+}
+
+.c-txt {
+  position: absolute;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  transform: scale(.5);
+  opacity: 0;
+  transition: transform .45s var(--ease), opacity .45s var(--ease);
+}
+
+.c-try {
+  color: #111;
+}
+
+.c-drag {
+  color: #fff;
+}
+
+.cur.try .c-ring {
+  transform: scale(1.5);
+  background: rgba(255,255,255,.92);
+}
+
+.cur.try .c-dot,
+.cur.drag .c-dot {
+  transform: scale(0);
+  opacity: 0;
+}
+
+.cur.try .c-try {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.cur.drag .c-ring {
+  transform: scale(1.2);
+}
+
+.cur.drag .c-drag {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.cur.btn .c-ring {
+  transform: scale(.6);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --MH: min(62vh, 128vw);
+    --CW: min(30vw, 170px);
+  }
+
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+
+  .rail {
+    left: 10px;
+    top: auto;
+    bottom: calc(4.6vh + 150px);
+    transform: none;
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .r-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .arr {
+    display: none;
+  }
+
+  .buy {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    padding: 12px 16px;
+  }
+
+  .b-info {
+    flex: 1 1 calc(100% - 88px);
+  }
+
+  .b-sec {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-pill, .tab, .r-btn, .chip, .dot, .c-ring, .c-dot, .c-txt, .c-press {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="room" id="room" aria-hidden="true"></div>
+
+<div class="ghost" id="ghost" aria-hidden="true">
+  <span>F</span><span>I</span><span>T</span>
+</div>
+
+<nav class="tabs glass" id="tabs" aria-label="Categories">
+  <div class="t-pill" id="tPill"></div>
+  <button class="tab on" type="button">Tops</button>
+  <button class="tab" type="button">Bottoms</button>
+  <button class="tab" type="button">Outerwear</button>
+  <button class="tab" type="button">Shoes</button>
+  <button class="tab" type="button">Accessories</button>
+</nav>
+
+<aside class="rail glass" aria-label="Tools">
+  <button class="r-btn on" type="button" aria-label="Try-on">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M16.2 3.5a1 1 0 0 0-.8-.4h-1.1a2.3 2.3 0 0 1-4.6 0H8.6a1 1 0 0 0-.8.4L3.3 8.8a1 1 0 0 0 .2 1.4l2.4 1.8a1 1 0 0 0 1.3-.1L8.5 10v9.5a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V10l1.3 1.9a1 1 0 0 0 1.3.1l2.4-1.8a1 1 0 0 0 .2-1.4l-4.5-5.3Z"/>
+    </svg>
+  </button>
+  <button class="r-btn" type="button" aria-label="Cart">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 7h12l-1 12H7L6 7Z"/>
+      <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+    </svg>
+  </button>
+  <button class="r-btn" type="button" aria-label="Calendar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5" width="16" height="15" rx="2.5"/>
+      <path d="M8 3v4M16 3v4M4 10h16"/>
+    </svg>
+  </button>
+  <button class="r-btn" type="button" aria-label="Profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8.5" r="3.5"/>
+      <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/>
+    </svg>
+  </button>
+</aside>
+
+<main class="stage" id="stage" aria-label="Garment carousel">
+  <div class="arc" id="arc"></div>
+</main>
+
+<div class="model" id="model" aria-hidden="true">
+  <div class="m-fig" id="mCur"></div>
+  <div class="m-fig" id="mNext"></div>
+  <div class="grid" id="mGrid"></div>
+  <div class="scan" id="mScan"></div>
+</div>
+
+<button class="arr prev glass" id="prevBtn" type="button" aria-label="Previous garment">
+  <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+</button>
+<button class="arr next glass" id="nextBtn" type="button" aria-label="Next garment">
+  <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+</button>
+
+<section class="buy glass" id="buy" aria-label="Selected garment details">
+  <div class="thumb">
+    <div class="thumb-g" id="bThumb"></div>
+  </div>
+  <div class="b-info">
+    <div class="ln b-name" id="bName"><span></span></div>
+    <div class="ln b-price" id="bPrice"><span></span></div>
+  </div>
+  <div class="b-sec">
+    <span class="b-lbl">Size</span>
+    <div class="chips" id="bSizes">
+      <button class="chip" type="button">S</button>
+      <button class="chip on" type="button">M</button>
+      <button class="chip" type="button">L</button>
+      <button class="chip" type="button">XL</button>
+    </div>
+  </div>
+  <div class="b-sec">
+    <div class="ln b-lbl b-col" id="bCol"><span></span></div>
+    <div class="dots" id="bDots"></div>
+  </div>
+</section>
+
+<div class="cur" id="cur" aria-hidden="true">
+  <div class="c-press">
+    <div class="c-ring"></div>
+  </div>
+  <div class="c-dot"></div>
+  <span class="c-txt c-try">TRY ON</span>
+  <span class="c-txt c-drag">DRAG</span>
+</div>
+
+<script>
+const ITEMS=[
+  {n:"Basic T-shirt", p:45,  g:[1.14,3.06],  m:.37,   c:[["White","#f4f2ee"],["Ash","#c9c7c2"],["Charcoal","#3b3c3f"],["Navy","#27324d"]]},
+  {n:"Basic Sweater", p:105, g:[49.7,1.39],  m:25.0,  c:[["White","#f6f4ef"],["Oat","#ddd3c2"],["Sage","#b9c2ae"],["Black","#1f1f21"]]},
+  {n:"Linen Shirt",   p:95,  g:[98.2,3.33],  m:49.86, c:[["White","#f7f6f1"],["Sand","#d9ccb4"],["Sky","#bcd0e2"],["Olive","#717556"]]},
+  {n:"Grey Hoodie",   p:110, g:[1.14,93.3],  m:74.77, c:[["Heather","#a9a9a8"],["Bone","#e6e1d6"],["Forest","#33463a"],["Black","#1f1f21"]]},
+  {n:"Ringer Tee",    p:55,  g:[49.7,95.3],  m:99.35, c:[["White / Black","#f4f2ee"],["Cream / Navy","#efe6d3"],["Grey / Red","#c9c7c2"],["White / Green","#e9efe8"]]},
+];
+
+const TOTAL_CARDS = 10;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+
+const roomEl = $('room');
+const ghostEl = $('ghost');
+const ghostLetters = Array.from(ghostEl.querySelectorAll('span'));
+const tabsEl = $('tabs');
+const tPill = $('tPill');
+const tabBtns = Array.from(tabsEl.querySelectorAll('.tab'));
+const stageEl = $('stage');
+const arcEl = $('arc');
+const modelEl = $('model');
+const mCur = $('mCur');
+const mNext = $('mNext');
+const mGrid = $('mGrid');
+const mScan = $('mScan');
+const bThumb = $('bThumb');
+const bName = $('bName');
+const bPrice = $('bPrice');
+const bSizes = $('bSizes');
+const bCol = $('bCol');
+const bDots = $('bDots');
+const curEl = $('cur');
+
+const mod = (n, m) => ((n % m) + m) % m;
+
+// Build 10 arc cards (2 copies of the 5 items)
+const cards = [];
+for (let i = 0; i < TOTAL_CARDS; i++) {
+  const item = ITEMS[i % 5];
+  const el = document.createElement('div');
+  el.className = 'card glass';
+  el.dataset.idx = i;
+  el.innerHTML = `
+    <div class="g" style="background-position:${item.g[0]}% ${item.g[1]}%"></div>
+    <div class="cn">${item.n}</div>
+    <div class="cp">$${item.p}</div>
+    <div class="sheen"></div>
+  `;
+  const sheen = el.querySelector('.sheen');
+  el.addEventListener('pointerenter', () => {
+    if (reduceMotion) return;
+    sheen.getAnimations().forEach((a) => a.cancel());
+    sheen.animate(
+      [{ transform: 'translateX(-130%)' }, { transform: 'translateX(130%)' }],
+      { duration: 1000, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    );
+  });
+  arcEl.appendChild(el);
+  cards.push({ el, seed: i * 1.37 });
+}
+
+// Layout & responsive metrics
+let W = window.innerWidth;
+let H = window.innerHeight;
+let isPhone = W <= 767;
+let XS = [];
+
+function updateTabPill() {
+  const activeTab = tabsEl.querySelector('.tab.on') || tabBtns[0];
+  tPill.style.width = `${activeTab.offsetWidth}px`;
+  tPill.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+}
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  isPhone = W <= 767;
+  const cw = isPhone ? Math.min(W * 0.30, 170) : Math.min(W * 0.148, H * 0.33);
+  document.documentElement.style.setProperty('--CW', `${cw.toFixed(2)}px`);
+  const ratios = isPhone
+    ? [0, 0.36, 0.5, 0.56, 0.6, 0.62]
+    : [0, 0.215, 0.345, 0.432, 0.49, 0.52];
+  XS = ratios.map((r) => r * W);
+  updateTabPill();
+}
+
+window.addEventListener('resize', resize);
+resize();
+
+function xAt(a) {
+  const clamped = Math.max(0, Math.min(5, a));
+  const i = Math.floor(clamped);
+  const f = clamped - i;
+  const i1 = Math.min(5, i + 1);
+  return XS[i] + (XS[i1] - XS[i]) * f;
+}
+
+// Rolling text helper for buy card
+function rollText(container, newText, immediate = false) {
+  const curSpan = container.querySelector('span:last-child');
+  if (curSpan && curSpan.textContent === newText) return;
+  if (immediate || reduceMotion || !curSpan || !curSpan.textContent) {
+    container.innerHTML = `<span>${newText}</span>`;
+    return;
+  }
+  container.getAnimations({ subtree: true }).forEach((a) => a.finish());
+  const oldSpan = container.querySelector('span:last-child');
+  const nextSpan = document.createElement('span');
+  nextSpan.textContent = newText;
+  nextSpan.style.position = 'absolute';
+  nextSpan.style.left = '0';
+  nextSpan.style.top = '0';
+  container.appendChild(nextSpan);
+
+  const opts = { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' };
+  oldSpan.animate([{ transform: 'translateY(0%)' }, { transform: 'translateY(-110%)' }], opts);
+  const anim = nextSpan.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0%)' }], opts);
+  anim.onfinish = () => {
+    nextSpan.style.position = '';
+    nextSpan.style.left = '';
+    nextSpan.style.top = '';
+    while (container.childNodes.length > 1) {
+      container.removeChild(container.firstChild);
+    }
+  };
+}
+
+let shownOutfit = -1;
+let scanAnims = [];
+
+function updateBuyCard(item, firstLoad = false) {
+  rollText(bName, item.n, firstLoad);
+  rollText(bPrice, `$${item.p}`, firstLoad);
+  rollText(bCol, `Color · ${item.c[0][0]}`, firstLoad);
+
+  bThumb.style.backgroundPosition = `${item.g[0]}% ${item.g[1]}%`;
+  if (!firstLoad && !reduceMotion) {
+    bThumb.getAnimations().forEach((a) => a.cancel());
+    bThumb.animate(
+      [
+        { transform: 'translateY(70%) scale(.8)' },
+        { transform: 'translateY(0%) scale(1)' }
+      ],
+      { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    );
+  }
+
+  bDots.innerHTML = '';
+  item.c.forEach(([cName, hex], idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dot' + (idx === 0 ? ' on' : '');
+    btn.style.background = hex;
+    btn.setAttribute('aria-label', cName);
+    btn.addEventListener('click', () => {
+      bDots.querySelectorAll('.dot').forEach((d) => d.classList.remove('on'));
+      btn.classList.add('on');
+      rollText(bCol, `Color · ${cName}`);
+    });
+    bDots.appendChild(btn);
+  });
+}
+
+function runTryOn(itemIdx) {
+  const firstLoad = shownOutfit === -1;
+  shownOutfit = itemIdx;
+  const item = ITEMS[itemIdx];
+
+  updateBuyCard(item, firstLoad);
+
+  scanAnims.forEach((a) => a.cancel());
+  scanAnims = [];
+
+  const posStr = `${item.m}% 100%`;
+  modelEl.style.setProperty('--mp', `${item.m}%`);
+
+  if (reduceMotion) {
+    mCur.style.backgroundPosition = posStr;
+    mCur.style.opacity = '1';
+    mNext.style.clipPath = 'inset(0 0 100% 0)';
+    mGrid.style.clipPath = 'inset(0 0 100% 0)';
+    mScan.style.opacity = '0';
+    return;
+  }
+
+  mNext.style.backgroundPosition = posStr;
+  const scanEase = 'cubic-bezier(.65,0,.35,1)';
+
+  const aClip = mNext.animate(
+    [
+      { clipPath: 'inset(0 0 100% 0)' },
+      { clipPath: 'inset(0 0 0% 0)' }
+    ],
+    { duration: 950, easing: scanEase, fill: 'forwards' }
+  );
+
+  const aGrid = mGrid.animate(
+    [
+      { clipPath: 'inset(0 0 100% 0)', offset: 0 },
+      { clipPath: 'inset(0 0 0% 0)', offset: 0.5 },
+      { clipPath: 'inset(100% 0 0% 0)', offset: 1 }
+    ],
+    { duration: 1092, easing: scanEase, fill: 'forwards' }
+  );
+
+  const aScan = mScan.animate(
+    [
+      { top: '0%', transform: 'scaleX(.2)', opacity: 0, offset: 0 },
+      { top: '6%', transform: 'scaleX(1)', opacity: 1, offset: 0.08 },
+      { top: '94%', transform: 'scaleX(1)', opacity: 1, offset: 0.92 },
+      { top: '100%', transform: 'scaleX(.2)', opacity: 0, offset: 1 }
+    ],
+    { duration: 950, easing: scanEase, fill: 'forwards' }
+  );
+
+  const aSettle = mNext.animate(
+    [
+      { transform: 'scale(1.012)' },
+      { transform: 'scale(1)' }
+    ],
+    { duration: 1250, easing: 'ease-out', fill: 'forwards' }
+  );
+
+  scanAnims = [aClip, aGrid, aScan, aSettle];
+
+  aClip.onfinish = () => {
+    mCur.style.backgroundPosition = posStr;
+    mCur.style.opacity = '1';
+    scanAnims.forEach((a) => a.cancel());
+    scanAnims = [];
+    mNext.style.clipPath = 'inset(0 0 100% 0)';
+    mGrid.style.clipPath = 'inset(0 0 100% 0)';
+    mScan.style.opacity = '0';
+  };
+}
+
+// Size chip selection
+bSizes.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  bSizes.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
+  chip.classList.add('on');
+});
+
+// Rail buttons
+document.querySelectorAll('.r-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.r-btn').forEach((b) => b.classList.remove('on'));
+    btn.classList.add('on');
+  });
+});
+
+// Arc state & input
+let pos = 0;
+let target = 0;
+let intro = reduceMotion ? 1 : 0;
+
+let dragging = false;
+let dragStartX = 0;
+let dragStartPos = 0;
+let dragMoved = 0;
+let lastDragX = 0;
+let lastDragT = 0;
+let flickVel = 0;
+
+// Pointer & custom cursor state
+let px = W / 2, py = H / 2;
+let cx = W / 2, cy = H / 2;
+let tx = 0, ty = 0;
+let sx = 0, sy = 0;
+
+function updateCursorState(targetEl) {
+  curEl.classList.remove('try', 'drag', 'btn');
+  if (dragging) {
+    curEl.classList.add('drag');
+    return;
+  }
+  if (!targetEl) return;
+  if (targetEl.closest('button, .buy')) {
+    curEl.classList.add('btn');
+  } else if (targetEl.closest('.card')) {
+    curEl.classList.add('try');
+  } else if (targetEl.closest('.stage')) {
+    curEl.classList.add('drag');
+  }
+}
+
+window.addEventListener('pointermove', (e) => {
+  px = e.clientX;
+  py = e.clientY;
+  curEl.classList.add('vis');
+  tx = (px / W) - 0.5;
+  ty = (py / H) - 0.5;
+  updateCursorState(e.target);
+
+  if (!dragging) return;
+  const now = performance.now();
+  const dx = e.clientX - dragStartX;
+  dragMoved = Math.max(dragMoved, Math.abs(dx));
+  const stepW = XS[1] || 200;
+  pos = dragStartPos - dx / stepW;
+
+  const dt = now - lastDragT;
+  if (dt > 0) {
+    const instVel = (e.clientX - lastDragX) / dt;
+    flickVel = flickVel * 0.6 + instVel * 0.4;
+    lastDragX = e.clientX;
+    lastDragT = now;
+  }
+});
+
+window.addEventListener('pointerdown', (e) => {
+  curEl.classList.add('down');
+});
+
+window.addEventListener('pointerup', (e) => {
+  curEl.classList.remove('down');
+});
+
+stageEl.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  dragStartX = e.clientX;
+  dragStartPos = pos;
+  dragMoved = 0;
+  lastDragX = e.clientX;
+  lastDragT = performance.now();
+  flickVel = 0;
+  stageEl.setPointerCapture(e.pointerId);
+  updateCursorState(e.target);
+});
+
+function endDrag(e) {
+  if (!dragging) return;
+  dragging = false;
+  if (dragMoved < 6) {
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const cardEl = hit && hit.closest('.card');
+    if (cardEl) {
+      const idx = Number(cardEl.dataset.idx);
+      const u = mod(idx - pos + 5, 10) - 5;
+      target = Math.round(pos + u);
+    } else {
+      target = Math.round(pos);
+    }
+  } else {
+    target = Math.round(pos - flickVel * 3.2);
+  }
+  updateCursorState(document.elementFromPoint(e.clientX, e.clientY));
+}
+
+stageEl.addEventListener('pointerup', endDrag);
+stageEl.addEventListener('pointercancel', endDrag);
+
+// Wheel input
+let wheelAcc = 0;
+let lastWheelStep = 0;
+window.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  wheelAcc += delta;
+  const now = performance.now();
+  if (Math.abs(wheelAcc) > 60 && now - lastWheelStep >= 260) {
+    target += Math.sign(wheelAcc);
+    wheelAcc = 0;
+    lastWheelStep = now;
+  }
+}, { passive: false });
+
+// Keys & arrow buttons
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') target += 1;
+  else if (e.key === 'ArrowLeft') target -= 1;
+});
+
+$('prevBtn').addEventListener('click', () => { target -= 1; });
+$('nextBtn').addEventListener('click', () => { target += 1; });
+
+// Tabs click: slide pill & add 5 to target (full lap)
+tabBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach((b) => b.classList.remove('on'));
+    btn.classList.add('on');
+    updateTabPill();
+    target += 5;
+  });
+});
+
+// Main animation frame
+function tick(now) {
+  requestAnimationFrame(tick);
+  const t = now * 0.001;
+
+  if (reduceMotion) {
+    intro = 1;
+    if (!dragging) pos = target;
+  } else {
+    intro = Math.min(1, intro + 0.012);
+    if (!dragging) {
+      pos += (target - pos) * 0.11;
+    }
+  }
+
+  const ie = 1 - Math.pow(1 - intro, 3);
+
+  sx += (tx - sx) * 0.06;
+  sy += (ty - sy) * 0.06;
+
+  // Cursor smooth follow
+  cx += (px - cx) * 0.22;
+  cy += (py - cy) * 0.22;
+  curEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+
+  // Parallax on room & ghost word
+  roomEl.style.transform = `translate3d(${(-sx * 22).toFixed(2)}px, ${(-sy * 14).toFixed(2)}px, 0) scale(${(1.08 - 0.03 * ie).toFixed(4)})`;
+  ghostEl.style.transform = `translate(calc(-50% - ${(sx * 40).toFixed(2)}px), ${(-sy * 16).toFixed(2)}px)`;
+  ghostLetters.forEach((span, i) => {
+    const ly = (1 - ie) * (60 + 30 * i);
+    span.style.transform = `translateY(${ly.toFixed(2)}px)`;
+  });
+
+  // Arc cards
+  for (let i = 0; i < TOTAL_CARDS; i++) {
+    const c = cards[i];
+    const u = mod(i - pos + 5, 10) - 5;
+    const a = Math.abs(u);
+    const sg = u === 0 ? 0 : Math.sign(u);
+
+    const x = sg * xAt(a) * ie;
+    let s, z, ry, op, blur;
+
+    if (a < 1) {
+      s = 0.55 + 0.45 * a;
+      z = -260 * (1 - a);
+      op = a;
+      ry = -sg * 16 * a;
+      blur = 0;
+    } else {
+      s = 1 / (1 + 0.3 * Math.pow(a - 1, 1.15));
+      z = -110 * (a - 1);
+      ry = -sg * (16 + 9 * Math.min(2, a - 1));
+      blur = Math.max(0, a - 1.6) * 2.4;
+      op = 1;
+    }
+
+    if (a > 3.4) {
+      op = Math.max(0, 1 - (a - 3.4) / 0.8);
+    }
+
+    op *= ie;
+
+    if (op < 0.01) {
+      c.el.style.visibility = 'hidden';
+      c.el.style.opacity = '0';
+      continue;
+    }
+
+    c.el.style.visibility = 'visible';
+    c.el.style.opacity = op.toFixed(3);
+    c.el.style.zIndex = a < 1 ? '1' : String(Math.round(100 - 10 * a));
+
+    const bob = reduceMotion ? 0 : Math.sin(t * 1.1 + c.seed) * H * 0.006 * Math.min(1, a);
+    const y = bob - (1 - s) * H * 0.04;
+    const finalRy = ry + sx * 10;
+    const rx = -sy * 6;
+    const finalScale = s * (0.6 + 0.4 * ie);
+
+    c.el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(1300px) translateZ(${z.toFixed(1)}px) rotateY(${finalRy.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${finalScale.toFixed(4)})`;
+    c.el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+  }
+
+  // Check settle condition for try-on scan
+  if (!dragging && Math.abs(target - pos) < 0.02) {
+    const settledIdx = mod(Math.round(target), 5);
+    if (settledIdx !== shownOutfit) {
+      runTryOn(settledIdx);
+    }
+  }
+}
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

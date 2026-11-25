@@ -1,0 +1,92 @@
+@model QLCuaHangQuanAo.Models.SanPham
+@{
+    ViewData["Title"] = "Thêm Sản Phẩm Mới";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold text-dark mb-0">Thêm Quần Áo Mới</h3>
+        <p class="text-muted small mb-0">Khởi tạo thông tin sản phẩm và tự động sinh các biến thể kích thước / màu sắc</p>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">&larr; Quay lại danh sách</a>
+</div>
+
+<div class="card p-4">
+    <form asp-action="TaoMoi" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <label asp-for="MaSPCode" class="form-label fw-semibold small">Mã Sản Phẩm (Code)</label>
+                <input asp-for="MaSPCode" class="form-control" placeholder="VD: SP007, AT-COOL-01" required />
+                <span asp-validation-for="MaSPCode" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-8">
+                <label asp-for="TenSanPham" class="form-label fw-semibold small">Tên Sản Phẩm Quần Áo</label>
+                <input asp-for="TenSanPham" class="form-control" placeholder="VD: Áo Khoác Bomber Kaki Nam 2 Lớp..." required />
+                <span asp-validation-for="TenSanPham" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold small">Danh Mục</label>
+                <select asp-for="MaDanhMuc" asp-items="@ViewBag.DanhMucs" class="form-select" required>
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold small">Thương Hiệu</label>
+                <select asp-for="MaThuongHieu" asp-items="@ViewBag.ThuongHieus" class="form-select" required>
+                    <option value="">-- Chọn thương hiệu --</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="GiaNhap" class="form-label fw-semibold small">Giá Nhập (VNĐ)</label>
+                <input asp-for="GiaNhap" type="number" step="1000" class="form-control" placeholder="150000" required />
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="GiaBan" class="form-label fw-semibold small">Giá Bán Niêm Yết (VNĐ)</label>
+                <input asp-for="GiaBan" type="number" step="1000" class="form-control" placeholder="280000" required />
+            </div>
+
+            <!-- TỰ ĐỘNG KHỞI TẠO BIẾN THỂ -->
+            <div class="col-12">
+                <div class="bg-light p-3 rounded border">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-magic text-primary me-1"></i> Khởi Tạo Biến Thể Ban Đầu (Kích thước & Màu sắc)</h6>
+                    <div class="row g-2">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small text-secondary">Các kích thước (ngăn cách bằng dấu phẩy)</label>
+                            <input type="text" name="sizes" value="S,M,L,XL" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small text-secondary">Các màu sắc (ngăn cách bằng dấu phẩy)</label>
+                            <input type="text" name="colors" value="Đen,Trắng" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small text-secondary">Số lượng tồn kho mỗi biến thể</label>
+                            <input type="number" name="initialStock" value="25" min="0" class="form-control form-control-sm" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="MoTa" class="form-label fw-semibold small">Mô Tả Chi Tiết / Chất Liệu</label>
+                <textarea asp-for="MoTa" rows="3" class="form-control" placeholder="Chất liệu vải, hướng dẫn giặt ủi, độ co giãn..."></textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold small">Hình Ảnh Minh Họa</label>
+                <input type="file" name="fileHinhAnh" class="form-control" accept="image/*" />
+            </div>
+        </div>
+
+        <div class="mt-4 text-end">
+            <a asp-action="Index" class="btn btn-light me-2">Hủy bỏ</a>
+            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                <i class="bi bi-save me-1"></i> Lưu Sản Phẩm
+            </button>
+        </div>
+    </form>
+</div>

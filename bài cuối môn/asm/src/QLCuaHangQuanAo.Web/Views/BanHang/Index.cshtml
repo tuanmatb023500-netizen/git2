@@ -1,0 +1,422 @@
+@model List<QLCuaHangQuanAo.Models.SanPhamViewModel>
+@{
+    ViewData["Title"] = "Bán Hàng Tại Quầy (POS)";
+    var khachHangs = ViewBag.KhachHangs as List<QLCuaHangQuanAo.Models.KhachHang> ?? new List<QLCuaHangQuanAo.Models.KhachHang>();
+    var danhMucs = ViewBag.DanhMucs as List<QLCuaHangQuanAo.Models.DanhMuc> ?? new List<QLCuaHangQuanAo.Models.DanhMuc>();
+    int? selectedCat = ViewBag.MaDanhMuc as int?;
+}
+
+<div class="row g-3">
+    <!-- CỘT TRÁI: DANH SÁCH QUẦN ÁO THỜI TRANG & BỘ LỌC NHANH -->
+    <div class="col-12 col-xl-8">
+        <!-- BỘ LỌC TÌM KIẾM & DANH MỤC NHANH KIOTVIET -->
+        <div class="card p-3 border-0 shadow-sm rounded-4 mb-3 bg-white">
+            <form method="get" class="row g-2 align-items-center mb-2">
+                @if (selectedCat.HasValue)
+                {
+                    <input type="hidden" name="maDanhMuc" value="@selectedCat" />
+                }
+                <div class="col-12 col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-search text-primary"></i></span>
+                        <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control bg-light border-0 py-2" placeholder="Tìm nhanh theo mã SP (SP001...), tên áo, quần, váy..." />
+                    </div>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-search me-1"></i> Tìm kiếm
+                    </button>
+                    <a asp-action="Index" class="btn btn-light border py-2" title="Tải lại tất cả">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+
+            <!-- CATEGORY FILTER PILLS -->
+            <div class="d-flex flex-wrap align-items-center gap-1 pt-2 border-top">
+                <a asp-action="Index" asp-route-tuKhoa="@ViewBag.TuKhoa"
+                   class="btn btn-sm rounded-pill px-3 py-1 fw-semibold @(selectedCat == null ? "btn-primary" : "btn-light border text-dark")">
+                    Tất cả (@(Model?.Count ?? 0))
+                </a>
+                @foreach (var dm in danhMucs)
+                {
+                    <a asp-action="Index" asp-route-maDanhMuc="@dm.MaDanhMuc" asp-route-tuKhoa="@ViewBag.TuKhoa"
+                       class="btn btn-sm rounded-pill px-3 py-1 fw-semibold @(selectedCat == dm.MaDanhMuc ? "btn-primary" : "btn-light border text-dark")">
+                        @dm.TenDanhMuc
+                    </a>
+                }
+            </div>
+        </div>
+
+        <!-- PRODUCT GRID 3 CỘT DÀY DẶN VỚI HÌNH ẢNH THẬT -->
+        <div class="row g-3" style="max-height: 74vh; overflow-y: auto; padding-right: 4px;">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var sp in Model)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="product-card h-100 d-flex flex-column shadow-sm">
+                            <!-- HÌNH ẢNH THẬT SẢN PHẨM -->
+                            <div class="product-img-wrap" style="height: 155px;">
+                                <img src="@(string.IsNullOrEmpty(sp.HinhAnh) ? "/images/products/default.jpg" : sp.HinhAnh)" 
+                                     alt="@sp.TenSanPham" 
+                                     onerror="this.src='/images/products/default.jpg';" />
+                                <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2 rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                                    @sp.MaSPCode
+                                </span>
+                                <span class="badge bg-primary position-absolute top-0 end-0 m-2 rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                                    @sp.TenDanhMuc
+                                </span>
+                            </div>
+
+                            <div class="p-2 p-md-3 d-flex flex-column flex-grow-1">
+                                <h6 class="fw-bold text-dark mb-1 text-truncate small" title="@sp.TenSanPham">@sp.TenSanPham</h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-danger fw-bold fs-6">@sp.GiaBan.ToString("N0") đ</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 0.72rem;">
+                                        Kho: @sp.TongSoLuongTon
+                                    </span>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-1 mt-auto">
+                                    @if (sp.BienThes != null && sp.BienThes.Any())
+                                    {
+                                        @foreach (var bt in sp.BienThes)
+                                        {
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-primary py-0 px-2 d-flex align-items-center gap-1 rounded-pill"
+                                                    style="font-size: 0.74rem;"
+                                                    onclick="addToCart(@bt.MaBienThe)" title="Thêm Size @bt.KichThuoc - @bt.MauSac (Còn @bt.SoLuongTon)">
+                                                <i class="bi bi-plus"></i>
+                                                <span class="fw-bold">@bt.KichThuoc</span>
+                                                <span class="badge bg-primary text-white" style="font-size: 0.65rem;">@bt.SoLuongTon</span>
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5 text-muted bg-white rounded-4 border">
+                    <i class="bi bi-search fs-1 text-secondary opacity-50"></i>
+                    <p class="mt-2 mb-0">Không tìm thấy sản phẩm thời trang nào phù hợp!</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: HÓA ĐƠN THU NGÂN POS -->
+    <div class="col-12 col-xl-4">
+        <div class="card p-3 p-md-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column bg-white">
+            <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                        <i class="bi bi-cart3 fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-0">Hóa Đơn Thu Ngân</h6>
+                        <span class="text-muted" style="font-size: 0.76rem;">Thu ngân: <strong class="text-dark">@User.Identity?.Name</strong></span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="clearCart()">
+                    <i class="bi bi-trash me-1"></i> Xóa đơn
+                </button>
+            </div>
+
+            <!-- CHỌN KHÁCH HÀNG -->
+            <div class="mb-3 bg-light p-3 rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold text-secondary mb-0">Khách Hàng Mua Sắm</label>
+                    <a asp-controller="KhachHang" asp-action="Index" target="_blank" class="small text-primary text-decoration-none">Quản lý thẻ &rarr;</a>
+                </div>
+                <div class="row g-2 mt-1">
+                    <div class="col-8">
+                        <select id="selectKhachHang" class="form-select form-select-sm rounded-3">
+                            <option value="">-- Khách vãng lai tại quầy --</option>
+                            @foreach (var kh in khachHangs)
+                            {
+                                <option value="@kh.MaKhachHang">
+                                    @kh.HoTen - @kh.SoDienThoai (@kh.DiemTichLuy điểm)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100 rounded-3" data-bs-toggle="collapse" data-bs-target="#newCustomerForm">
+                            + Khách Mới
+                        </button>
+                    </div>
+                </div>
+
+                <div class="collapse mt-2" id="newCustomerForm">
+                    <div class="card card-body p-2 bg-white border-0 shadow-sm rounded-3">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="text" id="newCustomerName" class="form-control form-control-sm" placeholder="Họ tên khách" />
+                            </div>
+                            <div class="col-6">
+                                <input type="text" id="newCustomerPhone" class="form-control form-control-sm" placeholder="Số điện thoại" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DANH SÁCH SẢN PHẨM TRONG ĐƠN -->
+            <div class="flex-grow-1" style="max-height: 34vh; overflow-y: auto;">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th>Mặt Hàng</th>
+                            <th class="text-center" style="width: 100px;">Số Lượng</th>
+                            <th class="text-end">Thành Tiền</th>
+                            <th style="width: 30px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartTableBody">
+                        <!-- AJAX render cart items -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PHẦN TÍNH TIỀN & THANH TOÁN 2026 -->
+            <div class="border-top pt-3 mt-auto">
+                <div class="d-flex justify-content-between mb-1 small">
+                    <span class="text-muted">Tổng tiền hàng:</span>
+                    <span class="fw-semibold text-dark" id="lblSubTotal">0 đ</span>
+                </div>
+
+                <!-- QUICK DISCOUNT PRESETS -->
+                <div class="d-flex justify-content-between align-items-center my-2">
+                    <span class="text-muted small">Chiết khấu / Giảm giá:</span>
+                    <div class="input-group input-group-sm" style="max-width: 160px;">
+                        <input type="number" id="txtDiscount" value="0" min="0" step="10000" class="form-control text-end fw-bold text-danger" onchange="calculateFinalTotal()" />
+                        <span class="input-group-text bg-light small">đ</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-1 justify-content-end mb-2">
+                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="applyQuickDiscount(20000)">-20k</button>
+                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="applyQuickDiscount(50000)">-50k</button>
+                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="applyQuickDiscount(100000)">-100k</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center py-2 border-top border-bottom mb-3">
+                    <span class="fw-bold text-dark fs-6">KHÁCH PHẢI TRẢ:</span>
+                    <span class="fw-bold fs-4 text-danger" id="lblFinalTotal">0 đ</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small text-secondary mb-1">Phương thức thanh toán</label>
+                        <select id="selectPaymentMethod" class="form-select form-select-sm rounded-3 fw-semibold">
+                            <option value="Tiền mặt">💵 Tiền mặt</option>
+                            <option value="Chuyển khoản QR">📱 Quét mã VietQR</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-secondary mb-1">Ghi chú đơn</label>
+                        <input type="text" id="txtOrderNote" class="form-control form-control-sm rounded-3" placeholder="Ghi chú thêm..." />
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-success btn-lg w-100 fw-bold rounded-4 shadow py-3" onclick="checkoutOrder()">
+                    <i class="bi bi-check2-circle me-1"></i> XÁC NHẬN THANH TOÁN & IN HÓA ĐƠN
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+<script>
+    let currentCart = [];
+    let subTotalAmount = 0;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        loadCart();
+    });
+
+    function getAntiForgeryToken() {
+        return document.querySelector('input[name="__RequestVerificationToken"]').value;
+    }
+
+    function loadCart() {
+        fetch('/BanHang/LayGioHang')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    currentCart = data.items;
+                    subTotalAmount = data.tongTien;
+                    renderCartUI();
+                }
+            });
+    }
+
+    function addToCart(maBienThe) {
+        const formData = new FormData();
+        formData.append("maBienThe", maBienThe);
+        formData.append("soLuong", 1);
+
+        fetch('/BanHang/ThemVaoGioHang', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentCart = data.items;
+                subTotalAmount = data.tongTien;
+                renderCartUI();
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+
+    function updateQuantity(maBienThe, qty) {
+        const formData = new FormData();
+        formData.append("maBienThe", maBienThe);
+        formData.append("soLuong", qty);
+
+        fetch('/BanHang/CapNhatSoLuong', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentCart = data.items;
+                subTotalAmount = data.tongTien;
+                renderCartUI();
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+
+    function removeFromCart(maBienThe) {
+        const formData = new FormData();
+        formData.append("maBienThe", maBienThe);
+
+        fetch('/BanHang/XoaKhoiGioHang', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentCart = data.items;
+                subTotalAmount = data.tongTien;
+                renderCartUI();
+            }
+        });
+    }
+
+    function clearCart() {
+        if (!confirm("Bạn có chắc muốn xóa toàn bộ sản phẩm trong đơn hiện tại?")) return;
+        fetch('/BanHang/XoaToanBoGioHang', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                currentCart = [];
+                subTotalAmount = 0;
+                renderCartUI();
+            });
+    }
+
+    function applyQuickDiscount(amount) {
+        document.getElementById("txtDiscount").value = amount;
+        calculateFinalTotal();
+    }
+
+    function renderCartUI() {
+        const tbody = document.getElementById("cartTableBody");
+        if (currentCart.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4 small">Đơn hàng đang trống. Chọn các kích cỡ áo quần bên trái để thêm vào đơn!</td></tr>`;
+        } else {
+            let html = "";
+            currentCart.forEach(item => {
+                html += `
+                    <tr>
+                        <td>
+                            <div class="fw-bold small text-dark">${item.tenSanPham}</div>
+                            <div class="text-muted small">
+                                <span class="badge bg-primary-subtle text-primary">Size ${item.kichThuoc}</span> 
+                                <span class="badge bg-light text-secondary border">${item.mauSac}</span>
+                            </div>
+                            <div class="text-secondary small mt-1">${item.donGia.toLocaleString('vi-VN')} đ</div>
+                        </td>
+                        <td class="text-center">
+                            <div class="input-group input-group-sm justify-content-center">
+                                <button class="btn btn-outline-secondary px-2 rounded-start-pill" type="button" onclick="updateQuantity(${item.maBienThe}, ${item.soLuong - 1})">-</button>
+                                <input type="text" class="form-control text-center px-1" style="max-width: 36px;" value="${item.soLuong}" readonly />
+                                <button class="btn btn-outline-secondary px-2 rounded-end-pill" type="button" onclick="updateQuantity(${item.maBienThe}, ${item.soLuong + 1})">+</button>
+                            </div>
+                        </td>
+                        <td class="text-end fw-bold text-dark">${item.thanhTien.toLocaleString('vi-VN')} đ</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm text-danger p-0 border-0" onclick="removeFromCart(${item.maBienThe})"><i class="bi bi-trash3-fill"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        document.getElementById("lblSubTotal").innerText = subTotalAmount.toLocaleString('vi-VN') + " đ";
+        calculateFinalTotal();
+    }
+
+    function calculateFinalTotal() {
+        const discountInput = parseFloat(document.getElementById("txtDiscount").value) || 0;
+        let finalTotal = subTotalAmount - discountInput;
+        if (finalTotal < 0) finalTotal = 0;
+        document.getElementById("lblFinalTotal").innerText = finalTotal.toLocaleString('vi-VN') + " đ";
+    }
+
+    function checkoutOrder() {
+        if (currentCart.length === 0) {
+            alert("Đơn hàng đang rỗng, vui lòng chọn sản phẩm!");
+            return;
+        }
+
+        const discount = parseFloat(document.getElementById("txtDiscount").value) || 0;
+        const customerId = document.getElementById("selectKhachHang").value;
+        const newName = document.getElementById("newCustomerName").value;
+        const newPhone = document.getElementById("newCustomerPhone").value;
+        const paymentMethod = document.getElementById("selectPaymentMethod").value;
+        const note = document.getElementById("txtOrderNote").value;
+
+        const formData = new FormData();
+        formData.append("MaKhachHang", customerId || "");
+        formData.append("TenKhachHangMoi", newName || "");
+        formData.append("SdtKhachHangMoi", newPhone || "");
+        formData.append("GiamGia", discount);
+        formData.append("PhuongThucThanhToan", paymentMethod);
+        formData.append("GhiChu", note || "");
+        formData.append("__RequestVerificationToken", getAntiForgeryToken());
+
+        fetch('/BanHang/ThanhToan', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Thanh toán thành công đơn hàng ${data.soHoaDon}!`);
+                window.location.href = `/HoaDon/InHoaDon/${data.maHoaDon}`;
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(err => {
+            alert("Có lỗi xảy ra trong quá trình thanh toán!");
+        });
+    }
+</script>
+}

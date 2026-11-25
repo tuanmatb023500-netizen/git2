@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Từ Chối Truy Cập";
+}
+
+<div class="row justify-content-center my-5">
+    <div class="col-md-6 text-center">
+        <div class="card p-5">
+            <div class="text-danger mb-3">
+                <i class="bi bi-shield-lock-fill" style="font-size: 5rem;"></i>
+            </div>
+            <h2 class="fw-bold text-dark mb-2">Quyền Truy Cập Bị Hạn Chế</h2>
+            <p class="text-muted mb-4">
+                Bạn không có quyền truy cập vào chức năng hoặc trang quản trị này. Vui lòng liên hệ Quản trị viên (Admin) nếu bạn cần hỗ trợ.
+            </p>
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4 me-2">
+                    <i class="bi bi-house-door me-1"></i> Về trang chủ
+                </a>
+                <a asp-controller="BanHang" asp-action="Index" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-cart me-1"></i> Đến màn hình Bán hàng
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

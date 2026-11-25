@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Admin\\OneDrive\\Documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{51162EAD-502E-9AFD-64DE-B4BBEE091DE8}|QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj|c:\\users\\admin\\onedrive\\documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\qlcuahangquanao.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{51162EAD-502E-9AFD-64DE-B4BBEE091DE8}|QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj|solutionrelative:qlcuahangquanao.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{0ad07096-bba9-4900-a651-0598d26f6d24}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Admin\\OneDrive\\Documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\QLCuaHangQuanAo.Web\\Program.cs",
+              "RelativeDocumentMoniker": "QLCuaHangQuanAo.Web\\Program.cs",
+              "ToolTip": "C:\\Users\\Admin\\OneDrive\\Documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\QLCuaHangQuanAo.Web\\Program.cs",
+              "RelativeToolTip": "QLCuaHangQuanAo.Web\\Program.cs",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAgwFQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-23T02:04:36.573Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

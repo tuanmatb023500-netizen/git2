@@ -1,0 +1,72 @@
+@model QLCuaHangQuanAo.Models.SanPham
+@{
+    ViewData["Title"] = "Chỉnh Sửa Sản Phẩm: " + Model.TenSanPham;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold text-dark mb-0">Chỉnh Sửa Sản Phẩm</h3>
+        <p class="text-muted small mb-0">Cập nhật giá cả, thông tin và trạng thái kinh doanh</p>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">&larr; Quay lại danh sách</a>
+</div>
+
+<div class="card p-4">
+    <form asp-action="ChinhSua" asp-route-id="@Model.MaSanPham" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaSanPham" />
+        <input type="hidden" asp-for="MaSPCode" />
+        <input type="hidden" asp-for="HinhAnh" />
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold small">Mã Sản Phẩm</label>
+                <input class="form-control bg-light" value="@Model.MaSPCode" readonly />
+            </div>
+            <div class="col-12 col-md-8">
+                <label asp-for="TenSanPham" class="form-label fw-semibold small">Tên Sản Phẩm</label>
+                <input asp-for="TenSanPham" class="form-control" required />
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold small">Danh Mục</label>
+                <select asp-for="MaDanhMuc" asp-items="@ViewBag.DanhMucs" class="form-select" required></select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold small">Thương Hiệu</label>
+                <select asp-for="MaThuongHieu" asp-items="@ViewBag.ThuongHieus" class="form-select" required></select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="GiaNhap" class="form-label fw-semibold small">Giá Nhập (VNĐ)</label>
+                <input asp-for="GiaNhap" type="number" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="GiaBan" class="form-label fw-semibold small">Giá Bán Niêm Yết (VNĐ)</label>
+                <input asp-for="GiaBan" type="number" class="form-control" required />
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="TrangThai" class="form-label fw-semibold small">Trạng Thái Kinh Doanh</label>
+                <select asp-for="TrangThai" class="form-select">
+                    <option value="true">Đang bán</option>
+                    <option value="false">Ngừng kinh doanh</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold small">Thay đổi hình ảnh mới</label>
+                <input type="file" name="fileHinhAnh" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="MoTa" class="form-label fw-semibold small">Mô Tả Sản Phẩm</label>
+                <textarea asp-for="MoTa" rows="3" class="form-control"></textarea>
+            </div>
+        </div>
+
+        <div class="mt-4 text-end">
+            <a asp-action="Index" class="btn btn-light me-2">Hủy bỏ</a>
+            <button type="submit" class="btn btn-primary px-4 fw-bold">Cập Nhật Thông Tin</button>
+        </div>
+    </form>
+</div>

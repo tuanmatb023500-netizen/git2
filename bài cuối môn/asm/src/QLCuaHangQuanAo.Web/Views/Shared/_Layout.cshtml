@@ -1,0 +1,387 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VinaModa POS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --kv-blue: #0070f4;
+            --kv-blue-dark: #0058c4;
+            --kv-green: #00b14f;
+            --kv-green-dark: #009442;
+            --kv-bg: #f0f2f5;
+            --kv-border: #e2e8f0;
+            --kv-text: #111827;
+            --kv-muted: #6b7280;
+            --bs-primary: #0070f4;
+            --bs-primary-rgb: 0, 112, 244;
+            --bs-success: #00b14f;
+            --bs-success-rgb: 0, 177, 79;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--kv-bg);
+            color: var(--kv-text);
+            font-size: 0.92rem;
+        }
+
+        /* TIER 1: WHITE UTILITY BAR */
+        .kv-top-utility {
+            background: #ffffff;
+            border-bottom: 1px solid var(--kv-border);
+            padding: 0.5rem 0;
+        }
+        .kv-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #0b2545;
+            letter-spacing: -0.02em;
+        }
+
+        /* TIER 2: ICONIC KIOTVIET BLUE NAV BAR */
+        .kv-main-nav {
+            background: var(--kv-blue);
+            box-shadow: 0 3px 10px rgba(0, 112, 244, 0.22);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        .kv-main-nav .nav-link {
+            color: rgba(255, 255, 255, 0.92) !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.72rem 1rem !important;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 6px;
+            transition: background 0.15s ease;
+        }
+        .kv-main-nav .nav-link:hover,
+        .kv-main-nav .nav-link.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff !important;
+        }
+        .kv-main-nav .dropdown-menu {
+            border: 1px solid var(--kv-border);
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+            padding: 0.4rem;
+            margin-top: 4px;
+        }
+        .kv-main-nav .dropdown-item {
+            border-radius: 7px;
+            padding: 0.5rem 0.85rem;
+            font-weight: 500;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .kv-main-nav .dropdown-item:hover {
+            background: #eff6ff;
+            color: var(--kv-blue);
+        }
+
+        .btn-kv-pos {
+            background: var(--kv-green);
+            color: #ffffff !important;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            padding: 0.48rem 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.18s ease;
+        }
+        .btn-kv-pos:hover {
+            background: var(--kv-green-dark);
+            transform: translateY(-1px);
+        }
+
+        /* CARDS & BUTTONS KIOTVIET THEME */
+        .card {
+            border: 1px solid var(--kv-border);
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: var(--kv-blue);
+            border-color: var(--kv-blue);
+        }
+        .btn-primary:hover {
+            background: var(--kv-blue-dark);
+            border-color: var(--kv-blue-dark);
+        }
+        .btn-success {
+            background: var(--kv-green);
+            border-color: var(--kv-green);
+        }
+        .btn-success:hover {
+            background: var(--kv-green-dark);
+            border-color: var(--kv-green-dark);
+        }
+        .kv-kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--kv-border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .kv-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 112, 244, 0.07);
+        }
+        .kv-page-banner {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 1.15rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .product-card {
+            overflow: hidden;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid var(--kv-border);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(0, 112, 244, 0.08);
+            border-color: #93c5fd;
+        }
+        .product-img-wrap {
+            height: 170px;
+            overflow: hidden;
+            position: relative;
+            background: #f8fafc;
+        }
+        .product-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    }
+
+    <!-- TIER 1: WHITE TOP UTILITY BAR -->
+    <div class="kv-top-utility">
+        <div class="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <a class="kv-brand" asp-controller="Home" asp-action="Index">
+                    <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
+                        <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
+                    </svg>
+                    <span>VinaModa <span style="color: #0070f4;">POS</span></span>
+                </a>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill d-none d-md-inline-flex align-items-center gap-1 px-2 py-1 small">
+                    <i class="bi bi-geo-alt-fill"></i> Chi nhánh Cầu Giấy, HN
+                </span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 gap-md-3">
+                <a asp-controller="Home" asp-action="GioiThieu" class="btn btn-sm btn-light border text-muted d-none d-md-inline-flex align-items-center gap-1">
+                    <i class="bi bi-globe2"></i> Trang giới thiệu
+                </a>
+
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 px-2 pe-3" type="button" data-bs-toggle="dropdown">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                             style="width: 28px; height: 28px; background: #0070f4; font-size: 0.82rem;">
+                            @(User.Identity?.Name != null && User.Identity.Name.Length > 0 ? User.Identity.Name.Substring(0, 1) : "U")
+                        </div>
+                        <div class="text-start d-none d-sm-block lh-1">
+                            <div class="fw-bold text-dark" style="font-size: 0.82rem;">@User.Identity?.Name</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">
+                                @if (User.IsInRole("Admin")) { <span>Chủ shop (Admin)</span> }
+                                else if (User.IsInRole("QuanLyKho")) { <span>Quản lý kho</span> }
+                                else { <span>Thu ngân POS</span> }
+                            </div>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-bold text-dark small">@User.Identity?.Name</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Hệ thống VinaModa POS 2026</div>
+                        </li>
+                        <li>
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="p-1">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger rounded-2 d-flex align-items-center gap-2 py-2 small fw-semibold">
+                                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TIER 2: ICONIC KIOTVIET BLUE HORIZONTAL NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark kv-main-nav py-1">
+        <div class="container-fluid px-3 px-lg-4">
+            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#kvMainMenu">
+                <i class="bi bi-list fs-4"></i> <span class="small fw-bold ms-1">Menu Quản Lý</span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="kvMainMenu">
+                <ul class="navbar-nav me-auto gap-1 py-1 py-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-eye-fill"></i> Tổng quan
+                        </a>
+                    </li>
+
+                    <!-- Hàng hóa dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle @(currentController == "SanPham" || currentController == "DanhMuc" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-box-seam-fill"></i> Hàng hóa
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" asp-controller="SanPham" asp-action="Index">
+                                    <i class="bi bi-tags-fill text-primary"></i> Danh mục sản phẩm (70 SP)
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Admin") || User.IsInRole("QuanLyKho"))
+                            {
+                                <li>
+                                    <a class="dropdown-item" asp-controller="DanhMuc" asp-action="Index">
+                                        <i class="bi bi-collection-fill text-info"></i> Nhóm hàng &amp; Thương hiệu
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="ThongKe" asp-action="CanhBaoTonKho">
+                                        <i class="bi bi-exclamation-triangle-fill text-warning"></i> Cảnh báo tồn kho
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+
+                    <!-- Giao dịch dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle @(currentController == "HoaDon" || currentController == "BanHang" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-arrow-left-right"></i> Giao dịch
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" asp-controller="HoaDon" asp-action="Index">
+                                    <i class="bi bi-receipt-cutoff text-primary"></i> Hóa đơn bán hàng
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
+                            {
+                                <li>
+                                    <a class="dropdown-item" asp-controller="BanHang" asp-action="Index">
+                                        <i class="bi bi-cart-check-fill text-success"></i> Bán hàng tại quầy (POS)
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+
+                    <!-- Đối tác / Khách hàng -->
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "KhachHang" ? "active" : "")" asp-controller="KhachHang" asp-action="Index">
+                            <i class="bi bi-people-fill"></i> Khách hàng
+                        </a>
+                    </li>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "NhanVien" ? "active" : "")" asp-controller="NhanVien" asp-action="Index">
+                                <i class="bi bi-person-badge-fill"></i> Nhân viên
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(currentController == "ThongKe" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-bar-chart-fill"></i> Báo cáo
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="ThongKe" asp-action="Index">
+                                        <i class="bi bi-graph-up-arrow text-primary"></i> Báo cáo doanh thu
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="ThongKe" asp-action="XuatBaoCaoExcel">
+                                        <i class="bi bi-file-earmark-spreadsheet-fill text-success"></i> Xuất báo cáo Excel (.CSV)
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
+                {
+                    <div class="py-1 py-lg-0">
+                        <a asp-controller="BanHang" asp-action="Index" class="btn btn-kv-pos">
+                            <i class="bi bi-cart-plus-fill"></i>
+                            <span>Bán hàng</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-grow-1 container-fluid px-3 px-lg-4 py-3" style="max-width: 1600px;">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                <div>@TempData["Success"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                <div>@TempData["Error"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="bg-white border-top py-2 px-4 text-center text-muted small">
+        &copy; 2026 VinaModa POS &mdash; Phần Mềm Quản Lý Bán Hàng Shop Quần Áo (.NET 8 MVC &amp; SQL Server)
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

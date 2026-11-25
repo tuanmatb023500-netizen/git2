@@ -1,0 +1,701 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VinaModa POS - Hệ Thống Quản Lý Bán Hàng Shop Quần Áo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --vm-blue: #0070f4;
+            --vm-blue-dark: #0058c4;
+            --vm-green: #00b14f;
+            --vm-bg-hero: linear-gradient(180deg, #e8f3ff 0%, #f5f9ff 100%);
+            --vm-text: #111827;
+            --vm-muted: #4b5563;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--vm-text);
+            background-color: #ffffff;
+        }
+        .vm-navbar {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #eef2f7;
+            padding: 0.75rem 0;
+        }
+        .vm-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #0b2545;
+            letter-spacing: -0.02em;
+        }
+        .vm-nav-link {
+            color: #1f2937 !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            padding: 0.5rem 0.85rem !important;
+            transition: color 0.15s ease;
+        }
+        .vm-nav-link:hover {
+            color: var(--vm-blue) !important;
+        }
+        .btn-vm-primary {
+            background: var(--vm-blue);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            box-shadow: 0 6px 18px rgba(0, 112, 244, 0.25);
+            transition: all 0.2s ease;
+        }
+        .btn-vm-primary:hover {
+            background: var(--vm-blue-dark);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(0, 112, 244, 0.35);
+        }
+        .vm-hero {
+            background: var(--vm-bg-hero);
+            padding: 4rem 0 6rem;
+        }
+        .vm-hero-title {
+            font-size: clamp(2rem, 3.8vw, 3.15rem);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.025em;
+            color: #0f172a;
+        }
+        .vm-hero-title span {
+            color: var(--vm-blue);
+            display: block;
+        }
+        .vm-hero-img-wrap {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.14);
+            border: 4px solid #ffffff;
+        }
+        .vm-hero-img-wrap img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            display: block;
+        }
+        .vm-pos-float {
+            position: absolute;
+            bottom: 18px;
+            right: 18px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 14px;
+            padding: 12px 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e5e7eb;
+            min-width: 215px;
+        }
+        .vm-stats-card {
+            background: #ffffff;
+            border-radius: 22px;
+            box-shadow: 0 16px 44px rgba(0, 112, 244, 0.09);
+            border: 1px solid #eef2f7;
+            margin-top: -3.2rem;
+            position: relative;
+            z-index: 10;
+            padding: 1.8rem 2.2rem;
+        }
+        .vm-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .vm-card {
+            background: #ffffff;
+            border: 1px solid #e8eef5;
+            border-radius: 18px;
+            padding: 1.5rem;
+            height: 100%;
+            transition: all 0.22s ease;
+        }
+        .vm-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px rgba(0, 112, 244, 0.08);
+            border-color: #bfdbfe;
+        }
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e8f3ff;
+            color: var(--vm-blue);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .pos-step-card {
+            background: #ffffff;
+            border: 1px solid #e5eefb;
+            border-radius: 18px;
+            padding: 1.5rem;
+            position: relative;
+            height: 100%;
+        }
+        .pos-step-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--vm-blue);
+            color: #fff;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0, 112, 244, 0.28);
+        }
+        .color-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.18);
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <!-- TOP NAVBAR -->
+    <nav class="navbar navbar-expand-lg sticky-top vm-navbar">
+        <div class="container">
+            <a class="vm-logo" asp-controller="Home" asp-action="GioiThieu">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
+                    <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
+                </svg>
+                <span>VinaModa <span style="color: #0070f4;">POS</span></span>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#vmNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="vmNav">
+                <ul class="navbar-nav me-auto ms-lg-3">
+                    <li class="nav-item"><a class="nav-link vm-nav-link" href="#chuc-nang">Chức năng</a></li>
+                    <li class="nav-item"><a class="nav-link vm-nav-link" href="#size-mau">Size &amp; Màu sắc</a></li>
+                    <li class="nav-item"><a class="nav-link vm-nav-link" href="#quy-trinh-pos">Quy trình POS</a></li>
+                    <li class="nav-item"><a class="nav-link vm-nav-link" href="#bao-cao">Báo cáo</a></li>
+                    <li class="nav-item"><a class="nav-link vm-nav-link" href="#ho-tro">Hỗ trợ</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-vm-primary">
+                            <i class="bi bi-speedometer2 me-1"></i> Vào Quản Lý (@User.Identity.Name)
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Auth" asp-action="Login" class="text-decoration-none fw-semibold text-dark px-2">
+                            Đăng nhập
+                        </a>
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-vm-primary">
+                            Dùng thử miễn phí
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="vm-hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-12 col-lg-6">
+                    <h1 class="vm-hero-title mb-3">
+                        Phần mềm quản lý bán hàng
+                        <span>Shop quần áo thời trang</span>
+                    </h1>
+                    <p class="text-secondary fs-5 mb-4" style="max-width: 520px; line-height: 1.6;">
+                        Giải pháp quản lý bán hàng toàn diện: kiểm soát tồn kho theo size, màu sắc, bán hàng tại quầy POS siêu tốc và theo dõi doanh thu theo thời gian thực.
+                    </p>
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-vm-primary btn-lg px-4 py-3">
+                            Dùng thử miễn phí
+                        </a>
+                        <a href="#chuc-nang" class="btn btn-outline-primary rounded-pill btn-lg px-4 py-3 fw-semibold bg-white">
+                            Khám phá tính năng &darr;
+                        </a>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="vm-hero-img-wrap">
+                        <img src="/images/hero_pos.jpg" alt="Phần mềm quản lý bán hàng VinaModa POS" />
+                        <div class="vm-pos-float">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="badge bg-primary-subtle text-primary fw-bold" style="font-size: 0.7rem;">HÓA ĐƠN POS</span>
+                                <span class="text-success small fw-bold"><i class="bi bi-check-circle-fill"></i> VietQR</span>
+                            </div>
+                            <div class="fw-extrabold fs-5 text-dark">2.080.000 đ</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Tự động trừ tồn kho Size S, M, L, XL</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FLOATING STATS BAR -->
+    <section class="container mb-5">
+        <div class="vm-stats-card">
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="vm-icon-box bg-primary bg-opacity-10 text-primary"><i class="bi bi-shop"></i></div>
+                        <div>
+                            <div class="fw-extrabold fs-3 lh-1 text-dark">70+ Mẫu SP</div>
+                            <div class="text-muted small mt-1">7 danh mục quần áo đầy đủ ảnh thật</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="vm-icon-box bg-warning bg-opacity-10 text-warning"><i class="bi bi-layers-fill"></i></div>
+                        <div>
+                            <div class="fw-extrabold fs-3 lh-1 text-dark">210+ Biến thể</div>
+                            <div class="text-muted small mt-1">Quản lý chi tiết Size S–XL &amp; Màu sắc</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="vm-icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-shield-check"></i></div>
+                        <div>
+                            <div class="fw-extrabold fs-3 lh-1 text-dark">3 Vai trò chuẩn</div>
+                            <div class="text-muted small mt-1">Phân quyền Chủ shop, Thu ngân &amp; Thủ kho</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- MỤC 1: GIỚI THIỆU CHỨC NĂNG                                -->
+    <!-- ========================================================== -->
+    <section id="chuc-nang" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="section-badge mb-2"><i class="bi bi-grid-fill"></i> 1. Giới thiệu chức năng</span>
+                <h2 class="fw-extrabold text-dark mt-1">Quản lý toàn diện mọi nghiệp vụ cửa hàng quần áo</h2>
+                <p class="text-muted mx-auto" style="max-width: 640px;">
+                    Tích hợp đầy đủ 6 phân hệ quản trị cốt lõi trên một nền tảng duy nhất: Sản phẩm, Hóa đơn, Khách hàng, Nhân viên, Kho hàng và Báo cáo.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="vm-card">
+                        <div class="vm-icon-box bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-tags-fill"></i></div>
+                        <h5 class="fw-bold text-dark">Quản lý sản phẩm</h5>
+                        <p class="text-muted small mb-0">Thêm, sửa, xóa sản phẩm theo danh mục, thương hiệu, giá nhập, giá bán niêm yết và quản lý 70+ mẫu ảnh thật sắc nét.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="vm-card">
+                        <div class="vm-icon-box bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-receipt-cutoff"></i></div>
+                        <h5 class="fw-bold text-dark">Quản lý hóa đơn</h5>
+                        <p class="text-muted small mb-0">Lưu trữ toàn bộ lịch sử đơn hàng, chi tiết mặt hàng đã bán, chiết khấu, phương thức thanh toán và hỗ trợ in hóa đơn ngay.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="vm-card">
+                        <div class="vm-icon-box bg-info bg-opacity-10 text-info mb-3"><i class="bi bi-people-fill"></i></div>
+                        <h5 class="fw-bold text-dark">Quản lý khách hàng</h5>
+                        <p class="text-muted small mb-0">Lưu hồ sơ khách hàng theo số điện thoại, tự động cộng điểm tích lũy sau mỗi giao dịch và tra cứu lịch sử mua sắm.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="vm-card">
+                        <div class="vm-icon-box bg-warning bg-opacity-10 text-warning mb-3"><i class="bi bi-person-badge-fill"></i></div>
+                        <h5 class="fw-bold text-dark">Nhân viên &amp; Phân quyền</h5>
+                        <p class="text-muted small mb-0">Quản lý tài khoản nhân viên, phân quyền chặt chẽ giữa Admin, Thu ngân POS và Thủ kho; khóa/mở tài khoản và đổi mật khẩu.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="vm-card">
+                        <div class="vm-icon-box bg-danger bg-opacity-10 text-danger mb-3"><i class="bi bi-box-seam-fill"></i></div>
+                        <h5 class="fw-bold text-dark">Quản lý kho hàng</h5>
+                        <p class="text-muted small mb-0">Kiểm soát chính xác số lượng tồn kho từng mã biến thể, hỗ trợ nhập thêm hàng và cảnh báo tự động các mẫu sắp hết.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="vm-card">
+                        <div class="vm-icon-box bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-bar-chart-fill"></i></div>
+                        <h5 class="fw-bold text-dark">Báo cáo &amp; Xuất Excel</h5>
+                        <p class="text-muted small mb-0">Tổng hợp doanh thu ngày/tháng, biểu đồ tăng trưởng 12 tháng, xếp hạng sản phẩm bán chạy và xuất file Excel (.CSV).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- MỤC 2: QUẢN LÝ SIZE VÀ MÀU SẮC                             -->
+    <!-- ========================================================== -->
+    <section id="size-mau" class="py-5" style="background: #f6f9fe;">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-12 col-lg-5">
+                    <span class="section-badge mb-2"><i class="bi bi-palette-fill"></i> 2. Quản lý size và màu sắc</span>
+                    <h2 class="fw-extrabold text-dark mt-1 mb-3">Kiểm soát chi tiết từng Size S, M, L, XL và Màu sắc</h2>
+                    <p class="text-muted mb-4" style="line-height: 1.7;">
+                        Đặc thù của shop quần áo là cùng một mẫu nhưng có rất nhiều kích cỡ và màu sắc khác nhau. <strong>VinaModa POS</strong> quản lý từng biến thể (SKU &amp; Barcode riêng), giúp thu ngân biết ngay size nào còn, size nào sắp hết chỉ trong 1 giây.
+                    </p>
+                    <div class="d-flex flex-column gap-2 mb-4 small">
+                        <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Đầy đủ size áo <strong>S, M, L, XL</strong> và size quần <strong>29, 30, 31, 32</strong></div>
+                        <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Phân loại màu sắc rõ ràng: Trắng, Đen, Xanh Navy, Be, Nâu tây...</div>
+                        <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Mỗi biến thể có mã vạch <strong>Barcode</strong> và tồn kho riêng biệt (&gt; 10 cái)</div>
+                    </div>
+                    <a asp-controller="Auth" asp-action="Login" class="btn btn-vm-primary">
+                        Xem kho sản phẩm ngay &rarr;
+                    </a>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="/images/products/somi_trang.jpg" alt="Áo Sơ Mi Oxford" class="rounded-3 border" style="width: 56px; height: 56px; object-fit: cover;" />
+                                <div>
+                                    <div class="fw-bold text-dark">Áo Sơ Mi Nam Trắng Oxford Cổ Bẻ Cao Cấp</div>
+                                    <div class="small text-muted">Mã SP: <span class="badge bg-primary-subtle text-primary">SP001</span> &bull; Giá bán: <strong class="text-danger">350,000 đ</strong></div>
+                                </div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Đang kinh doanh</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light text-secondary">
+                                    <tr>
+                                        <th>Kích thước (Size)</th>
+                                        <th>Màu sắc</th>
+                                        <th>Mã Barcode</th>
+                                        <th class="text-center">Tồn kho</th>
+                                        <th class="text-end">Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-primary-subtle text-primary border px-3 py-1 fw-bold">Size S</span></td>
+                                        <td><span class="color-dot me-1" style="background: #ffffff;"></span> Trắng tinh</td>
+                                        <td><code>89300101</code></td>
+                                        <td class="text-center fw-bold text-dark">26 cái</td>
+                                        <td class="text-end"><span class="badge bg-success-subtle text-success">Còn nhiều</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-primary-subtle text-primary border px-3 py-1 fw-bold">Size M</span></td>
+                                        <td><span class="color-dot me-1" style="background: #1e293b;"></span> Đen tuyền</td>
+                                        <td><code>89300102</code></td>
+                                        <td class="text-center fw-bold text-dark">31 cái</td>
+                                        <td class="text-end"><span class="badge bg-success-subtle text-success">Còn nhiều</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-primary-subtle text-primary border px-3 py-1 fw-bold">Size L</span></td>
+                                        <td><span class="color-dot me-1" style="background: #1d4ed8;"></span> Xanh Navy</td>
+                                        <td><code>89300103</code></td>
+                                        <td class="text-center fw-bold text-dark">28 cái</td>
+                                        <td class="text-end"><span class="badge bg-success-subtle text-success">Còn nhiều</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-primary-subtle text-primary border px-3 py-1 fw-bold">Size XL</span></td>
+                                        <td><span class="color-dot me-1" style="background: #d6c7b2;"></span> Be kem</td>
+                                        <td><code>89300104</code></td>
+                                        <td class="text-center fw-bold text-dark">22 cái</td>
+                                        <td class="text-end"><span class="badge bg-success-subtle text-success">Còn nhiều</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- MỤC 3: QUY TRÌNH BÁN HÀNG POS                              -->
+    <!-- ========================================================== -->
+    <section id="quy-trinh-pos" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="section-badge mb-2"><i class="bi bi-cart-check-fill"></i> 3. Quy trình bán hàng POS</span>
+                <h2 class="fw-extrabold text-dark mt-1">Bán hàng tại quầy siêu tốc chỉ với 4 bước</h2>
+                <p class="text-muted mx-auto" style="max-width: 620px;">
+                    Quy trình khép kín giúp thu ngân tính tiền chính xác, không lo sai sót tồn kho ngay cả giờ cao điểm.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pos-step-card shadow-sm">
+                        <div class="pos-step-num">1</div>
+                        <h5 class="fw-bold text-dark">Chọn sản phẩm</h5>
+                        <p class="text-muted small mb-0">Tìm nhanh quần áo theo tên, mã SP hoặc danh mục. Chọn đúng biến thể <strong>Size &amp; Màu sắc</strong> khách lấy.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pos-step-card shadow-sm">
+                        <div class="pos-step-num">2</div>
+                        <h5 class="fw-bold text-dark">Tạo hóa đơn</h5>
+                        <p class="text-muted small mb-0">Thêm nhiều sản phẩm vào giỏ POS, chọn khách hàng thành viên (hoặc tạo mới) và áp mã chiết khấu / giảm giá.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pos-step-card shadow-sm">
+                        <div class="pos-step-num">3</div>
+                        <h5 class="fw-bold text-dark">Thanh toán</h5>
+                        <p class="text-muted small mb-0">Hỗ trợ thanh toán <strong>Tiền mặt</strong> (tự tính tiền thừa) hoặc <strong>Chuyển khoản VietQR</strong> hiển thị mã QR chuẩn.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pos-step-card shadow-sm border-success border-opacity-25">
+                        <div class="pos-step-num" style="background: var(--vm-green);">4</div>
+                        <h5 class="fw-bold text-dark">Cập nhật tồn kho</h5>
+                        <p class="text-muted small mb-0">Hệ thống tự động trừ tồn kho đúng size bằng <strong>Database Transaction</strong> an toàn, cộng điểm khách và in hóa đơn.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- MỤC 4: BÁO CÁO VÀ THỐNG KÊ                                 -->
+    <!-- ========================================================== -->
+    <section id="bao-cao" class="py-5" style="background: #f6f9fe;">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-12 col-lg-7 order-2 order-lg-1">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <div class="row g-3 mb-4">
+                            <div class="col-4">
+                                <div class="p-3 rounded-3 bg-primary bg-opacity-10">
+                                    <div class="text-muted" style="font-size: 0.72rem;">DOANH THU THÁNG</div>
+                                    <div class="fw-extrabold text-primary fs-5">128.5 Tr</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-3 rounded-3 bg-success bg-opacity-10">
+                                    <div class="text-muted" style="font-size: 0.72rem;">ĐƠN HOÀN TẤT</div>
+                                    <div class="fw-extrabold text-success fs-5">342 đơn</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-3 rounded-3 bg-warning bg-opacity-10">
+                                    <div class="text-muted" style="font-size: 0.72rem;">TỒN KHO SẴN</div>
+                                    <div class="fw-extrabold text-dark fs-5">6.240 cái</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3 align-items-center">
+                            <div class="col-12 col-md-8">
+                                <div class="small fw-bold text-dark mb-2">Biểu đồ tăng trưởng doanh thu theo tháng</div>
+                                <div style="height: 200px;"><canvas id="landingRevChart"></canvas></div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="small fw-bold text-dark mb-2 text-center">Tỷ trọng bán chạy</div>
+                                <div style="height: 200px;"><canvas id="landingCatChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5 order-1 order-lg-2">
+                    <span class="section-badge mb-2"><i class="bi bi-graph-up-arrow"></i> 4. Báo cáo và thống kê</span>
+                    <h2 class="fw-extrabold text-dark mt-1 mb-3">Nắm bắt doanh thu, đơn hàng và hàng tồn theo thời gian thực</h2>
+                    <p class="text-muted mb-4" style="line-height: 1.7;">
+                        Chủ cửa hàng dễ dàng theo dõi sức khỏe kinh doanh ngay trên màn hình Tổng quan mà không cần cộng sổ sách thủ công:
+                    </p>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-4">
+                        <li><i class="bi bi-bar-chart-fill text-primary me-2"></i> <strong>Doanh thu &amp; Đơn hàng:</strong> Thống kê theo ngày, theo 12 tháng trong năm.</li>
+                        <li><i class="bi bi-fire text-danger me-2"></i> <strong>Top sản phẩm bán chạy:</strong> Biết ngay mẫu áo/quần nào đang hot để nhập thêm.</li>
+                        <li><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i> <strong>Cảnh báo hàng tồn:</strong> Tự động lọc các biến thể có tồn kho dưới ngưỡng.</li>
+                        <li><i class="bi bi-file-earmark-spreadsheet-fill text-success me-2"></i> <strong>Xuất Excel (.CSV):</strong> Tải báo cáo hóa đơn chi tiết chỉ trong 1 click.</li>
+                    </ul>
+                    <a asp-controller="Auth" asp-action="Login" class="btn btn-vm-primary">
+                        Trải nghiệm báo cáo thực tế &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- MỤC 5: HỖ TRỢ VÀ CHÂN TRANG                                -->
+    <!-- ========================================================== -->
+    <section id="ho-tro" class="py-5 bg-white">
+        <div class="container">
+            <div class="text-center mb-4">
+                <span class="section-badge mb-2"><i class="bi bi-headset"></i> 5. Hỗ trợ &amp; Hướng dẫn sử dụng</span>
+                <h2 class="fw-extrabold text-dark mt-1">Đồng hành cùng cửa hàng của bạn 24/7</h2>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="vm-card text-center">
+                        <div class="vm-icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3"><i class="bi bi-telephone-inbound-fill"></i></div>
+                        <h6 class="fw-bold text-dark">Tổng đài tư vấn &amp; kỹ thuật</h6>
+                        <p class="text-muted small mb-2">Hỗ trợ vận hành POS, nhập kho và hướng dẫn sử dụng từ 8:00 - 22:00 hàng ngày.</p>
+                        <div class="fw-extrabold text-primary fs-5">1900 8868</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="vm-card text-center">
+                        <div class="vm-icon-box bg-success bg-opacity-10 text-success mx-auto mb-3"><i class="bi bi-book-half"></i></div>
+                        <h6 class="fw-bold text-dark">Hướng dẫn sử dụng nhanh</h6>
+                        <p class="text-muted small mb-2">Đăng nhập bằng tài khoản Admin / Thu ngân / Thủ kho để trải nghiệm đầy đủ phân quyền.</p>
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">Mở trang đăng nhập</a>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="vm-card text-center">
+                        <div class="vm-icon-box bg-info bg-opacity-10 text-info mx-auto mb-3"><i class="bi bi-envelope-paper-fill"></i></div>
+                        <h6 class="fw-bold text-dark">Liên hệ &amp; Góp ý</h6>
+                        <p class="text-muted small mb-2">Gửi yêu cầu hỗ trợ kỹ thuật, triển khai VPS hoặc nâng cấp tính năng cửa hàng.</p>
+                        <div class="fw-bold text-dark small">hotro@vinamoda-pos.vn</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHÂN TRANG ĐẦY ĐỦ (FOOTER) -->
+    <footer class="bg-dark text-white-50 pt-5 pb-4">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+                <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
+                            <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
+                        </svg>
+                        <span class="text-white fw-bold fs-5">VinaModa POS</span>
+                    </div>
+                    <p class="small mb-2">
+                        Hệ thống quản lý bán hàng chuyên biệt cho cửa hàng quần áo thời trang. Xây dựng trên nền tảng ASP.NET Core 8 MVC, Entity Framework Core &amp; Microsoft SQL Server.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6 class="text-white fw-bold mb-3">Hướng dẫn sử dụng</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="#chuc-nang" class="text-white-50 text-decoration-none">1. Giới thiệu 6 phân hệ chức năng</a></li>
+                        <li><a href="#size-mau" class="text-white-50 text-decoration-none">2. Quản lý Size &amp; Màu sắc</a></li>
+                        <li><a href="#quy-trinh-pos" class="text-white-50 text-decoration-none">3. Quy trình bán hàng POS</a></li>
+                        <li><a href="#bao-cao" class="text-white-50 text-decoration-none">4. Xem báo cáo &amp; Xuất Excel</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <h6 class="text-white fw-bold mb-3">Truy cập nhanh</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a asp-controller="Auth" asp-action="Login" class="text-white-50 text-decoration-none">Đăng nhập hệ thống</a></li>
+                        <li><a asp-controller="BanHang" asp-action="Index" class="text-white-50 text-decoration-none">Màn hình POS</a></li>
+                        <li><a asp-controller="SanPham" asp-action="Index" class="text-white-50 text-decoration-none">Kho sản phẩm</a></li>
+                        <li><a asp-controller="ThongKe" asp-action="Index" class="text-white-50 text-decoration-none">Báo cáo doanh thu</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <h6 class="text-white fw-bold mb-3">Thông tin liên hệ</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><i class="bi bi-geo-alt-fill text-primary me-2"></i>Số 128 Xuân Thủy, Cầu Giấy, Hà Nội</li>
+                        <li><i class="bi bi-telephone-fill text-success me-2"></i>Hotline: <strong class="text-white">1900 8868</strong></li>
+                        <li><i class="bi bi-envelope-fill text-info me-2"></i>hotro@vinamoda-pos.vn</li>
+                        <li><i class="bi bi-clock-fill text-warning me-2"></i>08:00 - 22:00 (Thứ 2 - Chủ Nhật)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 small">
+                <div>&copy; 2026 <strong class="text-white">VinaModa POS</strong> &mdash; Bản quyền thuộc Hệ Thống Quản Lý Cửa Hàng Quần Áo.</div>
+                <div>Phiên bản 2026 &bull; .NET 8 LTS &bull; SQL Server</div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Biểu đồ minh họa phần 4: Báo cáo và thống kê
+        new Chart(document.getElementById('landingRevChart'), {
+            type: 'bar',
+            data: {
+                labels: ['T6', 'T7', 'T8', 'T9', 'T10', 'T11'],
+                datasets: [{
+                    label: 'Doanh thu (Triệu VNĐ)',
+                    data: [68, 82, 75, 96, 112, 128.5],
+                    backgroundColor: '#0070f4',
+                    borderRadius: 6,
+                    maxBarThickness: 28
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#eef2f7' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('landingCatChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Áo sơ mi', 'Jean', 'Váy đầm', 'Áo khoác'],
+                datasets: [{
+                    data: [32, 26, 24, 18],
+                    backgroundColor: ['#0070f4', '#00b14f', '#f59e0b', '#6366f1'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+                cutout: '62%'
+            }
+        });
+    </script>
+</body>
+</html>

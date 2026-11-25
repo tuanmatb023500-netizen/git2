@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="QLCuaHangQuanAo.DAL/QLCuaHangQuanAo.DAL.csproj" />
+  <Project Path="QLCuaHangQuanAo.Models/QLCuaHangQuanAo.Models.csproj" />
+  <Project Path="QLCuaHangQuanAo.Tests/QLCuaHangQuanAo.Tests.csproj" />
+  <Project Path="QLCuaHangQuanAo.Web/QLCuaHangQuanAo.Web.csproj" />
+</Solution>

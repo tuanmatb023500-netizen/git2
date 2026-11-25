@@ -1,0 +1,120 @@
+@model QLCuaHangQuanAo.Models.HoaDon
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa đơn #@Model.SoHoaDon</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace, sans-serif;
+            width: 320px;
+            margin: 0 auto;
+            padding: 10px;
+            color: #000;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .fw-bold { font-weight: bold; }
+        .border-bottom { border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 5px; }
+        .border-top { border-top: 1px dashed #000; padding-top: 5px; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+        th, td { padding: 4px 0; }
+        .small { font-size: 11px; }
+        .btn-print {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        @@media print {
+            .no-print { display: none; }
+            body { width: 100%; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button class="btn-print" onclick="window.print()">🖨️ BẤM VÀO ĐÂY ĐỂ IN HÓA ĐƠN</button>
+    </div>
+
+    <div class="text-center border-bottom">
+        <h2 style="margin: 0 0 5px 0;">FASHION STORE</h2>
+        <div class="small">Đ/c: 123 Cầu Giấy, Hà Nội</div>
+        <div class="small">Hotline: 0988.123.456</div>
+        <div class="fw-bold" style="margin-top: 5px;">HÓA ĐƠN BÁN LẺ</div>
+        <div class="small">Số: @Model.SoHoaDon</div>
+    </div>
+
+    <div class="small border-bottom">
+        <div>Ngày: @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</div>
+        <div>Thu ngân: @(Model.NguoiDung != null ? Model.NguoiDung.HoTen : "Admin")</div>
+        <div>Khách hàng: @(Model.KhachHang != null ? Model.KhachHang.HoTen : "Khách lẻ")</div>
+        @if (Model.KhachHang != null)
+        {
+            <div>SĐT: @Model.KhachHang.SoDienThoai</div>
+        }
+    </div>
+
+    <table>
+        <thead>
+            <tr class="border-bottom">
+                <th class="text-left">Món</th>
+                <th class="text-center">SL</th>
+                <th class="text-right">Đơn giá</th>
+                <th class="text-right">T.Tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ct in Model.ChiTietHoaDons)
+            {
+                <tr>
+                    <td colspan="4" class="fw-bold">
+                        @(ct.BienTheSanPham?.SanPham?.TenSanPham ?? "SP") 
+                        <span class="small">(@ct.BienTheSanPham?.KichThuoc - @ct.BienTheSanPham?.MauSac)</span>
+                    </td>
+                </tr>
+                <tr class="border-bottom">
+                    <td></td>
+                    <td class="text-center">@ct.SoLuong</td>
+                    <td class="text-right">@ct.DonGia.ToString("N0")</td>
+                    <td class="text-right fw-bold">@ct.ThanhTien.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="border-top small">
+        <div style="display: flex; justify-content: space-between;">
+            <span>Tổng tiền:</span>
+            <span>@Model.TongTienHang.ToString("N0") đ</span>
+        </div>
+        @if (Model.GiamGia > 0)
+        {
+            <div style="display: flex; justify-content: space-between;">
+                <span>Giảm giá:</span>
+                <span>-@Model.GiamGia.ToString("N0") đ</span>
+            </div>
+        }
+        <div class="border-top fw-bold" style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 4px;">
+            <span>THANH TOÁN:</span>
+            <span>@Model.TongThanhToan.ToString("N0") đ</span>
+        </div>
+        <div class="text-right small" style="margin-top: 4px;">(@Model.PhuongThucThanhToan)</div>
+    </div>
+
+    <div class="text-center border-top small" style="margin-top: 15px; padding-top: 10px;">
+        <div>*** CẢM ƠN QUÝ KHÁCH ***</div>
+        <div class="small">Hỗ trợ đổi size trong vòng 7 ngày kèm hóa đơn!</div>
+    </div>
+</body>
+</html>

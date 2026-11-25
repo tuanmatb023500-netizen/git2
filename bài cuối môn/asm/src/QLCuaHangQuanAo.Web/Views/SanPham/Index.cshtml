@@ -1,0 +1,206 @@
+@model List<QLCuaHangQuanAo.Models.SanPhamViewModel>
+@{
+    ViewData["Title"] = "Quản Lý Hàng Hóa & Sản Phẩm";
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("QuanLyKho");
+    int tongMau = Model?.Count ?? 0;
+    int tongTon = Model?.Sum(x => x.TongSoLuongTon) ?? 0;
+    decimal tongGiaTriKho = Model?.Sum(x => x.GiaNhap * x.TongSoLuongTon) ?? 0;
+    int dangKinhDoanh = Model?.Count(x => x.TrangThai) ?? 0;
+}
+
+<!-- BANNER TIÊU ĐỀ TRANG -->
+<div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
+            <i class="bi bi-tags-fill fs-4"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold text-dark mb-1">Quản Lý Hàng Hóa &amp; Tồn Kho Quần Áo</h4>
+            <p class="text-muted small mb-0">
+                Kiểm soát toàn bộ danh mục sản phẩm, biến thể kích thước (Size S–XL, 29–32), màu sắc và giá vốn tồn kho
+            </p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (canManage)
+        {
+            <a asp-controller="ThongKe" asp-action="CanhBaoTonKho" class="btn btn-outline-warning bg-white px-3 py-2 fw-semibold">
+                <i class="bi bi-exclamation-triangle me-1"></i> Cảnh Báo Kho
+            </a>
+            <a asp-action="TaoMoi" class="btn btn-success px-3 py-2 fw-semibold d-flex align-items-center gap-2 shadow-sm">
+                <i class="bi bi-plus-lg"></i>
+                <span>Thêm Hàng Hóa Mới</span>
+            </a>
+        }
+    </div>
+</div>
+
+<!-- 4 THẺ KPI KHO HÀNG -->
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Mẫu Sản Phẩm</div>
+                <div class="fw-bold fs-4 text-primary mt-1">@tongMau <span class="fs-6 fw-normal text-muted">mẫu</span></div>
+            </div>
+            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3"><i class="bi bi-box-seam fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Tồn Kho Thực Tế</div>
+                <div class="fw-bold fs-4 text-success mt-1">@tongTon.ToString("N0") <span class="fs-6 fw-normal text-muted">cái</span></div>
+            </div>
+            <div class="p-2 bg-success bg-opacity-10 text-success rounded-3"><i class="bi bi-layers-fill fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Giá Trị Tồn Kho (Vốn)</div>
+                <div class="fw-bold fs-4 text-dark mt-1">@tongGiaTriKho.ToString("N0") <span class="fs-6 fw-normal text-muted">đ</span></div>
+            </div>
+            <div class="p-2 bg-warning bg-opacity-10 text-warning rounded-3"><i class="bi bi-cash-coin fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Đang Kinh Doanh</div>
+                <div class="fw-bold fs-4 text-info mt-1">@dangKinhDoanh / @tongMau</div>
+            </div>
+            <div class="p-2 bg-info bg-opacity-10 text-info rounded-3"><i class="bi bi-check2-circle fs-4"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- TÌM KIẾM VÀ LỌC 2026 -->
+<div class="card p-3 border-0 shadow-sm rounded-4 mb-4 bg-white">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-12 col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control bg-light border-0 py-2" placeholder="Tìm theo mã sản phẩm hoặc tên trang phục..." />
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <select name="maDanhMuc" asp-items="@ViewBag.DanhMucs" class="form-select bg-light border-0 py-2">
+                <option value="">-- Tất cả danh mục --</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-3">
+            <select name="maThuongHieu" asp-items="@ViewBag.ThuongHieus" class="form-select bg-light border-0 py-2">
+                <option value="">-- Tất cả thương hiệu --</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-1">
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-funnel"></i>
+            </button>
+        </div>
+    </form>
+</div>
+    <!-- BẢNG QUẢN TRỊ SẢN PHẨM DÀNH CHO ADMIN, QUẢN LÝ KHO & THU NGÂN -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small text-uppercase fw-semibold">
+                    <tr>
+                        <th class="ps-4 py-3" style="width: 80px;">Hình Ảnh</th>
+                        <th class="py-3">Mã & Tên Sản Phẩm</th>
+                        <th class="py-3">Phân Loại / Hãng</th>
+                        <th class="text-end py-3">Giá Nhập</th>
+                        <th class="text-end py-3">Giá Bán Niêm Yết</th>
+                        <th class="text-center py-3">Tổng Tồn Kho</th>
+                        <th class="text-center py-3">Trạng Thái</th>
+                        <th class="text-end pe-4 py-3">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var sp in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <img src="@(string.IsNullOrEmpty(sp.HinhAnh) ? "/images/products/default.jpg" : sp.HinhAnh)" 
+                                         alt="@sp.TenSanPham" 
+                                         class="rounded-3 shadow-sm" 
+                                         style="width: 56px; height: 56px; object-fit: cover;"
+                                         onerror="this.src='/images/products/default.jpg';" />
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge bg-light text-primary border px-2 py-1 small fw-bold">@sp.MaSPCode</span>
+                                    <div class="fw-bold text-dark mt-1">@sp.TenSanPham</div>
+                                    <div class="text-muted small mt-1">
+                                        Size: 
+                                        @if (sp.BienThes != null && sp.BienThes.Any())
+                                        {
+                                            @foreach (var bt in sp.BienThes)
+                                            {
+                                                <span class="badge bg-light text-secondary border me-1">@bt.KichThuoc (@bt.SoLuongTon)</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>Chưa có</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="py-3">
+                                    <div class="fw-semibold text-dark">@sp.TenDanhMuc</div>
+                                    <div class="text-muted small">@sp.TenThuongHieu</div>
+                                </td>
+                                <td class="text-end py-3 text-muted">@sp.GiaNhap.ToString("N0") đ</td>
+                                <td class="text-end py-3 fw-bold text-danger fs-6">@sp.GiaBan.ToString("N0") đ</td>
+                                <td class="text-center py-3">
+                                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fs-6 fw-bold border border-success-subtle">
+                                        <i class="bi bi-box-seam me-1"></i> @sp.TongSoLuongTon cái
+                                    </span>
+                                </td>
+                                <td class="text-center py-3">
+                                    @if (sp.TrangThai)
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3 py-1">Đang kinh doanh</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary rounded-pill px-3 py-1">Tạm ngừng</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4 py-3">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-outline-primary" title="Xem chi tiết & Nhập kho biến thể">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (canManage)
+                                        {
+                                            <a asp-action="ChinhSua" asp-route-id="@sp.MaSanPham" class="btn btn-outline-warning" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-action="Xoa" asp-route-id="@sp.MaSanPham" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-tags fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                Không tìm thấy sản phẩm nào phù hợp với bộ lọc!
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>

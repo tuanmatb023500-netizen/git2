@@ -1,0 +1,323 @@
+@model List<QLCuaHangQuanAo.Models.DanhMuc>
+@{
+    ViewData["Title"] = "Quản Lý Danh Mục & Thương Hiệu";
+    var thuongHieus = ViewBag.ThuongHieus as List<QLCuaHangQuanAo.Models.ThuongHieu> ?? new List<QLCuaHangQuanAo.Models.ThuongHieu>();
+}
+
+<!-- BANNER TIÊU ĐỀ -->
+<div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
+            <i class="bi bi-collection-fill fs-4"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold text-dark mb-1">Quản Lý Nhóm Hàng &amp; Thương Hiệu Thời Trang</h4>
+            <p class="text-muted small mb-0">Thiết lập phân loại sản phẩm quần áo và danh sách các hãng sản xuất kinh doanh tại shop</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemDanhMuc">
+            <i class="bi bi-plus-circle me-1"></i> Thêm Nhóm Hàng
+        </button>
+        <button type="button" class="btn btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemThuongHieu">
+            <i class="bi bi-award me-1"></i> Thêm Thương Hiệu
+        </button>
+    </div>
+</div>
+
+<!-- KPI NHÓM HÀNG & THƯƠNG HIỆU -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Nhóm Hàng</div>
+                <div class="fw-bold fs-4 text-primary mt-1">@Model.Count <span class="fs-6 fw-normal text-muted">danh mục</span></div>
+            </div>
+            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3"><i class="bi bi-grid-3x3-gap-fill fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Thương Hiệu Hợp Tác</div>
+                <div class="fw-bold fs-4 text-success mt-1">@thuongHieus.Count <span class="fs-6 fw-normal text-muted">hãng</span></div>
+            </div>
+            <div class="p-2 bg-success bg-opacity-10 text-success rounded-3"><i class="bi bi-award-fill fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Sản Phẩm Phân Bổ</div>
+                <div class="fw-bold fs-4 text-dark mt-1">@Model.Sum(x => x.SanPhams?.Count ?? 0) <span class="fs-6 fw-normal text-muted">sản phẩm</span></div>
+            </div>
+            <div class="p-2 bg-info bg-opacity-10 text-info rounded-3"><i class="bi bi-tags-fill fs-4"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- DANH MỤC LOẠI QUẦN ÁO -->
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Danh Mục Quần Áo
+                    </h5>
+                    <span class="text-muted small">Tổng cộng: @Model.Count danh mục</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary rounded-3 px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemDanhMuc">
+                    <i class="bi bi-plus-circle me-1"></i> Thêm Danh Mục
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th>#</th>
+                            <th>Tên Danh Mục</th>
+                            <th>Mô Tả</th>
+                            <th class="text-center">Số SP</th>
+                            <th class="text-end">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dm in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-secondary">@dm.MaDanhMuc</td>
+                                <td class="fw-bold text-dark">@dm.TenDanhMuc</td>
+                                <td class="text-muted small">@dm.MoTa</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2">@(dm.SanPhams?.Count ?? 0) SP</span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-warning" title="Chỉnh sửa"
+                                                onclick="openEditDanhMuc(@dm.MaDanhMuc, '@Html.Raw(dm.TenDanhMuc.Replace("'", "\\'"))', '@Html.Raw((dm.MoTa ?? "").Replace("'", "\\'"))')">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form asp-action="XoaDanhMuc" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa danh mục này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@dm.MaDanhMuc" />
+                                            <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- THƯƠNG HIỆU THỜI TRANG -->
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-award-fill text-success me-2"></i>Thương Hiệu / Hãng
+                    </h5>
+                    <span class="text-muted small">Tổng cộng: @thuongHieus.Count thương hiệu</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-success rounded-3 px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemThuongHieu">
+                    <i class="bi bi-plus-circle me-1"></i> Thêm Thương Hiệu
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th>#</th>
+                            <th>Tên Hãng</th>
+                            <th>Xuất Xứ</th>
+                            <th class="text-center">Số SP</th>
+                            <th class="text-end">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var th in thuongHieus)
+                        {
+                            <tr>
+                                <td class="fw-bold text-secondary">@th.MaThuongHieu</td>
+                                <td class="fw-bold text-dark">@th.TenThuongHieu</td>
+                                <td><span class="badge bg-light text-dark border rounded-pill px-2">@th.XuatXu</span></td>
+                                <td class="text-center">
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-2">@(th.SanPhams?.Count ?? 0) SP</span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-warning" title="Chỉnh sửa"
+                                                onclick="openEditThuongHieu(@th.MaThuongHieu, '@Html.Raw(th.TenThuongHieu.Replace("'", "\\'"))', '@Html.Raw((th.XuatXu ?? "").Replace("'", "\\'"))', '@Html.Raw((th.MoTa ?? "").Replace("'", "\\'"))')">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form asp-action="XoaThuongHieu" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa thương hiệu này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@th.MaThuongHieu" />
+                                            <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM DANH MỤC -->
+<div class="modal fade" id="modalThemDanhMuc" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="TaoDanhMuc" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Thêm Danh Mục Mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Tên Danh Mục <span class="text-danger">*</span></label>
+                        <input type="text" name="TenDanhMuc" required class="form-control rounded-3" placeholder="VD: Áo Phông, Quần Kaki..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Mô Tả</label>
+                        <textarea name="MoTa" rows="3" class="form-control rounded-3" placeholder="Mô tả danh mục..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4">Lưu Danh Mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA DANH MỤC -->
+<div class="modal fade" id="modalSuaDanhMuc" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="SuaDanhMuc" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaDanhMuc" id="editMaDanhMuc" />
+                <input type="hidden" name="TrangThai" value="true" />
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Cập Nhật Danh Mục</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Tên Danh Mục <span class="text-danger">*</span></label>
+                        <input type="text" name="TenDanhMuc" id="editTenDanhMuc" required class="form-control rounded-3" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Mô Tả</label>
+                        <textarea name="MoTa" id="editMoTaDanhMuc" rows="3" class="form-control rounded-3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4">Lưu Thay Đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM THƯƠNG HIỆU -->
+<div class="modal fade" id="modalThemThuongHieu" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="TaoThuongHieu" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Thêm Thương Hiệu Mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Tên Thương Hiệu <span class="text-danger">*</span></label>
+                        <input type="text" name="TenThuongHieu" required class="form-control rounded-3" placeholder="VD: Routine, Canifa, Levi's..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Xuất Xứ / Quốc Gia</label>
+                        <input type="text" name="XuatXu" class="form-control rounded-3" placeholder="VD: Việt Nam, Mỹ, Nhật Bản..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Mô Tả</label>
+                        <textarea name="MoTa" rows="2" class="form-control rounded-3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success rounded-3 px-4">Lưu Thương Hiệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA THƯƠNG HIỆU -->
+<div class="modal fade" id="modalSuaThuongHieu" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="SuaThuongHieu" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaThuongHieu" id="editMaThuongHieu" />
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Cập Nhật Thương Hiệu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Tên Thương Hiệu <span class="text-danger">*</span></label>
+                        <input type="text" name="TenThuongHieu" id="editTenThuongHieu" required class="form-control rounded-3" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Xuất Xứ / Quốc Gia</label>
+                        <input type="text" name="XuatXu" id="editXuatXuThuongHieu" class="form-control rounded-3" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Mô Tả</label>
+                        <textarea name="MoTa" id="editMoTaThuongHieu" rows="2" class="form-control rounded-3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success rounded-3 px-4">Lưu Thay Đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openEditDanhMuc(id, ten, moTa) {
+        document.getElementById('editMaDanhMuc').value = id;
+        document.getElementById('editTenDanhMuc').value = ten;
+        document.getElementById('editMoTaDanhMuc').value = moTa;
+        new bootstrap.Modal(document.getElementById('modalSuaDanhMuc')).show();
+    }
+
+    function openEditThuongHieu(id, ten, xuatXu, moTa) {
+        document.getElementById('editMaThuongHieu').value = id;
+        document.getElementById('editTenThuongHieu').value = ten;
+        document.getElementById('editXuatXuThuongHieu').value = xuatXu;
+        document.getElementById('editMoTaThuongHieu').value = moTa;
+        new bootstrap.Modal(document.getElementById('modalSuaThuongHieu')).show();
+    }
+</script>
+}
