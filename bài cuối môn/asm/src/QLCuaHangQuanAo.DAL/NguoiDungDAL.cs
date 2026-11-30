@@ -67,7 +67,8 @@ namespace QLCuaHangQuanAo.DAL
                 existing.MatKhau = matKhauMoi.Trim();
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> DoiMatKhauAsync(int maNguoiDung, string matKhauCu, string matKhauMoi)
@@ -82,7 +83,7 @@ namespace QLCuaHangQuanAo.DAL
         public async Task<bool> KhoaMoKhoaAsync(int id)
         {
             var user = await _context.NguoiDungs.FindAsync(id);
-            if (user == null) return false;
+            if (user == null || user.TenDangNhap == "admin") return false;
             user.TrangThai = !user.TrangThai;
             return await _context.SaveChangesAsync() > 0;
         }

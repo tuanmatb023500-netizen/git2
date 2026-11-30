@@ -6,13 +6,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VinaModa POS - Hệ Thống Quản Lý Bán Hàng Shop Quần Áo</title>
+    <title>ShopViet - Hệ Thống Quản Lý Cửa Hàng Quần Áo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='/lib/bootstrap/dist/css/bootstrap.min.css';">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <style>
         :root {
             --vm-blue: #0070f4;
@@ -198,7 +198,7 @@
                     <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
                     <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
                 </svg>
-                <span>VinaModa <span style="color: #0070f4;">POS</span></span>
+                <span>Shop<span style="color: #0070f4;">Viet</span></span>
             </a>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#vmNav">
@@ -241,11 +241,11 @@
             <div class="row align-items-center g-5">
                 <div class="col-12 col-lg-6">
                     <h1 class="vm-hero-title mb-3">
-                        Phần mềm quản lý bán hàng
-                        <span>Shop quần áo thời trang</span>
+                        Hệ thống quản lý
+                        <span>Cửa hàng quần áo</span>
                     </h1>
                     <p class="text-secondary fs-5 mb-4" style="max-width: 520px; line-height: 1.6;">
-                        Giải pháp quản lý bán hàng toàn diện: kiểm soát tồn kho theo size, màu sắc, bán hàng tại quầy POS siêu tốc và theo dõi doanh thu theo thời gian thực.
+                        Giải pháp quản lý cửa hàng thời trang toàn diện: kiểm soát tồn kho theo size, màu sắc, thu ngân tại quầy POS, quản lý nhân sự, khách hàng và thống kê doanh thu.
                     </p>
                     <div class="d-flex flex-wrap align-items-center gap-3">
                         <a asp-controller="Auth" asp-action="Login" class="btn btn-vm-primary btn-lg px-4 py-3">
@@ -258,7 +258,7 @@
                 </div>
                 <div class="col-12 col-lg-6">
                     <div class="vm-hero-img-wrap">
-                        <img src="/images/hero_pos.jpg" alt="Phần mềm quản lý bán hàng VinaModa POS" />
+                        <img src="/images/hero_pos.jpg" alt="Phần mềm quản lý bán hàng ShopViet" />
                         <div class="vm-pos-float">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="badge bg-primary-subtle text-primary fw-bold" style="font-size: 0.7rem;">HÓA ĐƠN POS</span>
@@ -378,7 +378,7 @@
                     <span class="section-badge mb-2"><i class="bi bi-palette-fill"></i> 2. Quản lý size và màu sắc</span>
                     <h2 class="fw-extrabold text-dark mt-1 mb-3">Kiểm soát chi tiết từng Size S, M, L, XL và Màu sắc</h2>
                     <p class="text-muted mb-4" style="line-height: 1.7;">
-                        Đặc thù của shop quần áo là cùng một mẫu nhưng có rất nhiều kích cỡ và màu sắc khác nhau. <strong>VinaModa POS</strong> quản lý từng biến thể (SKU &amp; Barcode riêng), giúp thu ngân biết ngay size nào còn, size nào sắp hết chỉ trong 1 giây.
+                        Đặc thù của shop quần áo là cùng một mẫu nhưng có rất nhiều kích cỡ và màu sắc khác nhau. <strong>ShopViet</strong> quản lý từng biến thể (SKU &amp; Barcode riêng), giúp thu ngân biết ngay size nào còn, size nào sắp hết chỉ trong 1 giây.
                     </p>
                     <div class="d-flex flex-column gap-2 mb-4 small">
                         <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Đầy đủ size áo <strong>S, M, L, XL</strong> và size quần <strong>29, 30, 31, 32</strong></div>
@@ -591,7 +591,7 @@
                         <div class="vm-icon-box bg-info bg-opacity-10 text-info mx-auto mb-3"><i class="bi bi-envelope-paper-fill"></i></div>
                         <h6 class="fw-bold text-dark">Liên hệ &amp; Góp ý</h6>
                         <p class="text-muted small mb-2">Gửi yêu cầu hỗ trợ kỹ thuật, triển khai VPS hoặc nâng cấp tính năng cửa hàng.</p>
-                        <div class="fw-bold text-dark small">hotro@vinamoda-pos.vn</div>
+                        <div class="fw-bold text-dark small">hotro@shopviet.vn</div>
                     </div>
                 </div>
             </div>
@@ -608,7 +608,7 @@
                             <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
                             <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
                         </svg>
-                        <span class="text-white fw-bold fs-5">VinaModa POS</span>
+                        <span class="text-white fw-bold fs-5">ShopViet</span>
                     </div>
                     <p class="small mb-2">
                         Hệ thống quản lý bán hàng chuyên biệt cho cửa hàng quần áo thời trang. Xây dựng trên nền tảng ASP.NET Core 8 MVC, Entity Framework Core &amp; Microsoft SQL Server.
@@ -640,14 +640,14 @@
                     <ul class="list-unstyled small d-flex flex-column gap-2">
                         <li><i class="bi bi-geo-alt-fill text-primary me-2"></i>Số 128 Xuân Thủy, Cầu Giấy, Hà Nội</li>
                         <li><i class="bi bi-telephone-fill text-success me-2"></i>Hotline: <strong class="text-white">1900 8868</strong></li>
-                        <li><i class="bi bi-envelope-fill text-info me-2"></i>hotro@vinamoda-pos.vn</li>
+                        <li><i class="bi bi-envelope-fill text-info me-2"></i>hotro@shopviet.vn</li>
                         <li><i class="bi bi-clock-fill text-warning me-2"></i>08:00 - 22:00 (Thứ 2 - Chủ Nhật)</li>
                     </ul>
                 </div>
             </div>
 
             <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 small">
-                <div>&copy; 2026 <strong class="text-white">VinaModa POS</strong> &mdash; Bản quyền thuộc Hệ Thống Quản Lý Cửa Hàng Quần Áo.</div>
+                <div>&copy; 2026 <strong class="text-white">ShopViet</strong> &mdash; Bản quyền thuộc Hệ Thống Quản Lý Cửa Hàng Quần Áo.</div>
                 <div>Phiên bản 2026 &bull; .NET 8 LTS &bull; SQL Server</div>
             </div>
         </div>

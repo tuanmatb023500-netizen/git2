@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "tQn/truhMIE=",
+  "dgSpecHash": "9J47vpbaOys=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Admin\\OneDrive\\Documents\\bài cuối môn\\asm\\src\\QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj",
+  "projectFilePath": "C:\\Users\\Admin\\OneDrive\\Documents\\github\\git2\\bài cuối môn\\asm\\src\\QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Admin\\.nuget\\packages\\azure.core\\1.35.0\\azure.core.1.35.0.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\azure.identity\\1.10.3\\azure.identity.1.10.3.nupkg.sha512",

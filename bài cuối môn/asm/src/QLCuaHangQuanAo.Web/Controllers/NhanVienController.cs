@@ -38,6 +38,10 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 }
                 TempData["Error"] = "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác!";
             }
+            else
+            {
+                TempData["Error"] = "Vui lòng nhập đầy đủ thông tin tài khoản hợp lệ!";
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -61,8 +65,15 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> KhoaTaiKhoan(int id)
         {
-            await _nguoiDungDAL.KhoaMoKhoaAsync(id);
-            TempData["Success"] = "Đã cập nhật trạng thái hoạt động tài khoản!";
+            var ok = await _nguoiDungDAL.KhoaMoKhoaAsync(id);
+            if (ok)
+            {
+                TempData["Success"] = "Đã cập nhật trạng thái hoạt động tài khoản!";
+            }
+            else
+            {
+                TempData["Error"] = "Không thể khóa tài khoản quản trị viên (admin) gốc!";
+            }
             return RedirectToAction(nameof(Index));
         }
 

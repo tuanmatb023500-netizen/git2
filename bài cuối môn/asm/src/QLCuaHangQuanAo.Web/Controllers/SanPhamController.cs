@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -208,9 +209,36 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> XoaBienThe(int maBienThe, int maSanPham)
         {
-            await _sanPhamDAL.XoaBienTheAsync(maBienThe);
-            TempData["Success"] = "Xóa biến thể thành công!";
+            var success = await _sanPhamDAL.XoaBienTheAsync(maBienThe);
+            if (success)
+            {
+                TempData["Success"] = "Xóa biến thể thành công!";
+            }
+            else
+            {
+                TempData["Error"] = "Không thể xóa biến thể này vì đã phát sinh trong hóa đơn bán hàng!";
+            }
             return RedirectToAction(nameof(ChiTiet), new { id = maSanPham });
+        }
+
+        [Authorize(Roles = "Admin,QuanLyKho")]
+        [HttpGet]
+        public async Task<IActionResult> XuatExcelSanPham()
+        {
+            var ds = await _sanPhamDAL.LayDanhSachSanPhamAsync();
+            var sb = new StringBuilder();
+            sb.AppendLine("Mã SP,Tên Sản Phẩm,Danh Mục,Thương Hiệu,Giá Nhập,Giá Bán,Tổng Tồn Kho,Giá Trị Vốn Tồn,Trạng Thái");
+            foreach (var sp in ds)
+            {
+                string ten = sp.TenSanPham.Replace(",", " ");
+                string dm = (sp.TenDanhMuc ?? "").Replace(",", " ");
+                string th = (sp.TenThuongHieu ?? "").Replace(",", " ");
+                decimal giaTriVon = sp.GiaNhap * sp.TongSoLuongTon;
+                string tt = sp.TrangThai ? "Đang kinh doanh" : "Tạm ngừng";
+                sb.AppendLine($"{sp.MaSPCode},{ten},{dm},{th},{sp.GiaNhap},{sp.GiaBan},{sp.TongSoLuongTon},{giaTriVon},{tt}");
+            }
+            byte[] buffer = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+            return File(buffer, "text/csv; charset=utf-8", $"DanhSachKhoHang_{DateTime.Now:yyyyMMdd_HHmm}.csv");
         }
     }
 }

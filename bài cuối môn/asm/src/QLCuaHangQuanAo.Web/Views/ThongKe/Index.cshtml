@@ -92,19 +92,48 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var m in Model.DoanhThuTheoThang)
+                        @{
+                            var monthlyList = Model.DoanhThuTheoThang.OrderBy(x => x.Thang).ToList();
+                        }
+                        @for (int i = 0; i < monthlyList.Count; i++)
                         {
+                            var m = monthlyList[i];
+                            decimal prevRev = i > 0 ? monthlyList[i - 1].DoanhThu : 0;
                             <tr>
                                 <td class="fw-bold">Tháng @m.Thang</td>
                                 <td class="text-end fw-bold text-primary">@m.DoanhThu.ToString("N0") đ</td>
                                 <td class="text-center">
-                                    @if (m.DoanhThu > 0)
+                                    @if (m.DoanhThu <= 0)
                                     {
-                                        <span class="badge bg-success-subtle text-success">Hoạt động tốt</span>
+                                        <span class="badge bg-light text-muted border">Chưa phát sinh</span>
+                                    }
+                                    else if (prevRev > 0)
+                                    {
+                                        var pctChange = Math.Round(((m.DoanhThu - prevRev) / prevRev) * 100, 1);
+                                        if (pctChange >= 10)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                <i class="bi bi-arrow-up-right"></i> Tăng +@pctChange%
+                                            </span>
+                                        }
+                                        else if (pctChange <= -10)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                                <i class="bi bi-arrow-down-right"></i> Giảm @pctChange%
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                                Ổn định (@(pctChange >= 0 ? "+" : "")@pctChange%)
+                                            </span>
+                                        }
                                     }
                                     else
                                     {
-                                        <span class="badge bg-light text-muted border">-</span>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                            Có doanh thu
+                                        </span>
                                     }
                                 </td>
                             </tr>

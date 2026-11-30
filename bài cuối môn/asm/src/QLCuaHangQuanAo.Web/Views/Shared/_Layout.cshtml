@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VinaModa POS</title>
+    <title>@ViewData["Title"] - ShopViet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='/lib/bootstrap/dist/css/bootstrap.min.css';">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
     <style>
         :root {
@@ -198,7 +198,7 @@
                         <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
                         <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
                     </svg>
-                    <span>VinaModa <span style="color: #0070f4;">POS</span></span>
+                    <span>Shop<span style="color: #0070f4;">Viet</span></span>
                 </a>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill d-none d-md-inline-flex align-items-center gap-1 px-2 py-1 small">
                     <i class="bi bi-geo-alt-fill"></i> Chi nhánh Cầu Giấy, HN
@@ -228,7 +228,12 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
                         <li class="px-3 py-2 border-bottom">
                             <div class="fw-bold text-dark small">@User.Identity?.Name</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">Hệ thống VinaModa POS 2026</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Hệ thống ShopViet 2026</div>
+                        </li>
+                        <li class="px-1 pt-1">
+                            <button type="button" class="dropdown-item text-dark rounded-2 d-flex align-items-center gap-2 py-2 small fw-semibold" data-bs-toggle="modal" data-bs-target="#modalDoiMatKhau">
+                                <i class="bi bi-key-fill text-primary"></i> Đổi mật khẩu
+                            </button>
                         </li>
                         <li>
                             <form asp-controller="Auth" asp-action="Logout" method="post" class="p-1">
@@ -378,10 +383,39 @@
     </main>
 
     <footer class="bg-white border-top py-2 px-4 text-center text-muted small">
-        &copy; 2026 VinaModa POS &mdash; Phần Mềm Quản Lý Bán Hàng Shop Quần Áo (.NET 8 MVC &amp; SQL Server)
+        &copy; 2026 ShopViet &mdash; Hệ Thống Quản Lý Bán Hàng Cửa Hàng Quần Áo
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- MODAL ĐỔI MẬT KHẨU TÀI KHOẢN -->
+    <div class="modal fade" id="modalDoiMatKhau" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form asp-controller="Auth" asp-action="DoiMatKhau" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold text-dark"><i class="bi bi-key-fill text-primary me-2"></i>Đổi Mật Khẩu Tài Khoản</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Mật khẩu hiện tại</label>
+                            <input type="password" name="matKhauCu" required class="form-control" placeholder="Nhập mật khẩu đang sử dụng..." />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-secondary">Mật khẩu mới</label>
+                            <input type="password" name="matKhauMoi" required minlength="6" class="form-control" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..." />
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold">Lưu Mật Khẩu Mới</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" onerror="var s=document.createElement('script');s.src='/lib/bootstrap/dist/js/bootstrap.bundle.min.js';document.head.appendChild(s);"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

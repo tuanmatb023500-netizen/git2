@@ -44,5 +44,22 @@ namespace QLCuaHangQuanAo.Web.Controllers
             }
             return View(hoaDon);
         }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> HuyHoaDon(int id, string? lyDo)
+        {
+            var (success, message) = await _banHangDAL.HuyHoaDonAsync(id, lyDo);
+            if (success)
+            {
+                TempData["Success"] = message;
+            }
+            else
+            {
+                TempData["Error"] = message;
+            }
+            return RedirectToAction(nameof(ChiTiet), new { id });
+        }
     }
 }

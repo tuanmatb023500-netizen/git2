@@ -9,28 +9,43 @@
 <div class="row g-3">
     <!-- CỘT TRÁI: DANH SÁCH QUẦN ÁO THỜI TRANG & BỘ LỌC NHANH -->
     <div class="col-12 col-xl-8">
-        <!-- BỘ LỌC TÌM KIẾM & DANH MỤC NHANH KIOTVIET -->
+        <!-- BỘ LỌC TÌM KIẾM, QUÉT BARCODE (F2) & DANH MỤC NHANH KIOTVIET -->
         <div class="card p-3 border-0 shadow-sm rounded-4 mb-3 bg-white">
-            <form method="get" class="row g-2 align-items-center mb-2">
-                @if (selectedCat.HasValue)
-                {
-                    <input type="hidden" name="maDanhMuc" value="@selectedCat" />
-                }
-                <div class="col-12 col-md-9">
+            <div class="row g-2 align-items-center mb-2">
+                <!-- Ô QUÉT MÃ VẠCH BARCODE -->
+                <div class="col-12 col-md-5">
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-0"><i class="bi bi-search text-primary"></i></span>
-                        <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control bg-light border-0 py-2" placeholder="Tìm nhanh theo mã SP (SP001...), tên áo, quần, váy..." />
+                        <span class="input-group-text bg-primary text-white border-0" title="Quét hoặc nhập mã vạch rồi nhấn Enter"><i class="bi bi-upc-scan"></i></span>
+                        <input type="text" id="txtBarcodeScan" class="form-control bg-light border-0 py-2 fw-semibold" placeholder="[F2] Quét / nhập Barcode (VD: 89300101)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); scanBarcode(); }" />
+                        <button type="button" class="btn btn-outline-primary border-0 bg-primary bg-opacity-10 fw-bold" onclick="scanBarcode()" title="Thêm bằng mã vạch">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
                     </div>
                 </div>
-                <div class="col-12 col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                        <i class="bi bi-search me-1"></i> Tìm kiếm
-                    </button>
-                    <a asp-action="Index" class="btn btn-light border py-2" title="Tải lại tất cả">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </a>
+                <!-- Ô TÌM KIẾM TÊN / MÃ SP -->
+                <div class="col-12 col-md-7">
+                    <form method="get" class="row g-2 align-items-center">
+                        @if (selectedCat.HasValue)
+                        {
+                            <input type="hidden" name="maDanhMuc" value="@selectedCat" />
+                        }
+                        <div class="col-8">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-primary"></i></span>
+                                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control bg-light border-0 py-2" placeholder="Tìm theo tên áo, quần, mã SP..." />
+                            </div>
+                        </div>
+                        <div class="col-4 d-flex gap-1">
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                <i class="bi bi-search"></i> Tìm
+                            </button>
+                            <a asp-action="Index" class="btn btn-light border py-2" title="Tải lại tất cả">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
 
             <!-- CATEGORY FILTER PILLS -->
             <div class="d-flex flex-wrap align-items-center gap-1 pt-2 border-top">
@@ -209,10 +224,10 @@
                     <span class="fw-bold fs-4 text-danger" id="lblFinalTotal">0 đ</span>
                 </div>
 
-                <div class="row g-2 mb-3">
+                <div class="row g-2 mb-2">
                     <div class="col-6">
                         <label class="form-label small text-secondary mb-1">Phương thức thanh toán</label>
-                        <select id="selectPaymentMethod" class="form-select form-select-sm rounded-3 fw-semibold">
+                        <select id="selectPaymentMethod" class="form-select form-select-sm rounded-3 fw-semibold" onchange="togglePaymentMode()">
                             <option value="Tiền mặt">💵 Tiền mặt</option>
                             <option value="Chuyển khoản QR">📱 Quét mã VietQR</option>
                         </select>
@@ -223,9 +238,40 @@
                     </div>
                 </div>
 
+                <!-- KHỐI TÍNH TIỀN KHÁCH ĐƯA & TIỀN THỪA (TIỀN MẶT) -->
+                <div id="cashCalcBox" class="bg-light rounded-3 p-2 px-3 mb-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-secondary fw-semibold">Tiền khách đưa:</span>
+                        <div class="input-group input-group-sm" style="max-width: 155px;">
+                            <input type="number" id="txtCashGiven" value="0" min="0" step="10000" class="form-control text-end fw-bold text-primary" oninput="calculateChange()" />
+                            <span class="input-group-text bg-white small">đ</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-1 justify-content-end mb-2">
+                        <button type="button" class="btn btn-sm btn-white bg-white border py-0 px-2" style="font-size:0.72rem;" onclick="setExactCash()">Đủ tiền</button>
+                        <button type="button" class="btn btn-sm btn-white bg-white border py-0 px-2" style="font-size:0.72rem;" onclick="setCashPreset(200000)">200k</button>
+                        <button type="button" class="btn btn-sm btn-white bg-white border py-0 px-2" style="font-size:0.72rem;" onclick="setCashPreset(500000)">500k</button>
+                        <button type="button" class="btn btn-sm btn-white bg-white border py-0 px-2" style="font-size:0.72rem;" onclick="setCashPreset(1000000)">1Tr</button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-1 small">
+                        <span class="text-muted">Tiền thừa trả khách:</span>
+                        <span class="fw-bold text-success fs-6" id="lblCashChange">0 đ</span>
+                    </div>
+                </div>
+
+                <!-- KHỐI HIỂN THỊ MÃ VIETQR LIVE -->
+                <div id="posQrBox" class="d-none text-center p-2 mb-3 bg-light rounded-3 border border-primary border-opacity-25">
+                    <div class="small fw-bold text-primary mb-1"><i class="bi bi-qr-code-scan me-1"></i>Quét mã VietQR để thanh toán</div>
+                    <img id="posQrImg" src="" alt="VietQR" class="img-fluid rounded-2 bg-white p-1 shadow-sm" style="max-width: 150px;" />
+                    <div class="text-muted mt-1" style="font-size: 0.72rem;">MB Bank &bull; SHOPVIET</div>
+                </div>
+
                 <button type="button" class="btn btn-success btn-lg w-100 fw-bold rounded-4 shadow py-3" onclick="checkoutOrder()">
-                    <i class="bi bi-check2-circle me-1"></i> XÁC NHẬN THANH TOÁN & IN HÓA ĐƠN
+                    <i class="bi bi-check2-circle me-1"></i> THANH TOÁN &amp; IN HÓA ĐƠN [F9]
                 </button>
+                <div class="text-center text-muted mt-2" style="font-size: 0.72rem;">
+                    Phím tắt nhanh: <kbd class="bg-light text-dark border">F2</kbd> Quét mã vạch &nbsp;&bull;&nbsp; <kbd class="bg-light text-dark border">F9</kbd> Thanh toán ngay
+                </div>
             </div>
         </div>
     </div>
@@ -372,11 +418,85 @@
         calculateFinalTotal();
     }
 
+    let currentFinalTotal = 0;
+
+    // Phím tắt KiotViet / Sapo POS: F2 quét mã vạch, F9 thanh toán
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "F2") {
+            e.preventDefault();
+            document.getElementById("txtBarcodeScan")?.focus();
+        } else if (e.key === "F9") {
+            e.preventDefault();
+            checkoutOrder();
+        }
+    });
+
+    function scanBarcode() {
+        const input = document.getElementById("txtBarcodeScan");
+        const code = input.value.trim();
+        if (!code) return;
+
+        fetch('/BanHang/ThemBangBarcode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `barcode=${encodeURIComponent(code)}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentCart = data.items;
+                subTotalAmount = data.tongTien;
+                renderCartUI();
+                input.value = "";
+                input.focus();
+            } else {
+                alert(data.message);
+                input.select();
+            }
+        });
+    }
+
     function calculateFinalTotal() {
         const discountInput = parseFloat(document.getElementById("txtDiscount").value) || 0;
         let finalTotal = subTotalAmount - discountInput;
         if (finalTotal < 0) finalTotal = 0;
+        currentFinalTotal = finalTotal;
         document.getElementById("lblFinalTotal").innerText = finalTotal.toLocaleString('vi-VN') + " đ";
+        calculateChange();
+        togglePaymentMode();
+    }
+
+    function setExactCash() {
+        document.getElementById("txtCashGiven").value = currentFinalTotal;
+        calculateChange();
+    }
+
+    function setCashPreset(amount) {
+        document.getElementById("txtCashGiven").value = amount;
+        calculateChange();
+    }
+
+    function calculateChange() {
+        const given = parseFloat(document.getElementById("txtCashGiven")?.value) || 0;
+        const change = Math.max(0, given - currentFinalTotal);
+        const lbl = document.getElementById("lblCashChange");
+        if (lbl) lbl.innerText = change.toLocaleString('vi-VN') + " đ";
+    }
+
+    function togglePaymentMode() {
+        const method = document.getElementById("selectPaymentMethod")?.value;
+        const cashBox = document.getElementById("cashCalcBox");
+        const qrBox = document.getElementById("posQrBox");
+        if (!cashBox || !qrBox) return;
+
+        if (method === "Chuyển khoản QR") {
+            cashBox.classList.add("d-none");
+            qrBox.classList.remove("d-none");
+            document.getElementById("posQrImg").src = `https://img.vietqr.io/image/MB-0908889999-compact2.png?amount=${currentFinalTotal}&addInfo=SHOPVIET&accountName=SHOPVIET`;
+        } else {
+            qrBox.classList.add("d-none");
+            cashBox.classList.remove("d-none");
+        }
     }
 
     function checkoutOrder() {

@@ -171,14 +171,33 @@
                                     <a asp-action="ChiTiet" asp-route-id="@kh.MaKhachHang" class="btn btn-outline-primary" title="Xem hồ sơ & Lịch sử mua hàng">
                                         <i class="bi bi-eye-fill me-1"></i> Hồ sơ
                                     </a>
-                                    @if (User.IsInRole("Admin") && (kh.HoaDons == null || !kh.HoaDons.Any()) && kh.SoDienThoai != "0000000000")
+                                    @if (User.IsInRole("Admin"))
                                     {
-                                        <form asp-action="Xoa" asp-route-id="@kh.MaKhachHang" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa khách hàng này?');">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-outline-danger" title="Xóa">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
+                                        if (kh.SoDienThoai == "0000000000")
+                                        {
+                                            <span class="d-inline-block" title="Khách vãng lai mặc định tại quầy — không thể xóa" style="cursor: not-allowed;">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary opacity-50" disabled style="pointer-events: none;">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </span>
+                                        }
+                                        else if (kh.HoaDons != null && kh.HoaDons.Any())
+                                        {
+                                            <span class="d-inline-block" title="Đã có hóa đơn — không thể xóa để bảo toàn chứng từ" style="cursor: not-allowed;">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary opacity-50" disabled style="pointer-events: none;">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Xoa" asp-route-id="@kh.MaKhachHang" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa khách hàng này?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa khách hàng">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
                                     }
                                 </div>
                             </td>

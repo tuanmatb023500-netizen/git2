@@ -24,6 +24,9 @@
     <div class="d-flex gap-2">
         @if (canManage)
         {
+            <a asp-action="XuatExcelSanPham" class="btn btn-outline-success bg-white px-3 py-2 fw-semibold">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất Excel Kho
+            </a>
             <a asp-controller="ThongKe" asp-action="CanhBaoTonKho" class="btn btn-outline-warning bg-white px-3 py-2 fw-semibold">
                 <i class="bi bi-exclamation-triangle me-1"></i> Cảnh Báo Kho
             </a>

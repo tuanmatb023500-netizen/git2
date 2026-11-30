@@ -13,11 +13,13 @@ namespace QLCuaHangQuanAo.Web.Controllers
     {
         private readonly ThongKeDAL _thongKeDAL;
         private readonly BanHangDAL _banHangDAL;
+        private readonly SanPhamDAL _sanPhamDAL;
 
-        public ThongKeController(ThongKeDAL thongKeDAL, BanHangDAL banHangDAL)
+        public ThongKeController(ThongKeDAL thongKeDAL, BanHangDAL banHangDAL, SanPhamDAL sanPhamDAL)
         {
             _thongKeDAL = thongKeDAL;
             _banHangDAL = banHangDAL;
+            _sanPhamDAL = sanPhamDAL;
         }
 
         [Authorize(Roles = "Admin")]
@@ -32,6 +34,22 @@ namespace QLCuaHangQuanAo.Web.Controllers
             ViewBag.Nguong = nguong;
             var dsSapHet = await _thongKeDAL.LayDanhSachSapHetHangAsync(nguong);
             return View(dsSapHet);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> NhapKhoNhanh(int maBienThe, int soLuongThem = 20, int nguong = 20)
+        {
+            var ok = await _sanPhamDAL.NhapKhoNhanhAsync(maBienThe, soLuongThem);
+            if (ok)
+            {
+                TempData["Success"] = $"Đã nhập kho nhanh thêm +{soLuongThem} chiếc thành công!";
+            }
+            else
+            {
+                TempData["Error"] = "Nhập kho thất bại, vui lòng thử lại!";
+            }
+            return RedirectToAction(nameof(CanhBaoTonKho), new { nguong });
         }
 
         [Authorize(Roles = "Admin")]

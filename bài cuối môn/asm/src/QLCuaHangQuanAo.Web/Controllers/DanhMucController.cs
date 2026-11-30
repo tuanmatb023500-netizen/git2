@@ -34,6 +34,10 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 await _danhMucDAL.ThemDanhMucAsync(dm);
                 TempData["Success"] = "Thêm danh mục mới thành công!";
             }
+            else
+            {
+                TempData["Error"] = "Tên danh mục không hợp lệ, vui lòng kiểm tra lại!";
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -45,6 +49,10 @@ namespace QLCuaHangQuanAo.Web.Controllers
             {
                 await _danhMucDAL.CapNhatDanhMucAsync(dm);
                 TempData["Success"] = "Cập nhật danh mục thành công!";
+            }
+            else
+            {
+                TempData["Error"] = "Dữ liệu danh mục không hợp lệ!";
             }
             return RedirectToAction(nameof(Index));
         }

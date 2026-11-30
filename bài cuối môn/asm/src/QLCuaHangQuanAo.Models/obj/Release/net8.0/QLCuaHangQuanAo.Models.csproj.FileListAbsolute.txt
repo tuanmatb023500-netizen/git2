@@ -9,3 +9,15 @@ C:\Users\Admin\OneDrive\Documents\bài cuối môn\asm\src\QLCuaHangQuanAo.Model
 C:\Users\Admin\OneDrive\Documents\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\refint\QLCuaHangQuanAo.Models.dll
 C:\Users\Admin\OneDrive\Documents\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.pdb
 C:\Users\Admin\OneDrive\Documents\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\ref\QLCuaHangQuanAo.Models.dll
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\bin\Release\net8.0\QLCuaHangQuanAo.Models.deps.json
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\bin\Release\net8.0\QLCuaHangQuanAo.Models.dll
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\bin\Release\net8.0\QLCuaHangQuanAo.Models.pdb
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.AssemblyInfoInputs.cache
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.AssemblyInfo.cs
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.csproj.CoreCompileInputs.cache
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.sourcelink.json
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.dll
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\refint\QLCuaHangQuanAo.Models.dll
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\QLCuaHangQuanAo.Models.pdb
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Models\obj\Release\net8.0\ref\QLCuaHangQuanAo.Models.dll

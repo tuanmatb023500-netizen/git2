@@ -1,5 +1,5 @@
 # BÁO CÁO G1: PHÂN TÍCH VÀ ĐẶC TẢ CHỨC NĂNG HỆ THỐNG
-**ĐỀ TÀI: HỆ THỐNG QUẢN LÝ CỬA HÀNG QUẦN ÁO**
+**ĐỀ TÀI: HỆ THỐNG QUẢN LÝ BÁN HÀNG CỬA HÀNG QUẦN ÁO — SHOPVIET**
 
 ---
 

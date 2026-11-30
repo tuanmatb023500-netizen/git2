@@ -3,16 +3,30 @@
     ViewData["Title"] = "Chi Tiết Hóa Đơn #" + Model.SoHoaDon;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h3 class="fw-bold text-dark mb-0">Hóa Đơn: @Model.SoHoaDon</h3>
-        <p class="text-muted small mb-0">Thời gian tạo: @Model.NgayTao.ToString("dd/MM/yyyy HH:mm:ss")</p>
+<div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
+            <i class="bi bi-receipt-cutoff fs-4"></i>
+        </div>
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h4 class="fw-bold text-dark mb-0">Hóa Đơn: @Model.SoHoaDon</h4>
+                <span class="badge @(Model.TrangThai == "Đã hủy" ? "bg-danger" : "bg-success") rounded-pill px-3 py-1">@Model.TrangThai</span>
+            </div>
+            <p class="text-muted small mb-0 mt-1">Thời gian lập: @Model.NgayTao.ToString("dd/MM/yyyy HH:mm:ss")</p>
+        </div>
     </div>
-    <div class="d-flex gap-2">
-        <a asp-action="InHoaDon" asp-route-id="@Model.MaHoaDon" target="_blank" class="btn btn-outline-primary">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="InHoaDon" asp-route-id="@Model.MaHoaDon" target="_blank" class="btn btn-primary fw-semibold shadow-sm">
             <i class="bi bi-printer me-1"></i> In Hóa Đơn
         </a>
-        <a asp-action="Index" class="btn btn-secondary">
+        @if (User.IsInRole("Admin") && Model.TrangThai != "Đã hủy")
+        {
+            <button type="button" class="btn btn-outline-danger bg-white fw-semibold" data-bs-toggle="modal" data-bs-target="#modalHuyHoaDon">
+                <i class="bi bi-x-octagon me-1"></i> Hủy Đơn &amp; Hoàn Kho
+            </button>
+        }
+        <a asp-action="Index" class="btn btn-light border fw-semibold">
             &larr; Quay lại danh sách
         </a>
     </div>
@@ -127,3 +141,33 @@
         </table>
     </div>
 </div>
+
+@if (User.IsInRole("Admin") && Model.TrangThai != "Đã hủy")
+{
+    <!-- MODAL HỦY HÓA ĐƠN & HOÀN TỒN KHO -->
+    <div class="modal fade" id="modalHuyHoaDon" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form asp-action="HuyHoaDon" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.MaHoaDon" />
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Hủy Hóa Đơn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <p class="small text-muted mb-3">
+                            Khi hủy hóa đơn <strong>@Model.SoHoaDon</strong>, hệ thống sẽ tự động <strong>hoàn trả toàn bộ số lượng sản phẩm đúng Size/Màu về kho</strong> và trừ lại điểm tích lũy đã cộng.
+                        </p>
+                        <label class="form-label small fw-semibold text-secondary">Lý do hủy hóa đơn</label>
+                        <input type="text" name="lyDo" required class="form-control" placeholder="VD: Khách đổi ý / Nhập nhầm size tại quầy..." />
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-danger px-4 fw-semibold">Xác Nhận Hủy &amp; Hoàn Kho</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

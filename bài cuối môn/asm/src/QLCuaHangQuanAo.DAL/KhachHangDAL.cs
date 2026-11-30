@@ -73,6 +73,12 @@ namespace QLCuaHangQuanAo.DAL
             var existing = await _context.KhachHangs.FindAsync(kh.MaKhachHang);
             if (existing == null) return false;
 
+            if (!string.IsNullOrWhiteSpace(kh.SoDienThoai) &&
+                await _context.KhachHangs.AnyAsync(k => k.SoDienThoai == kh.SoDienThoai && k.MaKhachHang != kh.MaKhachHang))
+            {
+                return false;
+            }
+
             existing.HoTen = kh.HoTen;
             existing.SoDienThoai = kh.SoDienThoai;
             existing.Email = kh.Email;
@@ -82,7 +88,8 @@ namespace QLCuaHangQuanAo.DAL
                 existing.DiemTichLuy = kh.DiemTichLuy;
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> XoaAsync(int id)

@@ -114,16 +114,32 @@ namespace QLCuaHangQuanAo.DAL
                 existing.HinhAnh = sp.HinhAnh;
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> XoaSanPhamAsync(int id)
         {
-            var sp = await _context.SanPhams.FindAsync(id);
+            var sp = await _context.SanPhams
+                .Include(s => s.BienTheSanPhams)
+                .FirstOrDefaultAsync(s => s.MaSanPham == id);
             if (sp == null) return false;
 
-            _context.SanPhams.Remove(sp);
-            return await _context.SaveChangesAsync() > 0;
+            var variantIds = sp.BienTheSanPhams.Select(b => b.MaBienThe).ToList();
+            if (variantIds.Any() && await _context.ChiTietHoaDons.AnyAsync(c => variantIds.Contains(c.MaBienThe)))
+            {
+                return false;
+            }
+
+            try
+            {
+                _context.SanPhams.Remove(sp);
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         // ================= BIẾN THỂ =================
@@ -140,10 +156,11 @@ namespace QLCuaHangQuanAo.DAL
 
             existing.KichThuoc = bt.KichThuoc;
             existing.MauSac = bt.MauSac;
-            existing.SoLuongTon = bt.SoLuongTon;
+            existing.SoLuongTon = bt.SoLuongTon < 0 ? 0 : bt.SoLuongTon;
             existing.Barcode = bt.Barcode;
 
-            return await _context.SaveChangesAsync() > 0;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> XoaBienTheAsync(int maBienThe)
@@ -151,8 +168,20 @@ namespace QLCuaHangQuanAo.DAL
             var bt = await _context.BienTheSanPhams.FindAsync(maBienThe);
             if (bt == null) return false;
 
-            _context.BienTheSanPhams.Remove(bt);
-            return await _context.SaveChangesAsync() > 0;
+            if (await _context.ChiTietHoaDons.AnyAsync(c => c.MaBienThe == maBienThe))
+            {
+                return false;
+            }
+
+            try
+            {
+                _context.BienTheSanPhams.Remove(bt);
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<BienTheSanPham?> LayBienTheTheoIdAsync(int maBienThe)
@@ -160,6 +189,25 @@ namespace QLCuaHangQuanAo.DAL
             return await _context.BienTheSanPhams
                 .Include(b => b.SanPham)
                 .FirstOrDefaultAsync(b => b.MaBienThe == maBienThe);
+        }
+
+        public async Task<BienTheSanPham?> LayBienTheTheoBarcodeAsync(string barcode)
+        {
+            if (string.IsNullOrWhiteSpace(barcode)) return null;
+            barcode = barcode.Trim();
+            return await _context.BienTheSanPhams
+                .Include(b => b.SanPham)
+                .FirstOrDefaultAsync(b => b.Barcode == barcode && b.SanPham != null && b.SanPham.TrangThai);
+        }
+
+        public async Task<bool> NhapKhoNhanhAsync(int maBienThe, int soLuongThem)
+        {
+            if (soLuongThem <= 0) return false;
+            var bt = await _context.BienTheSanPhams.FindAsync(maBienThe);
+            if (bt == null) return false;
+            bt.SoLuongTon += soLuongThem;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

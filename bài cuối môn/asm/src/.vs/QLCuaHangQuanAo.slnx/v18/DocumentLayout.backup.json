@@ -1,9 +1,9 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\Admin\\OneDrive\\Documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\",
+  "WorkspaceRootPath": "C:\\Users\\Admin\\OneDrive\\Documents\\github\\git2\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{51162EAD-502E-9AFD-64DE-B4BBEE091DE8}|QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj|c:\\users\\admin\\onedrive\\documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\qlcuahangquanao.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{51162EAD-502E-9AFD-64DE-B4BBEE091DE8}|QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj|c:\\users\\admin\\onedrive\\documents\\github\\git2\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\qlcuahangquanao.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{51162EAD-502E-9AFD-64DE-B4BBEE091DE8}|QLCuaHangQuanAo.Web\\QLCuaHangQuanAo.Web.csproj|solutionrelative:qlcuahangquanao.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -36,11 +36,11 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\Admin\\OneDrive\\Documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\QLCuaHangQuanAo.Web\\Program.cs",
+              "DocumentMoniker": "C:\\Users\\Admin\\OneDrive\\Documents\\github\\git2\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\QLCuaHangQuanAo.Web\\Program.cs",
               "RelativeDocumentMoniker": "QLCuaHangQuanAo.Web\\Program.cs",
-              "ToolTip": "C:\\Users\\Admin\\OneDrive\\Documents\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\QLCuaHangQuanAo.Web\\Program.cs",
+              "ToolTip": "C:\\Users\\Admin\\OneDrive\\Documents\\github\\git2\\b\u00E0i cu\u1ED1i m\u00F4n\\asm\\src\\QLCuaHangQuanAo.Web\\Program.cs",
               "RelativeToolTip": "QLCuaHangQuanAo.Web\\Program.cs",
-              "ViewState": "AgIAAEUAAAAAAAAAAAAgwFQAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAgwFUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-23T02:04:36.573Z",
               "EditorCaption": ""

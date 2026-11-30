@@ -1,5 +1,5 @@
 # BÁO CÁO G8: KẾ HOẠCH KIỂM THỬ VÀ HƯỚNG DẪN TRIỂN KHAI LÊN VPS
-**ĐỀ TÀI: HỆ THỐNG QUẢN LÝ CỬA HÀNG QUẦN ÁO (PHIÊN BẢN 2026)**
+**ĐỀ TÀI: HỆ THỐNG QUẢN LÝ BÁN HÀNG CỬA HÀNG QUẦN ÁO — SHOPVIET (PHIÊN BẢN 2026)**
 
 ---
 
@@ -22,6 +22,10 @@ Xác minh tính đúng đắn, an toàn dữ liệu và tính toàn vẹn của 
 | 3 | `Test_BanHang_TruTonKho_ThanhCong` | Kiểm tra giao dịch POS trừ chính xác số lượng tồn kho từng size/màu | **PASS** |
 | 4 | `Test_BanHang_VuotQuaTonKho_BaoLoi` | Kiểm tra chặn giao dịch và rollback khi số lượng mua vượt tồn kho | **PASS** |
 | 5 | `Test_ThemDanhMuc_Va_ThuongHieu` | Kiểm tra thao tác CRUD thêm mới danh mục và thương hiệu thời trang | **PASS** |
+
+### 1.4. Kết quả Kiểm thử Trực tiếp trên Trình duyệt (Live E2E QA — 11/11 Passed)
+- **Môi trường kiểm thử:** `https://localhost:7156` (0 lỗi Console, 0 lỗi Network, 70/70 ảnh thật tải đầy đủ).
+- **Kịch bản đạt PASS 100%:** Trang chủ giới thiệu 5 mục & biểu đồ Chart.js, Đăng nhập `admin`, Dashboard Tổng quan, POS Quét mã vạch Barcode (`89300101` + phím tắt `F2`/`F9`), Tính tiền thừa (`500k` &rarr; `150.000 đ`), Hiển thị mã VietQR MB Bank, Thanh toán trừ tồn kho & In hóa đơn `HD20261127-0001` (`SHOPVIET`), Kho 70 sản phẩm & Xuất Excel Kho, Chi tiết SP kèm Tem mã vạch, Cảnh báo tồn kho + Nhập nhanh `+20`, và Ma trận phân quyền Nhân sự 3 vai trò.
 
 ---
 

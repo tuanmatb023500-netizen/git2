@@ -39,6 +39,12 @@ namespace QLCuaHangQuanAo.DAL
                 // 1. Kiểm tra tồn kho của từng biến thể trước khi tạo
                 foreach (var item in cartItems)
                 {
+                    if (item.SoLuong <= 0)
+                    {
+                        await transaction.RollbackAsync();
+                        return (false, $"Số lượng bán của '{item.TenSanPham}' phải lớn hơn 0!", null);
+                    }
+
                     var bienThe = await _context.BienTheSanPhams
                         .Include(b => b.SanPham)
                         .FirstOrDefaultAsync(b => b.MaBienThe == item.MaBienThe);
@@ -59,15 +65,21 @@ namespace QLCuaHangQuanAo.DAL
                     bienThe.SoLuongTon -= item.SoLuong;
                 }
 
-                // 2. Tính toán tổng tiền
+                // 2. Tính toán tổng tiền (chặn chiết khấu âm hoặc vượt tổng tiền)
                 decimal tongTienHang = cartItems.Sum(c => c.DonGia * c.SoLuong);
+                if (giamGia < 0) giamGia = 0;
+                if (giamGia > tongTienHang) giamGia = tongTienHang;
                 decimal tongThanhToan = tongTienHang - giamGia;
-                if (tongThanhToan < 0) tongThanhToan = 0;
 
-                // Sinh số hóa đơn theo format: HDyyyyMMdd-XXXX
+                // Sinh số hóa đơn duy nhất theo format: HDyyyyMMdd-XXXX (chống trùng Unique Key)
                 string todayStr = DateTime.Now.ToString("yyyyMMdd");
                 int orderCountToday = await _context.HoaDons.CountAsync(h => h.NgayTao.Date == DateTime.Today) + 1;
                 string soHoaDon = $"HD{todayStr}-{orderCountToday:D4}";
+                while (await _context.HoaDons.AnyAsync(h => h.SoHoaDon == soHoaDon))
+                {
+                    orderCountToday++;
+                    soHoaDon = $"HD{todayStr}-{orderCountToday:D4}";
+                }
 
                 var hoaDon = new HoaDon
                 {
@@ -172,8 +184,67 @@ namespace QLCuaHangQuanAo.DAL
                 .Include(h => h.KhachHang)
                 .Include(h => h.ChiTietHoaDons)
                     .ThenInclude(c => c.BienTheSanPham)
-                        .ThenInclude(b => b.SanPham)
+                        .ThenInclude(b => b!.SanPham)
                 .FirstOrDefaultAsync(h => h.MaHoaDon == maHoaDon);
+        }
+
+        /// <summary>
+        /// Hủy hóa đơn và hoàn trả tồn kho đúng biến thể Size/Màu trong Database Transaction
+        /// </summary>
+        public async Task<(bool Success, string Message)> HuyHoaDonAsync(int maHoaDon, string? lyDo = null)
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var hoaDon = await _context.HoaDons
+                    .Include(h => h.ChiTietHoaDons)
+                    .FirstOrDefaultAsync(h => h.MaHoaDon == maHoaDon);
+
+                if (hoaDon == null)
+                    return (false, "Không tìm thấy hóa đơn cần hủy!");
+
+                if (hoaDon.TrangThai == "Đã hủy")
+                    return (false, "Hóa đơn này đã được hủy trước đó!");
+
+                // 1. Hoàn trả số lượng tồn kho cho từng biến thể
+                foreach (var ct in hoaDon.ChiTietHoaDons)
+                {
+                    var bienThe = await _context.BienTheSanPhams.FindAsync(ct.MaBienThe);
+                    if (bienThe != null)
+                    {
+                        bienThe.SoLuongTon += ct.SoLuong;
+                    }
+                }
+
+                // 2. Trừ lại điểm tích lũy đã cộng cho khách (nếu có)
+                if (hoaDon.MaKhachHang.HasValue && hoaDon.MaKhachHang.Value > 0)
+                {
+                    var kh = await _context.KhachHangs.FindAsync(hoaDon.MaKhachHang.Value);
+                    if (kh != null)
+                    {
+                        int diemTru = (int)(hoaDon.TongThanhToan / 100000);
+                        kh.DiemTichLuy = Math.Max(0, kh.DiemTichLuy - diemTru);
+                    }
+                }
+
+                // 3. Cập nhật trạng thái hóa đơn
+                hoaDon.TrangThai = "Đã hủy";
+                if (!string.IsNullOrWhiteSpace(lyDo))
+                {
+                    hoaDon.GhiChu = string.IsNullOrWhiteSpace(hoaDon.GhiChu)
+                        ? $"[Đã hủy: {lyDo.Trim()}]"
+                        : $"{hoaDon.GhiChu} | [Đã hủy: {lyDo.Trim()}]";
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return (true, $"Đã hủy hóa đơn {hoaDon.SoHoaDon} và hoàn trả toàn bộ tồn kho thành công!");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return (false, "Lỗi khi hủy hóa đơn: " + ex.Message);
+            }
         }
     }
 }

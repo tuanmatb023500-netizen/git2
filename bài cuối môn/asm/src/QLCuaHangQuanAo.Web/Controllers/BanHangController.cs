@@ -31,7 +31,9 @@ namespace QLCuaHangQuanAo.Web.Controllers
         // Màn hình POS Bán hàng tại quầy (Dành cho Admin, Nhân viên thu ngân)
         public async Task<IActionResult> Index(string? tuKhoa, int? maDanhMuc)
         {
-            var dsSanPham = await _sanPhamDAL.LayDanhSachSanPhamAsync(tuKhoa, maDanhMuc);
+            var dsSanPham = (await _sanPhamDAL.LayDanhSachSanPhamAsync(tuKhoa, maDanhMuc))
+                .Where(x => x.TrangThai)
+                .ToList();
             ViewBag.TuKhoa = tuKhoa;
             ViewBag.MaDanhMuc = maDanhMuc;
             ViewBag.KhachHangs = await _khachHangDAL.LayTatCaAsync();
@@ -47,6 +49,18 @@ namespace QLCuaHangQuanAo.Web.Controllers
             decimal tongTien = cart.Sum(c => c.ThanhTien);
             int tongSoLuong = cart.Sum(c => c.SoLuong);
             return Json(new { success = true, items = cart, tongTien, tongSoLuong });
+        }
+
+        // Thêm mặt hàng vào giỏ hàng bằng quét mã vạch Barcode (Chuẩn KiotViet / Sapo POS)
+        [HttpPost]
+        public async Task<IActionResult> ThemBangBarcode(string barcode)
+        {
+            var bienThe = await _sanPhamDAL.LayBienTheTheoBarcodeAsync(barcode);
+            if (bienThe == null)
+            {
+                return Json(new { success = false, message = $"Không tìm thấy sản phẩm đang kinh doanh có mã vạch '{barcode}'!" });
+            }
+            return await ThemVaoGioHang(bienThe.MaBienThe, 1);
         }
 
         // Thêm mặt hàng vào giỏ hàng
