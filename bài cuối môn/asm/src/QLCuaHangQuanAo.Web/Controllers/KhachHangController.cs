@@ -7,7 +7,7 @@ using QLCuaHangQuanAo.Models;
 
 namespace QLCuaHangQuanAo.Web.Controllers
 {
-    [Authorize(Roles = "Admin,NhanVien,QuanLyKho")]
+    [Authorize(Roles = "Admin,NhanVien")]
     public class KhachHangController : Controller
     {
         private readonly KhachHangDAL _khachHangDAL;

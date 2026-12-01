@@ -118,4 +118,48 @@ namespace QLCuaHangQuanAo.Models
         public int Thang { get; set; }
         public decimal DoanhThu { get; set; }
     }
+
+    public class RegisterViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
+        [StringLength(50, MinimumLength = 4, ErrorMessage = "Tên đăng nhập từ 4 đến 50 ký tự")]
+        public string TenDangNhap { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự")]
+        [DataType(DataType.Password)]
+        public string MatKhau { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng xác nhận mật khẩu")]
+        [Compare("MatKhau", ErrorMessage = "Mật khẩu xác nhận không khớp")]
+        [DataType(DataType.Password)]
+        public string XacNhanMatKhau { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập họ và tên")]
+        public string HoTen { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+        public string SoDienThoai { get; set; } = string.Empty;
+
+        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+        public string? Email { get; set; }
+
+        public string? DiaChi { get; set; }
+    }
+
+    public class OnlineCheckoutViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận")]
+        public string HoTenNguoiNhan { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+        public string SoDienThoai { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng")]
+        public string DiaChiGiaoHang { get; set; } = string.Empty;
+
+        public string PhuongThucThanhToan { get; set; } = "COD - Thanh toán khi nhận hàng";
+        public string? MaVoucher { get; set; }
+        public string? GhiChu { get; set; }
+    }
 }

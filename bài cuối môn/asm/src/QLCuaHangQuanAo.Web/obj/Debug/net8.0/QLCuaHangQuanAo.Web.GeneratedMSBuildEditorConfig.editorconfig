@@ -31,6 +31,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Auth/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/BanHang/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFuSGFuZ1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -95,8 +99,44 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shared/_ShopLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TaG9wTGF5b3V0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/ChiTiet.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxDaGlUaWV0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/DatHangThanhCong.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxEYXRIYW5nVGhhbmhDb25nLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/DonMua.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxEb25NdWEuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/GioHang.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxHaW9IYW5nLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/HoSo.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxIb1NvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/ThanhToan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxUaGFuaFRvYW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/Shop/YeuThich.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxZZXVUaGljaC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Admin/OneDrive/Documents/github/git2/bài cuối môn/asm/src/QLCuaHangQuanAo.Web/Views/ThongKe/CanhBaoTonKho.cshtml]

@@ -27,10 +27,63 @@ namespace QLCuaHangQuanAo.Web.Controllers
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
+                if (User.IsInRole("KhachHang")) return RedirectToAction("Index", "Shop");
                 return RedirectToAction("Index", "Home");
             }
             ViewBag.ReturnUrl = returnUrl;
             return View();
+        }
+
+        [HttpGet]
+        public IActionResult Register()
+        {
+            if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                return RedirectToAction("Index", "Shop");
+            }
+            return View(new RegisterViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var (success, message, user) = await _nguoiDungDAL.DangKyKhachHangAsync(
+                model.TenDangNhap,
+                model.MatKhau,
+                model.HoTen,
+                model.SoDienThoai,
+                model.Email,
+                model.DiaChi);
+
+            if (!success || user == null)
+            {
+                ModelState.AddModelError(string.Empty, message);
+                return View(model);
+            }
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.MaNguoiDung.ToString()),
+                new Claim(ClaimTypes.Name, user.HoTen),
+                new Claim("Username", user.TenDangNhap),
+                new Claim(ClaimTypes.Role, "KhachHang"),
+                new Claim("MaKhachHang", (user.MaKhachHang ?? 0).ToString())
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity),
+                new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7) });
+
+            TempData["Success"] = "Chào mừng bạn đến với ShopViet! Tài khoản đã sẵn sàng mua sắm.";
+            return RedirectToAction("Index", "Shop");
         }
 
         [HttpPost]
@@ -56,7 +109,8 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 new Claim(ClaimTypes.NameIdentifier, user.MaNguoiDung.ToString()),
                 new Claim(ClaimTypes.Name, user.HoTen),
                 new Claim("Username", user.TenDangNhap),
-                new Claim(ClaimTypes.Role, roleName)
+                new Claim(ClaimTypes.Role, roleName),
+                new Claim("MaKhachHang", (user.MaKhachHang ?? 0).ToString())
             };
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -76,6 +130,10 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return Redirect(returnUrl);
             }
 
+            if (roleName == "KhachHang")
+            {
+                return RedirectToAction("Index", "Shop");
+            }
             if (roleName == "NhanVien")
             {
                 return RedirectToAction("Index", "BanHang");
@@ -119,7 +177,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Login", "Auth");
+            return RedirectToAction("Index", "Shop");
         }
 
         public IActionResult AccessDenied()

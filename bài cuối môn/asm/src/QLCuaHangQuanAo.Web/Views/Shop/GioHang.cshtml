@@ -1,0 +1,226 @@
+@model List<QLCuaHangQuanAo.Models.CartItemViewModel>
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Giỏ Hàng Của Bạn";
+}
+
+<div class="sv-container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-cart3 me-2 text-primary"></i>Giỏ Hàng (@Model.Sum(x => x.SoLuong))
+        </h5>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-1 px-3">
+            &larr; Tiếp tục mua sắm
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
+            <i class="bi bi-bag-x fs-1 text-muted"></i>
+            <h5 class="fw-bold mt-3">Giỏ hàng của bạn đang trống</h5>
+            <p class="text-muted small mb-4">Hãy khám phá 70+ mẫu quần áo thời trang và chọn cho mình sản phẩm ưng ý nhé!</p>
+            <a asp-action="Index" class="btn btn-sv-rose px-4 py-2">Mua Sắm Ngay</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- BẢNG GIỎ HÀNG CÓ CHECKBOX CHỌN MÓN CHUẨN SHOPEE -->
+            <div class="col-12 col-lg-8">
+                <div class="bg-white rounded-4 border shadow-sm overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light small text-uppercase text-muted">
+                                <tr>
+                                    <th class="ps-3" style="width: 42px;">
+                                        <input type="checkbox" id="chkAllTop" class="form-check-input" checked onchange="toggleAllItems(this.checked)" />
+                                    </th>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Số tiền</th>
+                                    <th class="text-center pe-3">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-3">
+                                            <input type="checkbox" class="form-check-input cart-item-chk"
+                                                   value="@item.MaBienThe"
+                                                   data-subtotal="@item.ThanhTien"
+                                                   data-qty="@item.SoLuong"
+                                                   checked onchange="recalcCart()" />
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <a asp-action="ChiTiet" asp-route-id="@item.MaSanPham">
+                                                    <img src="@item.HinhAnh" alt="@item.TenSanPham" class="rounded-3 border" style="width: 66px; height: 80px; object-fit: cover;" />
+                                                </a>
+                                                <div>
+                                                    <a asp-action="ChiTiet" asp-route-id="@item.MaSanPham" class="fw-bold text-dark text-decoration-none d-block mb-1">
+                                                        @item.TenSanPham
+                                                    </a>
+                                                    <span class="badge bg-light text-dark border rounded-pill">
+                                                        Phân loại: Size @item.KichThuoc &bull; @item.MauSac
+                                                    </span>
+                                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">Kho còn @item.SoLuongTon sản phẩm</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-end fw-semibold">@item.DonGia.ToString("N0") đ</td>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex align-items-center gap-1">
+                                                <form asp-action="CapNhatGio" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="maBienThe" value="@item.MaBienThe" />
+                                                    <input type="hidden" name="soLuong" value="@(item.SoLuong - 1)" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-0">-</button>
+                                                </form>
+                                                <span class="px-2 fw-bold">@item.SoLuong</span>
+                                                <form asp-action="CapNhatGio" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="maBienThe" value="@item.MaBienThe" />
+                                                    <input type="hidden" name="soLuong" value="@(item.SoLuong + 1)" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-0">+</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                        <td class="text-end fw-bold sv-price">@item.ThanhTien.ToString("N0") đ</td>
+                                        <td class="text-center pe-3">
+                                            <form asp-action="XoaKhoiGio" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="maBienThe" value="@item.MaBienThe" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Xóa khỏi giỏ">
+                                                    Xóa
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- THANH CHỌN TẤT CẢ DƯỚI BẢNG GIỎ HÀNG -->
+                    <div class="bg-light border-top px-3 py-2 d-flex justify-content-between align-items-center small">
+                        <label class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                            <input type="checkbox" id="chkAllBottom" class="form-check-input mt-0" checked onchange="toggleAllItems(this.checked)" />
+                            <span class="fw-semibold">Chọn Tất Cả (@Model.Count phân loại)</span>
+                        </label>
+                        <span class="text-success"><i class="bi bi-truck me-1"></i>Đơn từ 500K được áp mã Freeship 50K</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VOUCHER & TỔNG THANH TOÁN -->
+            <div class="col-12 col-lg-4">
+                <div class="bg-white rounded-4 border shadow-sm p-4 sticky-top" style="top: 90px;">
+                    <h6 class="fw-bold text-uppercase mb-3"><i class="bi bi-ticket-perforated-fill text-danger me-2"></i>ShopViet Voucher</h6>
+                    <form id="checkoutForm" asp-action="ThanhToan" method="get" onsubmit="return beforeCheckout()">
+                        <input type="hidden" name="selectedIds" id="txtSelectedIds" value="" />
+                        <div class="input-group mb-2">
+                            <input type="text" name="voucher" id="txtVoucher" class="form-control rounded-start-3" placeholder="Nhập hoặc chọn mã giảm giá..." />
+                            <button type="button" class="btn btn-outline-dark" onclick="recalcCart(true)">Áp dụng</button>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <button type="button" class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2" onclick="pickVoucher('SHOPVIET20')">SHOPVIET20 (-20K)</button>
+                            <button type="button" class="badge bg-primary-subtle text-primary border border-primary-subtle py-1 px-2" onclick="pickVoucher('FREESHIP50')">FREESHIP50 (-50K)</button>
+                            <button type="button" class="badge bg-warning-subtle text-dark border border-warning-subtle py-1 px-2" onclick="pickVoucher('VIP100')">VIP100 (-100K)</button>
+                        </div>
+
+                        <div class="border-top pt-3 mb-3">
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-muted">Đã chọn (<span id="lblSelectedQty">0</span> sản phẩm):</span>
+                                <span class="fw-semibold" id="lblSubTotal">0 đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-muted">Giảm giá Voucher:</span>
+                                <span class="fw-semibold text-success" id="lblVoucherDisc">-0 đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-muted">Điểm VIP nhận được:</span>
+                                <span class="text-warning fw-bold" id="lblPoints">+0 điểm</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mt-2">
+                                <span class="fw-bold">Tổng thanh toán:</span>
+                                <span class="fs-4 sv-price" id="lblGrandTotal">0 đ</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-sv-rose btn-lg w-100 py-3">
+                            Mua Hàng (<span id="lblBtnCount">0</span>)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    function toggleAllItems(checked) {
+        document.querySelectorAll('.cart-item-chk').forEach(c => c.checked = checked);
+        const top = document.getElementById('chkAllTop');
+        const bot = document.getElementById('chkAllBottom');
+        if (top) top.checked = checked;
+        if (bot) bot.checked = checked;
+        recalcCart();
+    }
+
+    function pickVoucher(code) {
+        document.getElementById('txtVoucher').value = code;
+        recalcCart(true);
+    }
+
+    function recalcCart(notifyVoucher) {
+        const checks = Array.from(document.querySelectorAll('.cart-item-chk'));
+        const selected = checks.filter(c => c.checked);
+        const allChecked = checks.length > 0 && selected.length === checks.length;
+        const top = document.getElementById('chkAllTop');
+        const bot = document.getElementById('chkAllBottom');
+        if (top) top.checked = allChecked;
+        if (bot) bot.checked = allChecked;
+
+        let sub = 0, qty = 0;
+        selected.forEach(c => {
+            sub += parseFloat(c.dataset.subtotal) || 0;
+            qty += parseInt(c.dataset.qty) || 0;
+        });
+
+        const code = (document.getElementById('txtVoucher')?.value || '').trim().toUpperCase();
+        let disc = 0;
+        if (code === 'SHOPVIET20' && sub >= 200000) disc = 20000;
+        else if (code === 'FREESHIP50' && sub >= 500000) disc = 50000;
+        else if (code === 'VIP100' && sub >= 1000000) disc = 100000;
+        else if (notifyVoucher && code) showShopToast('Đơn hàng đã chọn chưa đủ điều kiện áp mã ' + code + '!', true);
+
+        const grand = Math.max(0, sub - disc);
+        const pts = Math.floor(grand / 100000);
+
+        document.getElementById('lblSelectedQty').textContent = qty;
+        document.getElementById('lblBtnCount').textContent = qty;
+        document.getElementById('lblSubTotal').textContent = sub.toLocaleString('vi-VN') + ' đ';
+        document.getElementById('lblVoucherDisc').textContent = '-' + disc.toLocaleString('vi-VN') + ' đ';
+        document.getElementById('lblGrandTotal').textContent = grand.toLocaleString('vi-VN') + ' đ';
+        document.getElementById('lblPoints').textContent = '+' + pts + ' điểm';
+        document.getElementById('txtSelectedIds').value = selected.map(c => c.value).join(',');
+
+        if (notifyVoucher && disc > 0) showShopToast('Đã áp dụng mã ' + code + ' giảm ' + disc.toLocaleString('vi-VN') + ' đ!');
+    }
+
+    function beforeCheckout() {
+        const ids = document.getElementById('txtSelectedIds').value;
+        if (!ids) {
+            showShopToast('Vui lòng tick chọn ít nhất 1 sản phẩm để mua hàng!', true);
+            return false;
+        }
+        return true;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => recalcCart(false));
+</script>
+}

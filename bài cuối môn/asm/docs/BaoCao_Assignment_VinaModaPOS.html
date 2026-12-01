@@ -162,7 +162,7 @@ flowchart LR
                 <tr><td>Bán hàng tại quầy (POS)</td><td>Toàn quyền</td><td>Bán hàng &amp; In HĐ</td><td>Không</td></tr>
                 <tr><td>Quản lý Sản phẩm &amp; Biến thể Size/Màu</td><td>CRUD</td><td>Tra cứu</td><td>CRUD &amp; Nhập kho</td></tr>
                 <tr><td>Danh mục, Thương hiệu &amp; Cảnh báo kho</td><td>Toàn quyền</td><td>Không</td><td>Toàn quyền</td></tr>
-                <tr><td>Hóa đơn &amp; Hồ sơ Khách hàng</td><td>Toàn quyền</td><td>Xem / Thêm / Sửa</td><td>Tra cứu</td></tr>
+                <tr><td>Đơn hàng / Hóa đơn &amp; Hồ sơ Khách hàng</td><td>Toàn quyền</td><td>Duyệt đơn / Thêm / Sửa</td><td>Không</td></tr>
                 <tr><td>Báo cáo doanh thu, Xuất Excel &amp; Nhân sự</td><td>Toàn quyền</td><td>Không</td><td>Không</td></tr>
             </tbody>
         </table>
@@ -344,6 +344,7 @@ erDiagram
                 <tr><td><strong>Chủ shop (Admin)</strong></td><td><code>admin</code></td><td><code>admin123</code></td><td>Trần Hoàng Nam</td><td>Tổng quan (<code>/Home</code>)</td></tr>
                 <tr><td><strong>Thu ngân POS</strong></td><td><code>nhanvien</code></td><td><code>123456</code></td><td>Lê Thu Trang</td><td>Bán hàng POS (<code>/BanHang</code>)</td></tr>
                 <tr><td><strong>Quản lý kho</strong></td><td><code>kho_anh</code></td><td><code>123456</code></td><td>Nguyễn Hoàng Anh</td><td>Quản lý Sản phẩm (<code>/SanPham</code>)</td></tr>
+                <tr><td><strong>Khách hàng Online</strong></td><td><code>khach_nam</code></td><td><code>123456</code></td><td>Nguyễn Văn Nam</td><td>Cửa hàng Online (<code>/Shop</code>)</td></tr>
             </tbody>
         </table>
 
@@ -405,20 +406,20 @@ sequenceDiagram
             <div class="diagram-caption">Hình 5.2: Sơ đồ tuần tự nghiệp vụ thanh toán và trừ tồn kho</div>
         </div>
 
-        <h2 class="chapter">CHƯƠNG 6 &amp; 7 (G6 – G7): DANH MỤC 70 SẢN PHẨM &amp; THỐNG KÊ BÁO CÁO</h2>
+        <h2 class="chapter">CHƯƠNG 6 &amp; 7 (G6 – G7): DANH MỤC 140 SẢN PHẨM &amp; THỐNG KÊ BÁO CÁO</h2>
         <table>
             <thead>
                 <tr><th>STT</th><th>Danh mục quần áo</th><th>Mã SP</th><th>Số lượng</th><th>Tồn kho / size</th><th>Hình ảnh thật</th></tr>
             </thead>
             <tbody>
-                <tr><td>1</td><td>Áo sơ mi</td><td><code>SP001 – SP010</code></td><td>10 SP</td><td>20 – 40 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td>2</td><td>Áo thun &amp; Polo</td><td><code>SP011 – SP020</code></td><td>10 SP</td><td>20 – 41 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td>3</td><td>Quần Jean / Denim</td><td><code>SP021 – SP030</code></td><td>10 SP</td><td>20 – 41 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td>4</td><td>Quần Tây &amp; Kaki</td><td><code>SP031 – SP040</code></td><td>10 SP</td><td>20 – 41 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td>5</td><td>Váy &amp; Đầm Nữ</td><td><code>SP041 – SP050</code></td><td>10 SP</td><td>20 – 41 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td>6</td><td>Áo Khoác &amp; Blazer</td><td><code>SP051 – SP060</code></td><td>10 SP</td><td>20 – 41 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td>7</td><td>Áo Len &amp; Cardigan</td><td><code>SP061 – SP070</code></td><td>10 SP</td><td>20 – 40 cái</td><td>10 ảnh riêng biệt</td></tr>
-                <tr><td colspan="3"><strong>TỔNG CỘNG (7 DANH MỤC)</strong></td><td><strong>70 SP</strong></td><td><strong>100% &gt; 10 cái</strong></td><td><strong>70 ảnh không trùng</strong></td></tr>
+                <tr><td>1</td><td>Áo sơ mi</td><td><code>SP001–SP010, SP071–SP080</code></td><td>20 SP</td><td>20 – 40 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td>2</td><td>Áo thun &amp; Polo</td><td><code>SP011–SP020, SP081–SP090</code></td><td>20 SP</td><td>20 – 41 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td>3</td><td>Quần Jean / Denim</td><td><code>SP021–SP030, SP091–SP100</code></td><td>20 SP</td><td>20 – 41 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td>4</td><td>Quần Tây &amp; Kaki</td><td><code>SP031–SP040, SP101–SP110</code></td><td>20 SP</td><td>20 – 41 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td>5</td><td>Váy &amp; Đầm Nữ</td><td><code>SP041–SP050, SP111–SP120</code></td><td>20 SP</td><td>20 – 41 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td>6</td><td>Áo Khoác &amp; Blazer</td><td><code>SP051–SP060, SP121–SP130</code></td><td>20 SP</td><td>20 – 41 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td>7</td><td>Áo Len &amp; Cardigan</td><td><code>SP061–SP070, SP131–SP140</code></td><td>20 SP</td><td>20 – 40 cái</td><td>20 ảnh riêng biệt</td></tr>
+                <tr><td colspan="3"><strong>TỔNG CỘNG (7 DANH MỤC)</strong></td><td><strong>140 SP</strong></td><td><strong>100% &gt; 10 cái</strong></td><td><strong>140 ảnh không trùng (SHA256)</strong></td></tr>
             </tbody>
         </table>
 
@@ -437,7 +438,7 @@ sequenceDiagram
         </table>
 
         <h3>8.2. Kết quả Kiểm thử Trực tiếp trên Trình duyệt (Live E2E QA — 11/11 PASS)</h3>
-        <p>Kiểm thử trực tiếp toàn bộ luồng tại <code>https://localhost:7156</code>: <strong>0 lỗi Console</strong>, <strong>0 lỗi Network</strong>, <strong>70/70 ảnh thật hiển thị đầy đủ</strong>. Đã xác thực thành công: Trang chủ 5 mục, Đăng nhập <code>admin</code>, Dashboard KPI &amp; Chart.js, POS Quét Barcode (<code>89300101</code>), Tính tiền thừa (<code>500k &rarr; 150.000 đ</code>), Hiển thị VietQR, Xuất hóa đơn <code>HD20261127-0001</code>, Hủy hóa đơn hoàn tồn kho, Đổi mật khẩu Navbar, Chi tiết SP kèm Tem mã vạch, Cảnh báo tồn kho + Nhập nhanh <code>+20</code>, Bảo vệ chống xóa khách đã có hóa đơn (nút xóa mờ kèm chú thích), và Ma trận phân quyền Nhân sự.</p>
+        <p>Kiểm thử trực tiếp toàn bộ luồng tại <code>https://localhost:7156</code>: <strong>0 lỗi Console</strong>, <strong>0 lỗi Network</strong>, <strong>140/140 ảnh thật không trùng lặp hiển thị đầy đủ</strong>. Đã xác thực thành công: Trang bán hàng Online <code>/Shop</code> (2 tông màu Xanh Sapphire &amp; Trắng, đủ 4 vai trò mẫu, 140 sản phẩm với 140 ảnh SHA256 riêng biệt, Giỏ hàng tích chọn + Voucher, Đặt hàng COD/VietQR), Kênh Người Bán chuẩn Shopee Seller Centre, Dashboard KPI &amp; Chart.js@4.4.4, POS Quét Barcode (<code>89300101</code>), Xuất hóa đơn &amp; Hủy đơn hoàn tồn kho, Cảnh báo tồn kho + Nhập nhanh <code>+20</code>, và Phân quyền chặt chẽ 4 vai trò.</p>
 
         <p><strong>Triển khai VPS:</strong> Hỗ trợ 2 phương án trong <code>G8_HuongDanTrienKhaiVPS_VaKiemThu.md</code>: (1) <strong>Docker Compose</strong> 1 lệnh khởi chạy SQL Server + Web, hoặc (2) Giải nén <strong><code>publish.zip</code></strong> chạy Systemd + Nginx Reverse Proxy + SSL Certbot.</p>
     </div>

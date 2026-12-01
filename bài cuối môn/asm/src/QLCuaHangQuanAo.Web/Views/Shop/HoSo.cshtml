@@ -1,0 +1,88 @@
+@model QLCuaHangQuanAo.Models.NguoiDung
+@using QLCuaHangQuanAo.Models
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Hồ Sơ Tài Khoản & Hạng VIP";
+    var kh = ViewBag.KhachHang as KhachHang;
+    int diem = kh?.DiemTichLuy ?? 0;
+    string hangVip = diem >= 300 ? "VIP Kim Cương" : diem >= 150 ? "VIP Vàng" : diem >= 50 ? "VIP Bạc" : "Thành Viên Mới";
+}
+
+<div class="sv-container py-3">
+    <div class="row g-3">
+        <div class="col-12 col-lg-4">
+            <div class="rounded-2 p-4 text-white shadow-sm mb-3" style="background: linear-gradient(135deg, #1649bd 0%, #2563eb 100%);">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="small text-white-50 text-uppercase">SHOPVIET VIP</div>
+                        <h5 class="fw-bold mb-0 mt-1">@Model.HoTen</h5>
+                    </div>
+                    <span class="badge bg-white text-primary rounded-1 px-2 py-1 fw-bold">@hangVip</span>
+                </div>
+                <div class="p-3 rounded-2 mb-3" style="background: rgba(255,255,255,0.14);">
+                    <div class="small text-white-50">Điểm thưởng tích lũy</div>
+                    <div class="fs-3 fw-bold text-white">@diem <span class="fs-6 fw-normal">điểm</span></div>
+                </div>
+                <div class="small text-white-50">Mỗi 100.000đ mua sắm tích 1 điểm &bull; TK: <code>@Model.TenDangNhap</code></div>
+            </div>
+
+            <div class="bg-white rounded-2 border p-2 d-flex flex-column gap-1 small">
+                <a asp-action="HoSo" class="btn btn-light text-start fw-bold text-primary"><i class="bi bi-person-vcard me-2"></i>Hồ Sơ &amp; Địa Chỉ Nhận Hàng</a>
+                <a asp-action="DonMua" class="btn btn-light text-start"><i class="bi bi-receipt me-2 text-primary"></i>Đơn Mua Của Tôi</a>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: CẬP NHẬT HỒ SƠ & ĐỔI MẬT KHẨU -->
+        <div class="col-12 col-lg-8">
+            <div class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-1">Hồ Sơ Của Tôi</h5>
+                <p class="text-muted small mb-4">Quản lý thông tin hồ sơ và địa chỉ giao hàng mặc định để đặt đơn nhanh hơn</p>
+
+                <form asp-action="CapNhatHoSo" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">Tên đăng nhập</label>
+                            <input type="text" value="@Model.TenDangNhap" class="form-control bg-light rounded-3" readonly />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="hoTen" value="@Model.HoTen" required class="form-control rounded-3" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">Số điện thoại nhận hàng</label>
+                            <input type="text" name="soDienThoai" value="@(kh?.SoDienThoai ?? Model.SoDienThoai)" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input type="email" name="email" value="@(kh?.Email ?? Model.Email)" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Địa chỉ giao hàng mặc định</label>
+                            <input type="text" name="diaChi" value="@kh?.DiaChi" class="form-control rounded-3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sv-rose px-4 py-2 mt-3">Lưu Thay Đổi</button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock text-primary me-2"></i>Đổi Mật Khẩu Bảo Mật</h6>
+                <form asp-controller="Auth" asp-action="DoiMatKhau" method="post" class="row g-3 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                        <input type="password" name="matKhauCu" required class="form-control rounded-3" />
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                        <input type="password" name="matKhauMoi" required minlength="6" class="form-control rounded-3" />
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <button type="submit" class="btn btn-dark w-100 rounded-3">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -4,54 +4,38 @@
     var thuongHieus = ViewBag.ThuongHieus as List<QLCuaHangQuanAo.Models.ThuongHieu> ?? new List<QLCuaHangQuanAo.Models.ThuongHieu>();
 }
 
-<!-- BANNER TIÊU ĐỀ -->
 <div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div class="d-flex align-items-center gap-3">
-        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
-            <i class="bi bi-collection-fill fs-4"></i>
-        </div>
-        <div>
-            <h4 class="fw-bold text-dark mb-1">Quản Lý Nhóm Hàng &amp; Thương Hiệu Thời Trang</h4>
-            <p class="text-muted small mb-0">Thiết lập phân loại sản phẩm quần áo và danh sách các hãng sản xuất kinh doanh tại shop</p>
-        </div>
+    <div>
+        <h5 class="fw-bold text-dark mb-1">Quản Lý Danh Mục &amp; Thương Hiệu</h5>
+        <p class="text-muted small mb-0">Phân loại danh mục trang phục và danh sách thương hiệu chính hãng</p>
     </div>
     <div class="d-flex gap-2">
         <button type="button" class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemDanhMuc">
-            <i class="bi bi-plus-circle me-1"></i> Thêm Nhóm Hàng
+            <i class="bi bi-plus-lg me-1"></i> Thêm Danh Mục
         </button>
-        <button type="button" class="btn btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemThuongHieu">
-            <i class="bi bi-award me-1"></i> Thêm Thương Hiệu
+        <button type="button" class="btn btn-light border text-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemThuongHieu">
+            <i class="bi bi-plus-lg me-1"></i> Thêm Thương Hiệu
         </button>
     </div>
 </div>
 
-<!-- KPI NHÓM HÀNG & THƯƠNG HIỆU -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3">
     <div class="col-6 col-md-4">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Nhóm Hàng</div>
-                <div class="fw-bold fs-4 text-primary mt-1">@Model.Count <span class="fs-6 fw-normal text-muted">danh mục</span></div>
-            </div>
-            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3"><i class="bi bi-grid-3x3-gap-fill fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Tổng Danh Mục</div>
+            <div class="fw-bold fs-4 text-primary mt-1">@Model.Count danh mục</div>
         </div>
     </div>
     <div class="col-6 col-md-4">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Thương Hiệu Hợp Tác</div>
-                <div class="fw-bold fs-4 text-success mt-1">@thuongHieus.Count <span class="fs-6 fw-normal text-muted">hãng</span></div>
-            </div>
-            <div class="p-2 bg-success bg-opacity-10 text-success rounded-3"><i class="bi bi-award-fill fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Thương Hiệu Chính Hãng</div>
+            <div class="fw-bold fs-4 text-primary mt-1">@thuongHieus.Count hãng</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Sản Phẩm Phân Bổ</div>
-                <div class="fw-bold fs-4 text-dark mt-1">@Model.Sum(x => x.SanPhams?.Count ?? 0) <span class="fs-6 fw-normal text-muted">sản phẩm</span></div>
-            </div>
-            <div class="p-2 bg-info bg-opacity-10 text-info rounded-3"><i class="bi bi-tags-fill fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Tổng Sản Phẩm</div>
+            <div class="fw-bold fs-4 text-dark mt-1">@Model.Sum(x => x.SanPhams?.Count ?? 0) sản phẩm</div>
         </div>
     </div>
 </div>

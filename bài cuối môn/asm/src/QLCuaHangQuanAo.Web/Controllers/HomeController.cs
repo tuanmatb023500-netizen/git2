@@ -14,14 +14,9 @@ namespace QLCuaHangQuanAo.Web.Controllers
             _thongKeDAL = thongKeDAL;
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin,NhanVien,QuanLyKho")]
         public async Task<IActionResult> Index()
         {
-            if (User.Identity == null || !User.Identity.IsAuthenticated)
-            {
-                return View("Landing");
-            }
-
             var stats = await _thongKeDAL.LayThongKeTongQuanAsync();
             return View(stats);
         }

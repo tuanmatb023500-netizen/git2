@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ShopViet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='/lib/bootstrap/dist/css/bootstrap.min.css';">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* HỆ MÀU TỐI GIẢN 2 TÔNG HÀI HÒA: XANH SAPPHIRE (#1a56db) & TRẮNG / XÁM NHẠT (#f5f5f7) */
+        :root {
+            --sv-primary: #1a56db;
+            --sv-primary-dark: #1e429f;
+            --sv-primary-soft: #eff6ff;
+            --sv-primary-border: #bfdbfe;
+            --sv-bg: #f5f5f7;
+            --sv-surface: #ffffff;
+            --sv-border: #e5e7eb;
+            --sv-text: #1f2937;
+            --sv-muted: #6b7280;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--sv-bg);
+            color: var(--sv-text);
+            font-size: 0.875rem;
+        }
+
+        .sv-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 12px;
+        }
+
+        /* KHỐI HEADER ĐỒNG NHẤT 1 MÀU CHỦ ĐẠO (CHUẨN CẤU TRÚC SHOPEE, KHÔNG RỜI RẠC) */
+        .sv-master-header {
+            background: linear-gradient(180deg, #1649bd 0%, #1a56db 100%);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .sv-util-row {
+            font-size: 0.78rem;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .sv-util-row a, .sv-util-row .sv-top-btn {
+            color: rgba(255, 255, 255, 0.92);
+            text-decoration: none;
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.78rem;
+            transition: opacity 0.15s;
+        }
+        .sv-util-row a:hover, .sv-util-row .sv-top-btn:hover {
+            opacity: 0.8;
+            color: #ffffff;
+        }
+        .sv-sep {
+            color: rgba(255, 255, 255, 0.3);
+            margin: 0 7px;
+        }
+
+        .sv-main-header-row {
+            padding: 14px 0 10px 0;
+        }
+
+        .sv-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff !important;
+            font-weight: 800;
+            font-size: 1.55rem;
+            letter-spacing: -0.02em;
+            flex-shrink: 0;
+        }
+
+        /* THANH TÌM KIẾM RỘNG, VUÔNG VỨC CHỈN CHU NHƯ SHOPEE */
+        .sv-search-area {
+            flex: 1;
+            max-width: 780px;
+            margin: 0 24px;
+        }
+        .sv-search-box {
+            display: flex;
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 3px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+        .sv-search-box input {
+            border: none;
+            outline: none;
+            flex: 1;
+            padding: 7px 12px;
+            font-size: 0.88rem;
+            color: var(--sv-text);
+            border-radius: 3px;
+        }
+        .sv-search-box button {
+            background: var(--sv-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 3px;
+            padding: 0 22px;
+            font-size: 0.95rem;
+            transition: background 0.15s;
+        }
+        .sv-search-box button:hover {
+            background: var(--sv-primary-dark);
+        }
+        .sv-trending-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 5px;
+        }
+        .sv-trending-links a {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.74rem;
+            text-decoration: none;
+        }
+        .sv-trending-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* ICON GIỎ HÀNG & YÊU THÍCH GỌN GÀNG */
+        .sv-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-shrink: 0;
+        }
+        .sv-hdr-icon {
+            position: relative;
+            color: #ffffff !important;
+            font-size: 1.45rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            padding: 4px;
+        }
+        .sv-hdr-badge {
+            position: absolute;
+            top: -3px;
+            right: -8px;
+            background: #ffffff;
+            color: var(--sv-primary);
+            border: 1.5px solid var(--sv-primary);
+            font-size: 0.68rem;
+            font-weight: 800;
+            min-width: 20px;
+            height: 18px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+
+        /* MINI CART POPOVER */
+        .sv-minicart-wrap {
+            position: relative;
+        }
+        .sv-minicart-popover {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            width: 360px;
+            background: #ffffff;
+            border: 1px solid var(--sv-border);
+            border-radius: 4px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+            z-index: 1050;
+            padding: 12px;
+            color: var(--sv-text);
+        }
+        .sv-minicart-wrap:hover .sv-minicart-popover {
+            display: block;
+        }
+
+        /* HỆ NÚT ĐỒNG BỘ 1 MÀU CHỦ ĐẠO */
+        .btn-sv-rose, .btn-sv-primary {
+            background: var(--sv-primary);
+            color: #ffffff;
+            border: 1px solid var(--sv-primary);
+            font-weight: 600;
+            border-radius: 4px;
+            transition: background 0.15s;
+        }
+        .btn-sv-rose:hover, .btn-sv-primary:hover {
+            background: var(--sv-primary-dark);
+            border-color: var(--sv-primary-dark);
+            color: #ffffff;
+        }
+        .btn-sv-outline {
+            background: var(--sv-primary-soft);
+            color: var(--sv-primary);
+            border: 1px solid var(--sv-primary);
+            font-weight: 600;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+        .btn-sv-outline:hover {
+            background: #dbeafe;
+            color: var(--sv-primary-dark);
+        }
+
+        /* KHỐI SECTION TRẮNG PHẲNG CHUẨN TMĐT */
+        .sv-section {
+            background: #ffffff;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            margin-bottom: 16px;
+        }
+        .sv-section-hd {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sv-section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--sv-muted);
+            margin: 0;
+            letter-spacing: 0.02em;
+        }
+
+        /* THẺ SẢN PHẨM VUÔNG VỨC, ĐẶC KÍN, CHỈN CHU NHƯ SHOPEE */
+        .sv-product-card {
+            background: #ffffff;
+            border: 1px solid #eaecef;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .sv-product-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--sv-primary);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.12);
+        }
+        .sv-product-img {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            background: #f8f9fa;
+            display: block;
+        }
+        .sv-product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .sv-mall-tag {
+            position: absolute;
+            top: 6px;
+            left: 0;
+            background: var(--sv-primary);
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 0 3px 3px 0;
+        }
+        .sv-discount-flag {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--sv-primary-soft);
+            color: var(--sv-primary);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-bottom-left-radius: 4px;
+            border-left: 1px solid var(--sv-primary-border);
+            border-bottom: 1px solid var(--sv-primary-border);
+        }
+        .sv-wish-btn {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #e5e7eb;
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            z-index: 2;
+        }
+        .sv-wish-btn:hover, .sv-wish-btn.liked {
+            color: var(--sv-primary);
+            border-color: var(--sv-primary-border);
+            background: var(--sv-primary-soft);
+        }
+        .sv-price {
+            color: var(--sv-primary);
+            font-weight: 700;
+        }
+        .sv-voucher-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            color: var(--sv-primary);
+            border: 1px solid var(--sv-primary-border);
+            background: var(--sv-primary-soft);
+            padding: 0 4px;
+            border-radius: 2px;
+            line-height: 1.4;
+        }
+
+        /* WIDGET CHAT GÓC DƯỚI PHẢI GỌN ĐỒNG MÀU */
+        .sv-floating-dock {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 1060;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .sv-chat-trigger {
+            background: var(--sv-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 14px rgba(26, 86, 219, 0.28);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .sv-chat-window {
+            display: none;
+            width: 320px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid var(--sv-border);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        .sv-chat-window.open {
+            display: block;
+        }
+
+        /* FOOTER TRẮNG SẠCH CHUẨN SHOPEE (CÓ ĐƯỜNG VIỀN TRÊN MÀU CHỦ ĐẠO) */
+        .sv-footer {
+            background: #ffffff;
+            border-top: 4px solid var(--sv-primary);
+            color: var(--sv-muted);
+            margin-top: 40px;
+            font-size: 0.8rem;
+        }
+        .sv-footer h6 {
+            color: var(--sv-text);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .sv-footer a {
+            color: var(--sv-muted);
+            text-decoration: none;
+        }
+        .sv-footer a:hover {
+            color: var(--sv-primary);
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- KHỐI HEADER ĐỒNG NHẤT 1 MÀU XANH SAPPHIRE -->
+    <header class="sv-master-header">
+        <div class="sv-util-row">
+            <div class="sv-container d-flex flex-wrap justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    @if (User.IsInRole("Admin") || User.IsInRole("NhanVien") || User.IsInRole("QuanLyKho"))
+                    {
+                        <a asp-controller="Home" asp-action="Index" class="fw-semibold">Kênh Quản Trị Shop</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Auth" asp-action="Login">Kênh Người Bán</a>
+                    }
+                    <span class="sv-sep">|</span>
+                    <a href="#brand-section">Thương Hiệu Chính Hãng</a>
+                    <span class="sv-sep d-none d-md-inline">|</span>
+                    <span class="d-none d-md-inline">Freeship đơn từ 500K</span>
+                    <span class="sv-sep d-none d-lg-inline">|</span>
+                    <span class="d-none d-lg-inline">
+                        Kết nối
+                        <a href="#footer-connect" class="ms-1"><i class="bi bi-facebook"></i></a>
+                        <a href="#footer-connect" class="ms-1"><i class="bi bi-instagram"></i></a>
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center">
+                    <!-- THÔNG BÁO -->
+                    <div class="dropdown d-inline">
+                        <button class="sv-top-btn" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-bell me-1"></i>Thông Báo
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow border rounded-2 p-3 mt-1" style="width: 300px; font-size: 0.8rem;">
+                            <div class="fw-bold text-muted mb-2 pb-1 border-bottom">Thông báo mới nhận</div>
+                            <div class="mb-2 pb-2 border-bottom">
+                                <div class="fw-semibold text-dark">Ưu đãi Freeship 50.000đ</div>
+                                <div class="text-muted">Nhập mã FREESHIP50 cho đơn từ 500.000đ</div>
+                            </div>
+                            <div class="mb-2">
+                                <div class="fw-semibold text-dark">Đặc quyền khách hàng VIP</div>
+                                <div class="text-muted">Nhập mã VIP100 giảm 100.000đ cho đơn từ 1 Triệu</div>
+                            </div>
+                            <a asp-controller="Shop" asp-action="DonMua" class="btn btn-sm btn-sv-primary w-100 mt-1 text-white">Xem đơn mua</a>
+                        </div>
+                    </div>
+                    <span class="sv-sep">|</span>
+                    <button type="button" class="sv-top-btn" data-bs-toggle="modal" data-bs-target="#modalHoTro">
+                        <i class="bi bi-question-circle me-1"></i>Hỗ Trợ
+                    </button>
+                    <span class="sv-sep">|</span>
+                    <a asp-controller="Shop" asp-action="DonMua"><i class="bi bi-receipt me-1"></i>Đơn Mua</a>
+                    <span class="sv-sep">|</span>
+
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <div class="dropdown d-inline">
+                            <a class="dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1"></i>@User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border rounded-2 mt-1" style="font-size: 0.84rem;">
+                                <li><a class="dropdown-item py-2" asp-controller="Shop" asp-action="HoSo">Tài Khoản Của Tôi</a></li>
+                                <li><a class="dropdown-item py-2" asp-controller="Shop" asp-action="DonMua">Đơn Mua</a></li>
+                                @if (User.IsInRole("Admin") || User.IsInRole("NhanVien") || User.IsInRole("QuanLyKho"))
+                                {
+                                    <li><a class="dropdown-item py-2 fw-semibold text-primary" asp-controller="Home" asp-action="Index">Kênh Quản Trị</a></li>
+                                }
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <form asp-controller="Auth" asp-action="Logout" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item py-2 text-danger">Đăng Xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Auth" asp-action="Register" class="fw-semibold">Đăng Ký</a>
+                        <span class="sv-sep">|</span>
+                        <a asp-controller="Auth" asp-action="Login" class="fw-semibold">Đăng Nhập</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="sv-main-header-row">
+            <div class="sv-container d-flex align-items-center justify-content-between">
+                <a class="sv-logo" asp-controller="Shop" asp-action="Index">
+                    <i class="bi bi-bag-check-fill fs-3"></i>
+                    <span>ShopViet</span>
+                </a>
+
+                <div class="sv-search-area">
+                    <form asp-controller="Shop" asp-action="Index" method="get" class="sv-search-box">
+                        <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="ShopViet bao ship 0Đ - Tìm kiếm áo sơ mi, quần jean, váy đầm..." />
+                        <button type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+                    <div class="sv-trending-links d-none d-md-flex">
+                        <a asp-controller="Shop" asp-action="Index" asp-route-tuKhoa="Sơ mi">Áo Sơ Mi Nam Nữ</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-tuKhoa="Polo">Áo Thun Polo</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-tuKhoa="Jean">Quần Jean Ống Rộng</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-tuKhoa="Kaki">Quần Tây Kaki</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-tuKhoa="Đầm">Váy Đầm Công Sở</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-tuKhoa="Blazer">Áo Khoác Blazer</a>
+                    </div>
+                </div>
+
+                <div class="sv-header-actions">
+                    <div class="sv-minicart-wrap">
+                        <a asp-controller="Shop" asp-action="GioHang" class="sv-hdr-icon" title="Giỏ hàng">
+                            <i class="bi bi-cart3"></i>
+                            <span id="svCartBadge" class="sv-hdr-badge">0</span>
+                        </a>
+                        <div class="sv-minicart-popover">
+                            <div class="small text-muted mb-2">Sản Phẩm Mới Thêm</div>
+                            <div id="svMiniCartItems" class="small text-muted py-2 text-center">Chưa có sản phẩm</div>
+                            <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                                <span class="small fw-semibold" id="svMiniCartTotal">0 đ</span>
+                                <a asp-controller="Shop" asp-action="GioHang" class="btn btn-sm btn-sv-primary px-3">Xem Giỏ Hàng</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOAST -->
+    <div class="position-fixed bottom-0 start-0 p-3" style="z-index: 1080;">
+        <div id="svToast" class="toast align-items-center text-white border-0 rounded-2 shadow" style="background: #1f2937;" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="svToastBody">Đã cập nhật giỏ hàng</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-grow-1">
+        <div class="sv-container pt-3">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-primary alert-dismissible fade show py-2 px-3 small rounded-2 mb-3" role="alert">
+                    <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+                    <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small rounded-2 mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i> @TempData["Error"]
+                    <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                </div>
+            }
+        </div>
+
+        @RenderBody()
+    </main>
+
+    <!-- MODAL HỖ TRỢ -->
+    <div class="modal fade" id="modalHoTro" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-2 border-0 shadow">
+                <div class="modal-header border-bottom py-3">
+                    <h6 class="modal-title fw-bold mb-0">Trung Tâm Hỗ Trợ Khách Hàng</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body small">
+                    <p class="mb-2"><strong>1. Mã giảm giá (Voucher):</strong> Áp dụng tại trang Giỏ hàng: <code>SHOPVIET20</code> (-20K), <code>FREESHIP50</code> (-50K đơn từ 500K), <code>VIP100</code> (-100K đơn từ 1 Triệu).</p>
+                    <p class="mb-2"><strong>2. Chính sách đổi trả:</strong> Hỗ trợ đổi Size miễn phí trong vòng 7 ngày kể từ ngày nhận hàng.</p>
+                    <p class="mb-0"><strong>3. Tra cứu đơn hàng:</strong> Bấm vào mục <em>Đơn Mua</em> phía trên và nhập Số điện thoại đặt hàng.</p>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-sm btn-sv-primary px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT WIDGET GỌN ĐỒNG BỘ MÀU -->
+    <div class="sv-floating-dock">
+        <div id="svChatWindow" class="sv-chat-window">
+            <div class="px-3 py-2 text-white d-flex justify-content-between align-items-center" style="background: var(--sv-primary);">
+                <span class="fw-bold small"><i class="bi bi-chat-dots me-1"></i> Chat với ShopViet</span>
+                <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChatBox()"></button>
+            </div>
+            <div id="svChatMessages" class="p-3 small d-flex flex-column gap-2" style="height: 220px; overflow-y: auto; background: #f8fafc;">
+                <div class="bg-white border rounded-2 p-2 align-self-start" style="max-width: 85%;">
+                    Xin chào! ShopViet sẵn sàng hỗ trợ bạn chọn Size, lấy mã giảm giá hoặc kiểm tra đơn hàng.
+                </div>
+            </div>
+            <div class="px-2 py-1 bg-white border-top d-flex flex-wrap gap-1">
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Tư vấn chọn Size')">Chọn Size</button>
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Cho mình xin Voucher')">Mã giảm giá</button>
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Thời gian giao hàng')">Giao hàng</button>
+            </div>
+            <div class="p-2 bg-white border-top d-flex gap-1">
+                <input type="text" id="svChatInput" class="form-control form-control-sm rounded-1" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+                <button type="button" class="btn btn-sm btn-sv-primary px-3" onclick="sendChatMsg()">Gửi</button>
+            </div>
+        </div>
+
+        <button type="button" class="sv-chat-trigger" onclick="toggleChatBox()">
+            <i class="bi bi-chat-text-fill"></i> Chat
+        </button>
+    </div>
+
+    <!-- FOOTER TRẮNG SẠCH CHUẨN SÀN TMĐT -->
+    <footer id="footer-connect" class="sv-footer pt-5 pb-4">
+        <div class="sv-container">
+            <div class="row g-4 pb-4 border-bottom">
+                <div class="col-6 col-md-3">
+                    <h6>Chăm Sóc Khách Hàng</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#modalHoTro">Trung Tâm Trợ Giúp</a></li>
+                        <li><a asp-controller="Shop" asp-action="DonMua">Hướng Dẫn Theo Dõi Đơn</a></li>
+                        <li><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#modalHoTro">Chính Sách Đổi Size 7 Ngày</a></li>
+                        <li><a asp-controller="Shop" asp-action="GioHang">Hướng Dẫn Áp Mã Giảm Giá</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6>Về ShopViet</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a asp-controller="Shop" asp-action="Index">Tất Cả 140+ Sản Phẩm</a></li>
+                        <li><a href="#mall-section">Thương Hiệu Chính Hãng</a></li>
+                        <li><a href="#flash-section">Flash Sale Hôm Nay</a></li>
+                        <li><a asp-controller="Auth" asp-action="Login">Kênh Quản Trị Nội Bộ</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6>Thanh Toán &amp; Đơn Vị Vận Chuyển</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="border rounded-1 px-2 py-1 bg-light text-dark fw-semibold">COD Toàn Quốc</span>
+                        <span class="border rounded-1 px-2 py-1 bg-light text-dark fw-semibold">VietQR MB Bank</span>
+                        <span class="border rounded-1 px-2 py-1 bg-light text-dark fw-semibold">Giao Nhanh 24H</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6>Liên Hệ Cửa Hàng</h6>
+                    <p class="mb-1">Địa chỉ: Quận Cầu Giấy, TP. Hà Nội</p>
+                    <p class="mb-1">Hotline CSKH: <strong>1900 6868</strong></p>
+                    <p class="mb-0">Email: support@shopviet.vn</p>
+                </div>
+            </div>
+            <div class="text-center pt-3">
+                &copy; 2026 ShopViet. Tất cả các quyền được bảo lưu.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" onerror="var s=document.createElement('script');s.src='/lib/bootstrap/dist/js/bootstrap.bundle.min.js';document.head.appendChild(s);"></script>
+    <script>
+        function refreshCartBadge() {
+            fetch('/Shop/LayMiniCart')
+                .then(r => r.json())
+                .then(d => {
+                    const el = document.getElementById('svCartBadge');
+                    if (el) el.textContent = d.count || 0;
+                    const wrap = document.getElementById('svMiniCartItems');
+                    const totalEl = document.getElementById('svMiniCartTotal');
+                    if (totalEl) totalEl.textContent = 'Tổng: ' + (d.total || 0).toLocaleString('vi-VN') + ' đ';
+                    if (wrap) {
+                        if (!d.items || d.items.length === 0) {
+                            wrap.innerHTML = '<div class="py-3 text-center text-muted">Chưa có sản phẩm trong giỏ hàng</div>';
+                        } else {
+                            wrap.innerHTML = d.items.map(x => `
+                                <div class="d-flex align-items-center gap-2 py-1 border-bottom text-start">
+                                    <img src="${x.hinhAnh}" style="width:40px;height:40px;object-fit:cover;" class="border" />
+                                    <div class="flex-grow-1 text-truncate">
+                                        <div class="fw-medium text-dark text-truncate" style="font-size:0.78rem;">${x.tenSanPham}</div>
+                                        <div class="text-muted" style="font-size:0.7rem;">Size ${x.kichThuoc} x${x.soLuong}</div>
+                                    </div>
+                                    <div class="fw-bold" style="color:var(--sv-primary);font-size:0.78rem;">${x.donGia.toLocaleString('vi-VN')}đ</div>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                }).catch(() => {});
+        }
+
+        function getWishlistIds() {
+            try { return JSON.parse(localStorage.getItem('sv_wishlist') || '[]'); }
+            catch { return []; }
+        }
+        function updateWishUI() {
+            const ids = getWishlistIds();
+            const badge = document.getElementById('svWishBadge');
+            if (badge) badge.textContent = ids.length;
+            document.querySelectorAll('.sv-wish-btn').forEach(btn => {
+                const pid = parseInt(btn.dataset.pid);
+                const liked = ids.includes(pid);
+                btn.classList.toggle('liked', liked);
+                btn.innerHTML = liked ? '<i class="bi bi-heart-fill"></i>' : '<i class="bi bi-heart"></i>';
+            });
+        }
+        function toggleWishlist(pid, ev) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            let ids = getWishlistIds();
+            if (ids.includes(pid)) {
+                ids = ids.filter(x => x !== pid);
+                showShopToast('Đã bỏ khỏi danh sách Đã thích');
+            } else {
+                ids.push(pid);
+                showShopToast('Đã lưu vào Sản phẩm Đã thích');
+            }
+            localStorage.setItem('sv_wishlist', JSON.stringify(ids));
+            updateWishUI();
+        }
+        function openWishlistPage() {
+            const ids = getWishlistIds();
+            window.location.href = '/Shop/YeuThich' + (ids.length ? ('?ids=' + ids.join(',')) : '');
+        }
+
+        function toggleChatBox() {
+            document.getElementById('svChatWindow').classList.toggle('open');
+        }
+        function sendQuickChat(txt) {
+            document.getElementById('svChatInput').value = txt;
+            sendChatMsg();
+        }
+        function sendChatMsg() {
+            const input = document.getElementById('svChatInput');
+            const msg = (input.value || '').trim();
+            if (!msg) return;
+            const box = document.getElementById('svChatMessages');
+            box.innerHTML += `<div class="text-white rounded-2 p-2 align-self-end" style="background:var(--sv-primary);max-width:85%;">${msg}</div>`;
+            input.value = '';
+            const lower = msg.toLowerCase();
+            let reply = 'Nhân viên tư vấn ShopViet đã nhận tin nhắn và phản hồi ngay. Hotline hỗ trợ nhanh: 1900 6868.';
+            if (lower.includes('size')) reply = 'Bảng Size chuẩn: S (45-53kg), M (54-62kg), L (63-71kg), XL (72-82kg). Hỗ trợ đổi Size miễn phí 7 ngày.';
+            else if (lower.includes('voucher') || lower.includes('giảm')) reply = 'Bạn áp mã tại Giỏ hàng: SHOPVIET20 (-20K), FREESHIP50 (-50K đơn từ 500K), VIP100 (-100K đơn từ 1 Triệu).';
+            else if (lower.includes('giao') || lower.includes('ship')) reply = 'Nội thành nhận hàng trong 24H, toàn quốc 2-3 ngày. Đơn từ 500K miễn phí vận chuyển.';
+            setTimeout(() => {
+                box.innerHTML += `<div class="bg-white border rounded-2 p-2 align-self-start" style="max-width:85%;">${reply}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 300);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function showShopToast(msg, isError) {
+            const toastEl = document.getElementById('svToast');
+            const bodyEl = document.getElementById('svToastBody');
+            if (!toastEl || !bodyEl) return;
+            toastEl.style.background = isError ? '#dc2626' : '#1f2937';
+            bodyEl.textContent = msg;
+            bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2400 }).show();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            refreshCartBadge();
+            updateWishUI();
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

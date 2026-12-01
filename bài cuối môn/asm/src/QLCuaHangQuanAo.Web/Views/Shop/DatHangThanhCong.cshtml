@@ -1,0 +1,59 @@
+@model QLCuaHangQuanAo.Models.HoaDon
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Đặt Hàng Thành Công";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 72px; height: 72px; background: #ecfdf5; color: #10b981;">
+                    <i class="bi bi-check-lg fs-1"></i>
+                </div>
+                <h3 class="fw-extrabold text-dark mb-2">Đặt Hàng Thành Công!</h3>
+                <p class="text-muted mb-4">
+                    Cảm ơn bạn đã mua sắm tại <strong>ShopViet</strong>. Mã đơn hàng của bạn là
+                    <span class="badge bg-dark fs-6 px-3 py-2 rounded-pill">@Model.SoHoaDon</span>
+                </p>
+
+                <div class="bg-light rounded-4 p-3 p-md-4 text-start mb-4 border">
+                    <div class="row g-2 small mb-3">
+                        <div class="col-12 col-md-6"><strong>Ngày đặt:</strong> @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</div>
+                        <div class="col-12 col-md-6"><strong>Trạng thái:</strong> <span class="badge bg-warning text-dark">@Model.TrangThai</span></div>
+                        <div class="col-12 col-md-6"><strong>Phương thức:</strong> @Model.PhuongThucThanhToan</div>
+                        <div class="col-12 col-md-6"><strong>Khách hàng:</strong> @Model.KhachHang?.HoTen (@Model.KhachHang?.SoDienThoai)</div>
+                        <div class="col-12"><strong>Chi tiết giao hàng:</strong> @Model.GhiChu</div>
+                    </div>
+
+                    <div class="border-top pt-3">
+                        @foreach (var ct in Model.ChiTietHoaDons)
+                        {
+                            <div class="d-flex justify-content-between align-items-center small py-1">
+                                <span>
+                                    <strong>@ct.BienTheSanPham?.SanPham?.TenSanPham</strong>
+                                    <span class="text-muted">(Size @ct.BienTheSanPham?.KichThuoc - @ct.BienTheSanPham?.MauSac) &times; @ct.SoLuong</span>
+                                </span>
+                                <span class="fw-bold">@ct.ThanhTien.ToString("N0") đ</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between align-items-baseline border-top pt-2 mt-2">
+                            <span class="fw-bold">Tổng thanh toán:</span>
+                            <span class="fs-5 sv-price">@Model.TongThanhToan.ToString("N0") đ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a asp-action="DonMua" class="btn btn-sv-rose px-4 py-2">
+                        <i class="bi bi-box-seam me-1"></i> Theo Dõi Đơn Mua
+                    </a>
+                    <a asp-action="Index" class="btn btn-outline-dark rounded-3 px-4 py-2">
+                        Tiếp Tục Mua Sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

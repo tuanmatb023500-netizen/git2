@@ -24,8 +24,8 @@ Xác minh tính đúng đắn, an toàn dữ liệu và tính toàn vẹn của 
 | 5 | `Test_ThemDanhMuc_Va_ThuongHieu` | Kiểm tra thao tác CRUD thêm mới danh mục và thương hiệu thời trang | **PASS** |
 
 ### 1.4. Kết quả Kiểm thử Trực tiếp trên Trình duyệt (Live E2E QA — 11/11 Passed)
-- **Môi trường kiểm thử:** `https://localhost:7156` (0 lỗi Console, 0 lỗi Network, 70/70 ảnh thật tải đầy đủ).
-- **Kịch bản đạt PASS 100%:** Trang chủ giới thiệu 5 mục & biểu đồ Chart.js, Đăng nhập `admin`, Dashboard Tổng quan, POS Quét mã vạch Barcode (`89300101` + phím tắt `F2`/`F9`), Tính tiền thừa (`500k` &rarr; `150.000 đ`), Hiển thị mã VietQR MB Bank, Thanh toán trừ tồn kho & In hóa đơn `HD20261127-0001` (`SHOPVIET`), Kho 70 sản phẩm & Xuất Excel Kho, Chi tiết SP kèm Tem mã vạch, Cảnh báo tồn kho + Nhập nhanh `+20`, và Ma trận phân quyền Nhân sự 3 vai trò.
+- **Môi trường kiểm thử:** `https://localhost:7156` (0 lỗi Console, 0 lỗi Network, 140/140 ảnh thật không trùng lặp tải đầy đủ).
+- **Kịch bản đạt PASS 100%:** Trang bán hàng Online `/Shop` (2 tông màu Xanh Sapphire & Trắng, đủ 4 vai trò mẫu, 140 sản phẩm với 140 ảnh SHA256 riêng biệt, Giỏ hàng tích chọn + Voucher, Thanh toán COD/VietQR), Kênh Người Bán chuẩn Shopee Seller Centre, Dashboard Tổng quan & Chart.js@4.4.4, POS Quét mã vạch Barcode (`89300101` + phím tắt `F2`/`F9`), Thanh toán trừ tồn kho & In hóa đơn `SHOPVIET`, Cảnh báo tồn kho + Nhập nhanh `+20`, và Phân quyền 4 vai trò.
 
 ---
 
@@ -162,10 +162,10 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 1. **G1:** Hoàn thiện tài liệu đặc tả yêu cầu, phân tích chức năng và thiết kế ERD.
 2. **G2:** Thiết kế kiến trúc giải pháp chuẩn Clean 3-Tier MVC (.NET 8 LTS).
 3. **G3:** Xây dựng đầy đủ lớp thư viện `DatabaseHelper` (ADO.NET) và phân tầng `DAL` (EF Core) kết nối SQL Server.
-4. **G4:** Xác thực bằng Cookie Authentication, phân quyền chặt chẽ theo 3 vai trò nội bộ chuẩn: Chủ shop (`Admin`), Thu ngân bán hàng (`NhanVien`), và Quản lý kho (`QuanLyKho`).
-5. **G5:** Quản lý bán hàng tại quầy (POS) hiện đại phong cách 2026, chọn kích thước, màu sắc, chiết khấu, thanh toán tiền mặt / VietQR, tự động trừ tồn kho bằng Database Transaction an toàn.
-6. **G6:** Quản lý danh mục loại quần áo, thương hiệu, và bộ sưu tập 70 sản phẩm (mỗi loại 10 sản phẩm) với 70 hình ảnh thật không trùng lặp và tồn kho > 10 cái cho mỗi biến thể.
-7. **G7:** Dashboard tổng quan kinh doanh, biểu đồ Chart.js doanh thu 12 tháng, cảnh báo tồn kho, xuất báo cáo Excel (.CSV) và quản lý hồ sơ khách hàng thành viên.
+4. **G4:** Xác thực bằng Cookie Authentication (`SameAsRequest`), phân quyền chặt chẽ theo 4 vai trò: Chủ shop (`Admin`), Nhân viên bán hàng (`NhanVien`), Quản lý kho (`QuanLyKho`) và Khách hàng Online (`KhachHang`).
+5. **G5:** Trang bán hàng Online TMĐT (`/Shop`) kết hợp Kênh Người Bán & POS, chọn kích thước, màu sắc, áp Voucher/chiết khấu, thanh toán COD / Tiền mặt / VietQR, tự động trừ tồn kho bằng Database Transaction an toàn.
+6. **G6:** Quản lý 7 danh mục quần áo, 6 thương hiệu chính hãng, và bộ sưu tập **140 sản phẩm (mỗi danh mục 20 SP)** với **140 hình ảnh thật 100% không trùng lặp (SHA256)** và tồn kho > 10 cái cho mỗi biến thể.
+7. **G7:** Dashboard tổng quan kinh doanh, biểu đồ Chart.js@4.4.4 doanh thu 12 tháng so sánh % tăng/giảm tháng trước, cảnh báo tồn kho, xuất báo cáo Excel (.CSV) và quản lý hồ sơ khách hàng VIP.
 8. **G8:** Đầy đủ bộ Unit Test tự động (100% Pass), Dockerfile, Docker Compose và tài liệu hướng dẫn triển khai VPS chi tiết.
 
 ---
@@ -174,6 +174,7 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Họ và tên | Chức năng chính |
 |:---|:---|:---|:---|:---|
-| **Chủ shop / Admin** | `admin` | `admin123` | Trần Hoàng Nam | Toàn quyền quản trị nhân sự, danh mục, sản phẩm, doanh thu, POS |
-| **Thu ngân / Bán hàng** | `nhanvien` | `123456` | Lê Thu Trang | Bán hàng tại quầy POS, in hóa đơn, quản lý hồ sơ khách hàng |
-| **Quản lý kho** | `kho_anh` | `123456` | Nguyễn Hoàng Anh | Quản lý sản phẩm, danh mục, nhập kho biến thể, cảnh báo tồn kho |
+| **Chủ shop / Admin** | `admin` | `admin123` | Trần Hoàng Nam | Toàn quyền quản trị nhân sự, danh mục, 140 sản phẩm, doanh thu, đơn hàng & POS |
+| **Thu ngân / Nhân viên** | `nhanvien` | `123456` | Lê Thu Trang | Duyệt đơn Online, bán hàng POS, in hóa đơn, quản lý hồ sơ khách hàng |
+| **Quản lý kho** | `kho_anh` | `123456` | Nguyễn Hoàng Anh | Quản lý 140 sản phẩm, danh mục, nhập kho biến thể, cảnh báo tồn kho |
+| **Khách hàng Online** | `khach_nam` | `123456` | Nguyễn Văn Nam | Mua sắm quần áo tại `/Shop`, giỏ hàng Voucher, đặt đơn COD/VietQR, theo dõi đơn |

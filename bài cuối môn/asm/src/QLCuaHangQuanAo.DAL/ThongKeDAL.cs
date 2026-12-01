@@ -24,19 +24,19 @@ namespace QLCuaHangQuanAo.DAL
 
             var stats = new DashboardStatsViewModel();
 
-            // 1. Doanh thu hôm nay
+            // 1. Doanh thu hôm nay (tính cả đơn hoàn thành online & đơn tại cửa hàng)
             stats.DoanhThuHomNay = await _context.HoaDons
-                .Where(h => h.NgayTao.Date == today && h.TrangThai == "Đã thanh toán")
+                .Where(h => h.NgayTao.Date == today && (h.TrangThai == "Đã thanh toán" || h.TrangThai == "Hoàn thành"))
                 .SumAsync(h => h.TongThanhToan);
 
             // 2. Doanh thu tháng này
             stats.DoanhThuThangNay = await _context.HoaDons
-                .Where(h => h.NgayTao.Month == currentMonth && h.NgayTao.Year == currentYear && h.TrangThai == "Đã thanh toán")
+                .Where(h => h.NgayTao.Month == currentMonth && h.NgayTao.Year == currentYear && (h.TrangThai == "Đã thanh toán" || h.TrangThai == "Hoàn thành"))
                 .SumAsync(h => h.TongThanhToan);
 
-            // 3. Số đơn hàng tháng này
+            // 3. Số đơn hàng tháng này (không tính đơn đã hủy)
             stats.TongDonHangThang = await _context.HoaDons
-                .CountAsync(h => h.NgayTao.Month == currentMonth && h.NgayTao.Year == currentYear);
+                .CountAsync(h => h.NgayTao.Month == currentMonth && h.NgayTao.Year == currentYear && h.TrangThai != "Đã hủy");
 
             // 4. Tổng số loại sản phẩm & khách hàng
             stats.TongSanPham = await _context.SanPhams.CountAsync();
@@ -58,7 +58,7 @@ namespace QLCuaHangQuanAo.DAL
             stats.TopSellingProducts = await _context.ChiTietHoaDons
                 .Include(c => c.BienTheSanPham)
                     .ThenInclude(b => b!.SanPham)
-                .Where(c => c.HoaDon != null && c.HoaDon.TrangThai == "Đã thanh toán" && c.BienTheSanPham != null && c.BienTheSanPham.SanPham != null)
+                .Where(c => c.HoaDon != null && (c.HoaDon.TrangThai == "Đã thanh toán" || c.HoaDon.TrangThai == "Hoàn thành") && c.BienTheSanPham != null && c.BienTheSanPham.SanPham != null)
                 .GroupBy(c => new { c.BienTheSanPham!.SanPham!.MaSanPham, c.BienTheSanPham.SanPham.TenSanPham, c.BienTheSanPham.SanPham.HinhAnh })
                 .Select(g => new TopSellingProductDto
                 {
@@ -73,7 +73,7 @@ namespace QLCuaHangQuanAo.DAL
 
             // 8. Doanh thu 12 tháng trong năm hiện tại
             var monthlyData = await _context.HoaDons
-                .Where(h => h.NgayTao.Year == currentYear && h.TrangThai == "Đã thanh toán")
+                .Where(h => h.NgayTao.Year == currentYear && (h.TrangThai == "Đã thanh toán" || h.TrangThai == "Hoàn thành"))
                 .GroupBy(h => h.NgayTao.Month)
                 .Select(g => new MonthlyRevenueDto
                 {

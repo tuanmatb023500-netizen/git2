@@ -1,0 +1,131 @@
+@model List<QLCuaHangQuanAo.Models.HoaDon>
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Đơn Mua Của Tôi";
+    string activeTab = ViewBag.TrangThai as string ?? "TatCa";
+    string? sdt = ViewBag.Sdt as string;
+    bool daDangNhap = ViewBag.DaDangNhapKhach == true;
+
+    var tabs = new[]
+    {
+        ("TatCa", "Tất cả"),
+        ("Chờ xác nhận", "Chờ xác nhận"),
+        ("Đang giao", "Đang giao"),
+        ("Hoàn thành", "Hoàn thành"),
+        ("Đã hủy", "Đã hủy")
+    };
+}
+
+<div class="sv-container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1"><i class="bi bi-receipt me-2 text-primary"></i>Đơn Mua Của Tôi</h5>
+            <p class="text-muted small mb-0">Theo dõi tiến trình xử lý, vận chuyển và lịch sử mua sắm tại ShopViet</p>
+        </div>
+
+        @if (!daDangNhap)
+        {
+            <form asp-action="DonMua" method="get" class="d-flex gap-2">
+                <input type="hidden" name="trangThai" value="@activeTab" />
+                <input type="text" name="sdt" value="@sdt" class="form-control form-control-sm rounded-pill px-3" placeholder="Nhập SĐT đặt hàng để tra cứu..." style="min-width: 240px;" />
+                <button type="submit" class="btn btn-sm btn-sv-rose rounded-pill px-3">Tra cứu</button>
+            </form>
+        }
+    </div>
+
+    <!-- TAB TRẠNG THÁI CHUẨN SHOPEE -->
+    <ul class="nav nav-pills bg-white p-2 rounded-4 border shadow-sm mb-4 gap-1">
+        @foreach (var tab in tabs)
+        {
+            bool isActive = activeTab == tab.Item1;
+            <li class="nav-item">
+                <a class="nav-link rounded-3 fw-semibold small @(isActive ? "active bg-dark text-white" : "text-dark")"
+                   asp-action="DonMua" asp-route-trangThai="@tab.Item1" asp-route-sdt="@sdt">
+                    @tab.Item2
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (!Model.Any())
+    {
+        <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <h5 class="fw-bold mt-3">Chưa có đơn hàng nào</h5>
+            <p class="text-muted small mb-4">
+                @if (!daDangNhap && string.IsNullOrEmpty(sdt))
+                {
+                    <span>Hãy nhập <strong>Số điện thoại</strong> bạn đã dùng đặt hàng ở góc trên hoặc đăng nhập để xem lịch sử đơn mua.</span>
+                }
+                else
+                {
+                    <span>Không có đơn hàng nào trong mục trạng thái này.</span>
+                }
+            </p>
+            <a asp-action="Index" class="btn btn-sv-rose px-4">Khám Phá Sản Phẩm</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var hd in Model)
+            {
+                string badgeClass = hd.TrangThai switch
+                {
+                    "Chờ xác nhận" => "bg-warning text-dark",
+                    "Đang giao" => "bg-primary text-white",
+                    "Đã hủy" => "bg-danger text-white",
+                    _ => "bg-success text-white"
+                };
+
+                <div class="bg-white rounded-4 border shadow-sm p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold text-dark">Mã đơn: @hd.SoHoaDon</span>
+                            <span class="text-muted small">&bull; @hd.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <span class="badge @badgeClass rounded-pill px-3 py-2">@hd.TrangThai</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        @foreach (var ct in hd.ChiTietHoaDons)
+                        {
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@ct.BienTheSanPham?.SanPham?.HinhAnh" alt="" class="rounded-3 border" style="width: 56px; height: 68px; object-fit: cover;" />
+                                <div class="flex-grow-1 small">
+                                    <div class="fw-bold text-dark">@ct.BienTheSanPham?.SanPham?.TenSanPham</div>
+                                    <div class="text-muted">Phân loại: Size @ct.BienTheSanPham?.KichThuoc &bull; @ct.BienTheSanPham?.MauSac &times; @ct.SoLuong</div>
+                                </div>
+                                <div class="fw-bold sv-price">@ct.ThanhTien.ToString("N0") đ</div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+                        <div class="small text-muted">
+                            <i class="bi bi-wallet2 me-1"></i> @hd.PhuongThucThanhToan
+                            @if (!string.IsNullOrWhiteSpace(hd.GhiChu))
+                            {
+                                <span class="ms-2">&bull; @hd.GhiChu</span>
+                            }
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div>
+                                <span class="small text-muted me-1">Tổng tiền:</span>
+                                <span class="fs-5 sv-price">@hd.TongThanhToan.ToString("N0") đ</span>
+                            </div>
+                            @if (hd.TrangThai == "Chờ xác nhận")
+                            {
+                                <form asp-action="HuyDonMua" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng @hd.SoHoaDon?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@hd.MaHoaDon" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Hủy đơn</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -6,7 +6,7 @@ using QLCuaHangQuanAo.DAL;
 
 namespace QLCuaHangQuanAo.Web.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin,NhanVien")]
     public class HoaDonController : Controller
     {
         private readonly BanHangDAL _banHangDAL;
@@ -16,12 +16,24 @@ namespace QLCuaHangQuanAo.Web.Controllers
             _banHangDAL = banHangDAL;
         }
 
-        public async Task<IActionResult> Index(DateTime? tuNgay, DateTime? denNgay, string? tuKhoa)
+        public async Task<IActionResult> Index(DateTime? tuNgay, DateTime? denNgay, string? tuKhoa, string? trangThai)
         {
             var dsHoaDon = await _banHangDAL.LayDanhSachHoaDonAsync(tuNgay, denNgay, tuKhoa);
+            if (!string.IsNullOrWhiteSpace(trangThai) && trangThai != "TatCa")
+            {
+                if (trangThai == "Hoàn thành")
+                {
+                    dsHoaDon = dsHoaDon.FindAll(h => h.TrangThai == "Hoàn thành" || h.TrangThai == "Đã thanh toán");
+                }
+                else
+                {
+                    dsHoaDon = dsHoaDon.FindAll(h => h.TrangThai == trangThai);
+                }
+            }
             ViewBag.TuNgay = tuNgay?.ToString("yyyy-MM-dd");
             ViewBag.DenNgay = denNgay?.ToString("yyyy-MM-dd");
             ViewBag.TuKhoa = tuKhoa;
+            ViewBag.TrangThai = trangThai ?? "TatCa";
             return View(dsHoaDon);
         }
 
@@ -43,6 +55,17 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return NotFound();
             }
             return View(hoaDon);
+        }
+
+        [Authorize(Roles = "Admin,NhanVien")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CapNhatTrangThai(int id, string trangThaiMoi)
+        {
+            var (success, message) = await _banHangDAL.CapNhatTrangThaiDonAsync(id, trangThaiMoi);
+            if (success) TempData["Success"] = message;
+            else TempData["Error"] = message;
+            return RedirectToAction(nameof(ChiTiet), new { id });
         }
 
         [Authorize(Roles = "Admin")]

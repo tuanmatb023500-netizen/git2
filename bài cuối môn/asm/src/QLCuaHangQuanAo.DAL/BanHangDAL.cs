@@ -246,5 +246,205 @@ namespace QLCuaHangQuanAo.DAL
                 return (false, "Lỗi khi hủy hóa đơn: " + ex.Message);
             }
         }
+
+        /// <summary>
+        /// Tạo đơn hàng mua sắm online từ Storefront (Trạng thái: Chờ xác nhận, trừ kho bằng Transaction)
+        /// </summary>
+        public async Task<(bool Success, string Message, HoaDon? Invoice)> TaoDonHangOnlineAsync(
+            int maNguoiDung,
+            string hoTenNguoiNhan,
+            string soDienThoai,
+            string diaChiGiaoHang,
+            decimal giamGia,
+            string phuongThucThanhToan,
+            string? ghiChu,
+            List<CartItemViewModel> cartItems,
+            int? maKhachHangHienTai = null)
+        {
+            if (cartItems == null || !cartItems.Any())
+            {
+                return (false, "Giỏ hàng của bạn đang trống!", null);
+            }
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // 1. Kiểm tra & trừ tồn kho từng biến thể
+                foreach (var item in cartItems)
+                {
+                    if (item.SoLuong <= 0)
+                    {
+                        await transaction.RollbackAsync();
+                        return (false, $"Số lượng đặt của '{item.TenSanPham}' phải lớn hơn 0!", null);
+                    }
+
+                    var bienThe = await _context.BienTheSanPhams
+                        .Include(b => b.SanPham)
+                        .FirstOrDefaultAsync(b => b.MaBienThe == item.MaBienThe);
+
+                    if (bienThe == null)
+                    {
+                        await transaction.RollbackAsync();
+                        return (false, $"Sản phẩm '{item.TenSanPham}' không còn tồn tại!", null);
+                    }
+
+                    if (bienThe.SoLuongTon < item.SoLuong)
+                    {
+                        await transaction.RollbackAsync();
+                        return (false, $"Sản phẩm '{item.TenSanPham}' (Size {item.KichThuoc} - {item.MauSac}) chỉ còn {bienThe.SoLuongTon} sản phẩm!", null);
+                    }
+
+                    bienThe.SoLuongTon -= item.SoLuong;
+                }
+
+                // 2. Tìm hoặc tạo hồ sơ KhachHang theo SĐT giao hàng
+                soDienThoai = soDienThoai.Trim();
+                KhachHang? khach = null;
+                if (maKhachHangHienTai.HasValue && maKhachHangHienTai.Value > 0)
+                {
+                    khach = await _context.KhachHangs.FindAsync(maKhachHangHienTai.Value);
+                }
+                if (khach == null)
+                {
+                    khach = await _context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == soDienThoai);
+                }
+                if (khach == null)
+                {
+                    khach = new KhachHang
+                    {
+                        HoTen = hoTenNguoiNhan.Trim(),
+                        SoDienThoai = soDienThoai,
+                        DiaChi = diaChiGiaoHang.Trim(),
+                        DiemTichLuy = 0,
+                        NgayTao = DateTime.Now
+                    };
+                    _context.KhachHangs.Add(khach);
+                    await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    khach.DiaChi = diaChiGiaoHang.Trim();
+                }
+
+                // 3. Tính tiền & sinh mã đơn hàng duy nhất (DHyyyyMMdd-XXXX)
+                decimal tongTienHang = cartItems.Sum(c => c.DonGia * c.SoLuong);
+                if (giamGia < 0) giamGia = 0;
+                if (giamGia > tongTienHang) giamGia = tongTienHang;
+                decimal tongThanhToan = tongTienHang - giamGia;
+
+                string todayStr = DateTime.Now.ToString("yyyyMMdd");
+                int orderCountToday = await _context.HoaDons.CountAsync(h => h.NgayTao.Date == DateTime.Today) + 1;
+                string soHoaDon = $"DH{todayStr}-{orderCountToday:D4}";
+                while (await _context.HoaDons.AnyAsync(h => h.SoHoaDon == soHoaDon))
+                {
+                    orderCountToday++;
+                    soHoaDon = $"DH{todayStr}-{orderCountToday:D4}";
+                }
+
+                string fullNote = $"[Giao tới: {hoTenNguoiNhan.Trim()} - {soDienThoai} - {diaChiGiaoHang.Trim()}]";
+                if (!string.IsNullOrWhiteSpace(ghiChu))
+                {
+                    fullNote += $" | Ghi chú: {ghiChu.Trim()}";
+                }
+                if (fullNote.Length > 255) fullNote = fullNote.Substring(0, 255);
+
+                var hoaDon = new HoaDon
+                {
+                    SoHoaDon = soHoaDon,
+                    MaNguoiDung = maNguoiDung,
+                    MaKhachHang = khach.MaKhachHang,
+                    NgayTao = DateTime.Now,
+                    TongTienHang = tongTienHang,
+                    GiamGia = giamGia,
+                    TongThanhToan = tongThanhToan,
+                    PhuongThucThanhToan = phuongThucThanhToan,
+                    TrangThai = "Chờ xác nhận",
+                    GhiChu = fullNote
+                };
+
+                _context.HoaDons.Add(hoaDon);
+                await _context.SaveChangesAsync();
+
+                foreach (var item in cartItems)
+                {
+                    _context.ChiTietHoaDons.Add(new ChiTietHoaDon
+                    {
+                        MaHoaDon = hoaDon.MaHoaDon,
+                        MaBienThe = item.MaBienThe,
+                        SoLuong = item.SoLuong,
+                        DonGia = item.DonGia,
+                        ThanhTien = item.DonGia * item.SoLuong
+                    });
+                }
+
+                // Cộng điểm tích lũy (100.000 VNĐ = 1 điểm)
+                khach.DiemTichLuy += (int)(tongThanhToan / 100000);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                await _context.Entry(hoaDon).Reference(h => h.KhachHang).LoadAsync();
+                await _context.Entry(hoaDon).Collection(h => h.ChiTietHoaDons).Query()
+                    .Include(c => c.BienTheSanPham)
+                    .ThenInclude(b => b!.SanPham)
+                    .LoadAsync();
+
+                return (true, "Đặt hàng thành công! Shop sẽ sớm xác nhận và giao đến bạn.", hoaDon);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return (false, "Lỗi khi đặt hàng: " + ex.Message, null);
+            }
+        }
+
+        public async Task<(bool Success, string Message)> CapNhatTrangThaiDonAsync(int maHoaDon, string trangThaiMoi)
+        {
+            var hd = await _context.HoaDons.FindAsync(maHoaDon);
+            if (hd == null) return (false, "Không tìm thấy đơn hàng!");
+            if (hd.TrangThai == "Đã hủy") return (false, "Đơn hàng đã hủy, không thể thay đổi trạng thái!");
+
+            hd.TrangThai = trangThaiMoi;
+            await _context.SaveChangesAsync();
+            return (true, $"Đã cập nhật đơn {hd.SoHoaDon} sang trạng thái \"{trangThaiMoi}\"!");
+        }
+
+        public async Task<List<HoaDon>> LayDonHangCuaKhachAsync(int? maKhachHang, string? soDienThoai, string? trangThai = null)
+        {
+            var query = _context.HoaDons
+                .Include(h => h.KhachHang)
+                .Include(h => h.ChiTietHoaDons)
+                    .ThenInclude(c => c.BienTheSanPham)
+                        .ThenInclude(b => b!.SanPham)
+                .AsQueryable();
+
+            if (maKhachHang.HasValue && maKhachHang.Value > 0)
+            {
+                query = query.Where(h => h.MaKhachHang == maKhachHang.Value);
+            }
+            else if (!string.IsNullOrWhiteSpace(soDienThoai))
+            {
+                string sdt = soDienThoai.Trim();
+                query = query.Where(h => h.KhachHang != null && h.KhachHang.SoDienThoai == sdt);
+            }
+            else
+            {
+                return new List<HoaDon>();
+            }
+
+            if (!string.IsNullOrWhiteSpace(trangThai) && trangThai != "TatCa")
+            {
+                if (trangThai == "Hoàn thành")
+                {
+                    query = query.Where(h => h.TrangThai == "Hoàn thành" || h.TrangThai == "Đã thanh toán");
+                }
+                else
+                {
+                    query = query.Where(h => h.TrangThai == trangThai);
+                }
+            }
+
+            return await query.OrderByDescending(h => h.NgayTao).ToListAsync();
+        }
     }
 }

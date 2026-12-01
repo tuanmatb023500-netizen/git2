@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ShopViet</title>
+    <title>@ViewData["Title"] - Kênh Người Bán ShopViet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,169 +12,219 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
     <style>
+        /* HỆ MÀU 2 TÔNG HÀI HÒA: XANH SAPPHIRE (#1a56db) & TRẮNG (#ffffff) */
         :root {
-            --kv-blue: #0070f4;
-            --kv-blue-dark: #0058c4;
-            --kv-green: #00b14f;
-            --kv-green-dark: #009442;
-            --kv-bg: #f0f2f5;
-            --kv-border: #e2e8f0;
-            --kv-text: #111827;
-            --kv-muted: #6b7280;
-            --bs-primary: #0070f4;
-            --bs-primary-rgb: 0, 112, 244;
-            --bs-success: #00b14f;
-            --bs-success-rgb: 0, 177, 79;
+            --ad-primary: #1a56db;
+            --ad-primary-dark: #1e429f;
+            --ad-primary-soft: #eff6ff;
+            --ad-bg: #f5f6f8;
+            --ad-border: #e5e7eb;
+            --ad-text: #1f2937;
+            --ad-muted: #6b7280;
+            --bs-primary: #1a56db;
+            --bs-primary-rgb: 26, 86, 219;
         }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--kv-bg);
-            color: var(--kv-text);
-            font-size: 0.92rem;
+            background-color: var(--ad-bg);
+            color: var(--ad-text);
+            font-size: 0.875rem;
+            margin: 0;
         }
 
-        /* TIER 1: WHITE UTILITY BAR */
-        .kv-top-utility {
+        /* HEADER NGANG TRÊN CÙNG TOÀN MÀN HÌNH + SIDEBAR TRÁI BÊN DƯỚI (ĐÚNG CHUẨN SHOPEE KÊNH NGƯỜI BÁN) */
+        .sc-topbar {
+            height: 56px;
             background: #ffffff;
-            border-bottom: 1px solid var(--kv-border);
-            padding: 0.5rem 0;
-        }
-        .kv-brand {
+            border-bottom: 1px solid var(--ad-border);
+            padding: 0 20px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 1.25rem;
-            color: #0b2545;
-            letter-spacing: -0.02em;
-        }
-
-        /* TIER 2: ICONIC KIOTVIET BLUE NAV BAR */
-        .kv-main-nav {
-            background: var(--kv-blue);
-            box-shadow: 0 3px 10px rgba(0, 112, 244, 0.22);
+            justify-content: space-between;
             position: sticky;
             top: 0;
             z-index: 1030;
-        }
-        .kv-main-nav .nav-link {
-            color: rgba(255, 255, 255, 0.92) !important;
-            font-weight: 600;
-            font-size: 0.9rem;
-            padding: 0.72rem 1rem !important;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            border-radius: 6px;
-            transition: background 0.15s ease;
-        }
-        .kv-main-nav .nav-link:hover,
-        .kv-main-nav .nav-link.active {
-            background: rgba(255, 255, 255, 0.16);
-            color: #ffffff !important;
-        }
-        .kv-main-nav .dropdown-menu {
-            border: 1px solid var(--kv-border);
-            border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
-            padding: 0.4rem;
-            margin-top: 4px;
-        }
-        .kv-main-nav .dropdown-item {
-            border-radius: 7px;
-            padding: 0.5rem 0.85rem;
-            font-weight: 500;
-            font-size: 0.88rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .kv-main-nav .dropdown-item:hover {
-            background: #eff6ff;
-            color: var(--kv-blue);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
         }
 
-        .btn-kv-pos {
-            background: var(--kv-green);
-            color: #ffffff !important;
-            font-weight: 700;
-            border: none;
-            border-radius: 8px;
-            padding: 0.48rem 1.15rem;
+        .sc-brand {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-            transition: all 0.18s ease;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--ad-primary) !important;
         }
-        .btn-kv-pos:hover {
-            background: var(--kv-green-dark);
-            transform: translateY(-1px);
+        .sc-brand-sub {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: #374151;
+            padding-left: 10px;
+            margin-left: 4px;
+            border-left: 1px solid #d1d5db;
         }
 
-        /* CARDS & BUTTONS KIOTVIET THEME */
-        .card {
-            border: 1px solid var(--kv-border);
-            border-radius: 12px;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        .sc-body {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            min-height: calc(100vh - 56px);
         }
-        .btn {
-            border-radius: 8px;
+        @@media (max-width: 991.98px) {
+            .sc-body {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        /* SIDEBAR CHUẨN SHOPEE SELLER CENTRE (NHÓM CHA ĐÓNG/MỞ + MỤC CON THỤT LỀ GỌN GÀNG) */
+        .sc-sidebar {
+            background: #ffffff;
+            border-right: 1px solid var(--ad-border);
+            padding: 12px 0 24px 0;
+            position: sticky;
+            top: 56px;
+            height: calc(100vh - 56px);
+            overflow-y: auto;
+        }
+
+        .sc-single-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            color: #1f2937;
             font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: color 0.15s, background 0.15s;
         }
-        .btn-primary {
-            background: var(--kv-blue);
-            border-color: var(--kv-blue);
+        .sc-single-link i {
+            font-size: 1.05rem;
+            color: #6b7280;
+            width: 20px;
+            text-align: center;
         }
-        .btn-primary:hover {
-            background: var(--kv-blue-dark);
-            border-color: var(--kv-blue-dark);
+        .sc-single-link:hover {
+            color: var(--ad-primary);
+            background: #f9fafb;
         }
-        .btn-success {
-            background: var(--kv-green);
-            border-color: var(--kv-green);
+        .sc-single-link.active {
+            color: var(--ad-primary);
+            background: var(--ad-primary-soft);
+            border-right: 3px solid var(--ad-primary);
         }
-        .btn-success:hover {
-            background: var(--kv-green-dark);
-            border-color: var(--kv-green-dark);
+        .sc-single-link.active i {
+            color: var(--ad-primary);
+        }
+
+        .sc-group-toggle {
+            width: 100%;
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-align: left;
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+        .sc-group-toggle i.sc-ico {
+            font-size: 1.05rem;
+            color: #6b7280;
+            width: 20px;
+            text-align: center;
+        }
+        .sc-group-toggle:hover,
+        .sc-group-toggle.group-active {
+            color: var(--ad-primary);
+        }
+        .sc-group-toggle.group-active i.sc-ico {
+            color: var(--ad-primary);
+        }
+        .sc-chevron {
+            margin-left: auto;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            transition: transform 0.2s;
+        }
+        .sc-group-toggle[aria-expanded="false"] .sc-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .sc-sub-list {
+            list-style: none;
+            padding: 2px 0 6px 0;
+            margin: 0;
+        }
+        .sc-sub-link {
+            display: block;
+            padding: 7px 18px 7px 48px;
+            color: #4b5563;
+            font-size: 0.84rem;
+            font-weight: 400;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.15s, background 0.15s;
+        }
+        .sc-sub-link:hover {
+            color: var(--ad-primary);
+        }
+        .sc-sub-link.active {
+            color: var(--ad-primary);
+            font-weight: 600;
+            background: var(--ad-primary-soft);
+            border-right: 3px solid var(--ad-primary);
+        }
+
+        /* ĐỒNG BỘ CARD & BUTTONS */
+        .card {
+            border: 1px solid var(--ad-border);
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            background: #ffffff;
+        }
+        .kv-page-banner {
+            background: #ffffff;
+            border: 1px solid var(--ad-border);
+            border-radius: 6px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
         }
         .kv-kpi-card {
             background: #ffffff;
-            border: 1px solid var(--kv-border);
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            border: 1px solid var(--ad-border);
+            border-radius: 6px;
+            padding: 16px 18px;
         }
-        .kv-kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 112, 244, 0.07);
+        .btn {
+            border-radius: 5px;
+            font-weight: 500;
+            font-size: 0.85rem;
         }
-        .kv-page-banner {
-            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
-            border: 1px solid #dbeafe;
-            border-radius: 14px;
-            padding: 1.15rem 1.5rem;
-            margin-bottom: 1.25rem;
+        .btn-primary, .btn-success {
+            background: var(--ad-primary);
+            border-color: var(--ad-primary);
+            color: #ffffff;
+        }
+        .btn-primary:hover, .btn-success:hover {
+            background: var(--ad-primary-dark);
+            border-color: var(--ad-primary-dark);
+            color: #ffffff;
         }
         .product-card {
             overflow: hidden;
-            border-radius: 12px;
+            border-radius: 6px;
             background: #ffffff;
-            border: 1px solid var(--kv-border);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .product-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 22px rgba(0, 112, 244, 0.08);
-            border-color: #93c5fd;
+            border: 1px solid var(--ad-border);
         }
         .product-img-wrap {
-            height: 170px;
+            height: 155px;
             overflow: hidden;
-            position: relative;
             background: #f8fafc;
         }
         .product-img-wrap img {
@@ -184,231 +234,299 @@
         }
     </style>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body>
     @{
-        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        var qTrangThai = Context.Request.Query["trangThai"].ToString();
+
+        bool isAdmin = User.IsInRole("Admin");
+        bool isOrderStaff = User.IsInRole("NhanVien");
+        bool isWarehouse = User.IsInRole("QuanLyKho");
+
+        string roleText = isAdmin ? "Quản trị viên" : isWarehouse ? "Quản lý kho" : "Nhân viên đơn hàng";
+
+        bool grpOrderActive = ctrl == "HoaDon" || ctrl == "BanHang";
+        bool grpProdActive = ctrl == "SanPham" || ctrl == "DanhMuc" || (ctrl == "ThongKe" && act == "CanhBaoTonKho");
+        bool grpCustActive = ctrl == "KhachHang";
+        bool grpDataActive = ctrl == "ThongKe" && act != "CanhBaoTonKho";
+        bool grpSettingActive = ctrl == "NhanVien";
     }
 
-    <!-- TIER 1: WHITE TOP UTILITY BAR -->
-    <div class="kv-top-utility">
-        <div class="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-3">
-                <a class="kv-brand" asp-controller="Home" asp-action="Index">
-                    <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M16 4C9.5 6.5 6 12 6 18C6 24 9.5 29.5 16 32V4Z" fill="#0070f4"/>
-                        <path d="M19 11L30 18L19 25V11Z" fill="#00b14f"/>
-                    </svg>
-                    <span>Shop<span style="color: #0070f4;">Viet</span></span>
-                </a>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill d-none d-md-inline-flex align-items-center gap-1 px-2 py-1 small">
-                    <i class="bi bi-geo-alt-fill"></i> Chi nhánh Cầu Giấy, HN
-                </span>
-            </div>
+    <!-- TOPBAR TOÀN MÀN HÌNH CHUẨN KÊNH NGƯỜI BÁN (SHOPEE SELLER CENTRE) -->
+    <header class="sc-topbar">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-light border d-lg-none me-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#scMobileMenu">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <a class="sc-brand" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-bag-check-fill"></i>
+                <span>ShopViet</span>
+                <span class="sc-brand-sub d-none d-sm-inline">Kênh Người Bán</span>
+            </a>
+        </div>
 
-            <div class="d-flex align-items-center gap-2 gap-md-3">
-                <a asp-controller="Home" asp-action="GioiThieu" class="btn btn-sm btn-light border text-muted d-none d-md-inline-flex align-items-center gap-1">
-                    <i class="bi bi-globe2"></i> Trang giới thiệu
-                </a>
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-light border text-primary fw-semibold d-none d-sm-inline-flex align-items-center gap-1">
+                <i class="bi bi-shop"></i> Xem Trang Bán Hàng
+            </a>
 
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 px-2 pe-3" type="button" data-bs-toggle="dropdown">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                             style="width: 28px; height: 28px; background: #0070f4; font-size: 0.82rem;">
-                            @(User.Identity?.Name != null && User.Identity.Name.Length > 0 ? User.Identity.Name.Substring(0, 1) : "U")
-                        </div>
-                        <div class="text-start d-none d-sm-block lh-1">
-                            <div class="fw-bold text-dark" style="font-size: 0.82rem;">@User.Identity?.Name</div>
-                            <div class="text-muted" style="font-size: 0.7rem;">
-                                @if (User.IsInRole("Admin")) { <span>Chủ shop (Admin)</span> }
-                                else if (User.IsInRole("QuanLyKho")) { <span>Quản lý kho</span> }
-                                else { <span>Thu ngân POS</span> }
-                            </div>
-                        </div>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
-                        <li class="px-3 py-2 border-bottom">
-                            <div class="fw-bold text-dark small">@User.Identity?.Name</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">Hệ thống ShopViet 2026</div>
-                        </li>
-                        <li class="px-1 pt-1">
-                            <button type="button" class="dropdown-item text-dark rounded-2 d-flex align-items-center gap-2 py-2 small fw-semibold" data-bs-toggle="modal" data-bs-target="#modalDoiMatKhau">
-                                <i class="bi bi-key-fill text-primary"></i> Đổi mật khẩu
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 px-2" type="button" data-bs-toggle="dropdown">
+                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold"
+                          style="width: 26px; height: 26px; background: var(--ad-primary); font-size: 0.76rem;">
+                        @(User.Identity?.Name != null && User.Identity.Name.Length > 0 ? User.Identity.Name.Substring(0, 1) : "A")
+                    </span>
+                    <span class="fw-semibold text-dark d-none d-md-inline">@User.Identity?.Name</span>
+                    <span class="badge bg-primary-subtle text-primary d-none d-md-inline">@roleText</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border rounded-2 mt-1" style="font-size: 0.84rem;">
+                    <li>
+                        <a class="dropdown-item py-2" asp-controller="Shop" asp-action="Index">
+                            <i class="bi bi-shop me-2 text-primary"></i>Đến Trang Mua Sắm
+                        </a>
+                    </li>
+                    <li>
+                        <button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#modalDoiMatKhau">
+                            <i class="bi bi-key me-2 text-primary"></i>Đổi mật khẩu
+                        </button>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <form asp-controller="Auth" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item py-2 text-danger">
+                                <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
                             </button>
-                        </li>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="sc-body">
+        <!-- SIDEBAR BÊN TRÁI CHUẨN MẪU SHOPEE SELLER CENTRE / HARAVAN -->
+        <aside class="sc-sidebar d-none d-lg-block">
+            <!-- 1. TỔNG QUAN -->
+            <a class="sc-single-link @(ctrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house-door"></i>
+                <span>Trang Chủ</span>
+            </a>
+
+            <!-- 2. QUẢN LÝ ĐƠN HÀNG (Chỉ Admin & Nhân viên đơn hàng) -->
+            @if (isAdmin || isOrderStaff)
+            {
+                <div>
+                    <button class="sc-group-toggle @(grpOrderActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuDonHang" aria-expanded="true">
+                        <i class="bi bi-clipboard-check sc-ico"></i>
+                        <span>Quản Lý Đơn Hàng</span>
+                        <i class="bi bi-chevron-down sc-chevron"></i>
+                    </button>
+                    <div class="collapse show" id="menuDonHang">
+                        <ul class="sc-sub-list">
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "HoaDon" && act == "Index" && (string.IsNullOrEmpty(qTrangThai) || qTrangThai == "TatCa") ? "active" : "")"
+                                   asp-controller="HoaDon" asp-action="Index">Tất Cả</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Chờ xác nhận" ? "active" : "")"
+                                   asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Chờ xác nhận">Chờ Xác Nhận</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Đang giao" ? "active" : "")"
+                                   asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Đang giao">Đang Giao</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Đã hủy" ? "active" : "")"
+                                   asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Đã hủy">Đơn Hủy</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "BanHang" ? "active" : "")"
+                                   asp-controller="BanHang" asp-action="Index">Tạo Đơn Mới</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            <!-- 3. QUẢN LÝ SẢN PHẨM -->
+            <div>
+                <button class="sc-group-toggle @(grpProdActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuSanPham" aria-expanded="true">
+                    <i class="bi bi-bag sc-ico"></i>
+                    <span>Quản Lý Sản Phẩm</span>
+                    <i class="bi bi-chevron-down sc-chevron"></i>
+                </button>
+                <div class="collapse show" id="menuSanPham">
+                    <ul class="sc-sub-list">
                         <li>
-                            <form asp-controller="Auth" asp-action="Logout" method="post" class="p-1">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="dropdown-item text-danger rounded-2 d-flex align-items-center gap-2 py-2 small fw-semibold">
-                                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
-                                </button>
-                            </form>
+                            <a class="sc-sub-link @(ctrl == "SanPham" && act == "Index" ? "active" : "")"
+                               asp-controller="SanPham" asp-action="Index">Tất Cả Sản Phẩm</a>
                         </li>
+                        @if (isAdmin || isWarehouse)
+                        {
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "SanPham" && act == "TaoMoi" ? "active" : "")"
+                                   asp-controller="SanPham" asp-action="TaoMoi">Thêm Sản Phẩm</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "DanhMuc" ? "active" : "")"
+                                   asp-controller="DanhMuc" asp-action="Index">Danh Mục &amp; Hãng</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "ThongKe" && act == "CanhBaoTonKho" ? "active" : "")"
+                                   asp-controller="ThongKe" asp-action="CanhBaoTonKho">Cảnh Báo Hết Hàng</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- TIER 2: ICONIC KIOTVIET BLUE HORIZONTAL NAVIGATION BAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark kv-main-nav py-1">
-        <div class="container-fluid px-3 px-lg-4">
-            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#kvMainMenu">
-                <i class="bi bi-list fs-4"></i> <span class="small fw-bold ms-1">Menu Quản Lý</span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="kvMainMenu">
-                <ul class="navbar-nav me-auto gap-1 py-1 py-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
-                            <i class="bi bi-eye-fill"></i> Tổng quan
-                        </a>
-                    </li>
-
-                    <!-- Hàng hóa dropdown -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle @(currentController == "SanPham" || currentController == "DanhMuc" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-box-seam-fill"></i> Hàng hóa
-                        </a>
-                        <ul class="dropdown-menu">
+            <!-- 4. CHĂM SÓC KHÁCH HÀNG (Chỉ Admin & Nhân viên đơn hàng) -->
+            @if (isAdmin || isOrderStaff)
+            {
+                <div>
+                    <button class="sc-group-toggle @(grpCustActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuKhachHang" aria-expanded="true">
+                        <i class="bi bi-people sc-ico"></i>
+                        <span>Chăm Sóc Khách Hàng</span>
+                        <i class="bi bi-chevron-down sc-chevron"></i>
+                    </button>
+                    <div class="collapse show" id="menuKhachHang">
+                        <ul class="sc-sub-list">
                             <li>
-                                <a class="dropdown-item" asp-controller="SanPham" asp-action="Index">
-                                    <i class="bi bi-tags-fill text-primary"></i> Danh mục sản phẩm (70 SP)
-                                </a>
+                                <a class="sc-sub-link @(ctrl == "KhachHang" ? "active" : "")"
+                                   asp-controller="KhachHang" asp-action="Index">Danh Sách Khách Hàng</a>
                             </li>
-                            @if (User.IsInRole("Admin") || User.IsInRole("QuanLyKho"))
-                            {
-                                <li>
-                                    <a class="dropdown-item" asp-controller="DanhMuc" asp-action="Index">
-                                        <i class="bi bi-collection-fill text-info"></i> Nhóm hàng &amp; Thương hiệu
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="ThongKe" asp-action="CanhBaoTonKho">
-                                        <i class="bi bi-exclamation-triangle-fill text-warning"></i> Cảnh báo tồn kho
-                                    </a>
-                                </li>
-                            }
                         </ul>
-                    </li>
-
-                    <!-- Giao dịch dropdown -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle @(currentController == "HoaDon" || currentController == "BanHang" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-arrow-left-right"></i> Giao dịch
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li>
-                                <a class="dropdown-item" asp-controller="HoaDon" asp-action="Index">
-                                    <i class="bi bi-receipt-cutoff text-primary"></i> Hóa đơn bán hàng
-                                </a>
-                            </li>
-                            @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
-                            {
-                                <li>
-                                    <a class="dropdown-item" asp-controller="BanHang" asp-action="Index">
-                                        <i class="bi bi-cart-check-fill text-success"></i> Bán hàng tại quầy (POS)
-                                    </a>
-                                </li>
-                            }
-                        </ul>
-                    </li>
-
-                    <!-- Đối tác / Khách hàng -->
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "KhachHang" ? "active" : "")" asp-controller="KhachHang" asp-action="Index">
-                            <i class="bi bi-people-fill"></i> Khách hàng
-                        </a>
-                    </li>
-
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "NhanVien" ? "active" : "")" asp-controller="NhanVien" asp-action="Index">
-                                <i class="bi bi-person-badge-fill"></i> Nhân viên
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle @(currentController == "ThongKe" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-bar-chart-fill"></i> Báo cáo
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item" asp-controller="ThongKe" asp-action="Index">
-                                        <i class="bi bi-graph-up-arrow text-primary"></i> Báo cáo doanh thu
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="ThongKe" asp-action="XuatBaoCaoExcel">
-                                        <i class="bi bi-file-earmark-spreadsheet-fill text-success"></i> Xuất báo cáo Excel (.CSV)
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    }
-                </ul>
-
-                @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
-                {
-                    <div class="py-1 py-lg-0">
-                        <a asp-controller="BanHang" asp-action="Index" class="btn btn-kv-pos">
-                            <i class="bi bi-cart-plus-fill"></i>
-                            <span>Bán hàng</span>
-                        </a>
                     </div>
+                </div>
+            }
+
+            <!-- 5. DỮ LIỆU (Chuẩn Shopee Seller Centre - Chỉ Admin) -->
+            @if (isAdmin)
+            {
+                <div>
+                    <button class="sc-group-toggle @(grpDataActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuDuLieu" aria-expanded="true">
+                        <i class="bi bi-bar-chart-line sc-ico"></i>
+                        <span>Dữ Liệu</span>
+                        <i class="bi bi-chevron-down sc-chevron"></i>
+                    </button>
+                    <div class="collapse show" id="menuDuLieu">
+                        <ul class="sc-sub-list">
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "ThongKe" && act == "Index" ? "active" : "")"
+                                   asp-controller="ThongKe" asp-action="Index">Phân Tích Bán Hàng</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link" asp-controller="ThongKe" asp-action="XuatBaoCaoExcel">Xuất Báo Cáo Excel</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 6. THIẾT LẬP SHOP (Chuẩn Shopee Seller Centre - Chỉ Admin) -->
+                <div>
+                    <button class="sc-group-toggle @(grpSettingActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuThietLap" aria-expanded="true">
+                        <i class="bi bi-gear sc-ico"></i>
+                        <span>Thiết Lập Shop</span>
+                        <i class="bi bi-chevron-down sc-chevron"></i>
+                    </button>
+                    <div class="collapse show" id="menuThietLap">
+                        <ul class="sc-sub-list">
+                            <li>
+                                <a class="sc-sub-link @(ctrl == "NhanVien" ? "active" : "")"
+                                   asp-controller="NhanVien" asp-action="Index">Tài Khoản &amp; Phân Quyền</a>
+                            </li>
+                            <li>
+                                <a class="sc-sub-link" asp-controller="Shop" asp-action="Index">Xem Gian Hàng Online</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            }
+        </aside>
+
+        <!-- MENU ĐIỆN THOẠI (OFFCANVAS) -->
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="scMobileMenu" style="width: 260px;">
+            <div class="offcanvas-header border-bottom">
+                <span class="fw-bold text-primary"><i class="bi bi-bag-check-fill me-1"></i>Kênh Người Bán</span>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body p-0 py-2">
+                <a class="sc-single-link @(ctrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i><span>Trang Chủ</span></a>
+                @if (isAdmin || isOrderStaff)
+                {
+                    <a class="sc-single-link @(ctrl == "HoaDon" ? "active" : "")" asp-controller="HoaDon" asp-action="Index"><i class="bi bi-clipboard-check"></i><span>Quản Lý Đơn Hàng</span></a>
+                    <a class="sc-single-link @(ctrl == "BanHang" ? "active" : "")" asp-controller="BanHang" asp-action="Index"><i class="bi bi-cart-plus"></i><span>Tạo Đơn Mới</span></a>
+                }
+                <a class="sc-single-link @(ctrl == "SanPham" ? "active" : "")" asp-controller="SanPham" asp-action="Index"><i class="bi bi-bag"></i><span>Tất Cả Sản Phẩm</span></a>
+                @if (isAdmin || isWarehouse)
+                {
+                    <a class="sc-single-link @(ctrl == "DanhMuc" ? "active" : "")" asp-controller="DanhMuc" asp-action="Index"><i class="bi bi-tags"></i><span>Danh Mục &amp; Hãng</span></a>
+                    <a class="sc-single-link @(ctrl == "ThongKe" && act == "CanhBaoTonKho" ? "active" : "")" asp-controller="ThongKe" asp-action="CanhBaoTonKho"><i class="bi bi-exclamation-circle"></i><span>Cảnh Báo Hết Hàng</span></a>
+                }
+                @if (isAdmin || isOrderStaff)
+                {
+                    <a class="sc-single-link @(ctrl == "KhachHang" ? "active" : "")" asp-controller="KhachHang" asp-action="Index"><i class="bi bi-people"></i><span>Khách Hàng</span></a>
+                }
+                @if (isAdmin)
+                {
+                    <a class="sc-single-link @(ctrl == "ThongKe" && act == "Index" ? "active" : "")" asp-controller="ThongKe" asp-action="Index"><i class="bi bi-bar-chart-line"></i><span>Phân Tích Bán Hàng</span></a>
+                    <a class="sc-single-link @(ctrl == "NhanVien" ? "active" : "")" asp-controller="NhanVien" asp-action="Index"><i class="bi bi-gear"></i><span>Tài Khoản &amp; Phân Quyền</span></a>
                 }
             </div>
         </div>
-    </nav>
 
-    <!-- MAIN WORKSPACE -->
-    <main class="flex-grow-1 container-fluid px-3 px-lg-4 py-3" style="max-width: 1600px;">
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2" role="alert">
-                <i class="bi bi-check-circle-fill fs-5 text-success"></i>
-                <div>@TempData["Success"]</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        }
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2" role="alert">
-                <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
-                <div>@TempData["Error"]</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        }
+        <!-- NỘI DUNG BÊN PHẢI -->
+        <div class="d-flex flex-column min-vh-100">
+            <main class="flex-grow-1 p-3 p-lg-4" style="max-width: 1380px; width: 100%; margin: 0 auto;">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-primary alert-dismissible fade show py-2 px-3 small rounded-2 mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+                        <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small rounded-2 mb-3" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> @TempData["Error"]
+                        <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                    </div>
+                }
 
-        @RenderBody()
-    </main>
+                @RenderBody()
+            </main>
 
-    <footer class="bg-white border-top py-2 px-4 text-center text-muted small">
-        &copy; 2026 ShopViet &mdash; Hệ Thống Quản Lý Bán Hàng Cửa Hàng Quần Áo
-    </footer>
+            <footer class="bg-white border-top py-2 px-4 text-center text-muted small">
+                &copy; 2026 ShopViet &mdash; Kênh Người Bán &amp; Quản Trị Cửa Hàng
+            </footer>
+        </div>
+    </div>
 
-    <!-- MODAL ĐỔI MẬT KHẨU TÀI KHOẢN -->
+    <!-- MODAL ĐỔI MẬT KHẨU -->
     <div class="modal fade" id="modalDoiMatKhau" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-content rounded-2 border-0 shadow">
                 <form asp-controller="Auth" asp-action="DoiMatKhau" method="post">
                     @Html.AntiForgeryToken()
-                    <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title fw-bold text-dark"><i class="bi bi-key-fill text-primary me-2"></i>Đổi Mật Khẩu Tài Khoản</h5>
+                    <div class="modal-header py-3">
+                        <h6 class="modal-title fw-bold mb-0">Đổi Mật Khẩu Tài Khoản</h6>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-                    <div class="modal-body py-3">
+                    <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-secondary">Mật khẩu hiện tại</label>
-                            <input type="password" name="matKhauCu" required class="form-control" placeholder="Nhập mật khẩu đang sử dụng..." />
+                            <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                            <input type="password" name="matKhauCu" required class="form-control" />
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label small fw-semibold text-secondary">Mật khẩu mới</label>
-                            <input type="password" name="matKhauMoi" required minlength="6" class="form-control" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..." />
+                        <div>
+                            <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                            <input type="password" name="matKhauMoi" required minlength="6" class="form-control" />
                         </div>
                     </div>
-                    <div class="modal-footer border-0 pt-0">
+                    <div class="modal-footer py-2">
                         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary px-4 fw-semibold">Lưu Mật Khẩu Mới</button>
+                        <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
                     </div>
                 </form>
             </div>

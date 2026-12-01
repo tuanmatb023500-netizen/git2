@@ -17,6 +17,28 @@
         </div>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        @if ((User.IsInRole("Admin") || User.IsInRole("NhanVien")) && Model.TrangThai == "Chờ xác nhận")
+        {
+            <form asp-action="CapNhatTrangThai" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.MaHoaDon" />
+                <input type="hidden" name="trangThaiMoi" value="Đang giao" />
+                <button type="submit" class="btn btn-success fw-semibold shadow-sm">
+                    <i class="bi bi-truck me-1"></i> Duyệt &amp; Giao Hàng
+                </button>
+            </form>
+        }
+        @if ((User.IsInRole("Admin") || User.IsInRole("NhanVien")) && Model.TrangThai == "Đang giao")
+        {
+            <form asp-action="CapNhatTrangThai" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.MaHoaDon" />
+                <input type="hidden" name="trangThaiMoi" value="Hoàn thành" />
+                <button type="submit" class="btn btn-success fw-semibold shadow-sm">
+                    <i class="bi bi-check2-circle me-1"></i> Xác Nhận Hoàn Thành
+                </button>
+            </form>
+        }
         <a asp-action="InHoaDon" asp-route-id="@Model.MaHoaDon" target="_blank" class="btn btn-primary fw-semibold shadow-sm">
             <i class="bi bi-printer me-1"></i> In Hóa Đơn
         </a>

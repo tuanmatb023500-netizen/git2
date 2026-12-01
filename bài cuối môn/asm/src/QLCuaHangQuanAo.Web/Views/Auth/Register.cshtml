@@ -1,0 +1,70 @@
+@model QLCuaHangQuanAo.Models.RegisterViewModel
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Đăng Ký Tài Khoản";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+                         style="width: 52px; height: 52px; background: #eff6ff; color: #1a56db;">
+                        <i class="bi bi-person-plus-fill fs-4"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Đăng Ký Tài Khoản ShopViet</h4>
+                    <p class="text-muted small mb-0">Tạo tài khoản để tích điểm thành viên, lưu địa chỉ và theo dõi đơn mua</p>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger rounded-3 small"></div>
+                }
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                            <input asp-for="HoTen" class="form-control rounded-3" placeholder="Nguyễn Văn A" required />
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input asp-for="SoDienThoai" class="form-control rounded-3" placeholder="09xxxxxxxx" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input asp-for="TenDangNhap" class="form-control rounded-3" placeholder="Tối thiểu 4 ký tự, viết liền không dấu" required />
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="MatKhau" type="password" class="form-control rounded-3" placeholder="Tối thiểu 6 ký tự" required />
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small fw-semibold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="XacNhanMatKhau" type="password" class="form-control rounded-3" placeholder="Nhập lại mật khẩu" required />
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input asp-for="Email" type="email" class="form-control rounded-3" placeholder="email@example.com" />
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small fw-semibold">Địa chỉ nhận hàng</label>
+                            <input asp-for="DiaChi" class="form-control rounded-3" placeholder="Số nhà, đường, quận/huyện..." />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-sv-rose w-100 py-2 mt-4 fs-6">
+                        <i class="bi bi-check2-circle me-1"></i> Đăng Ký Thành Viên Ngay
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 small text-muted">
+                    Đã có tài khoản?
+                    <a asp-action="Login" class="fw-bold text-primary text-decoration-none">Đăng nhập ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

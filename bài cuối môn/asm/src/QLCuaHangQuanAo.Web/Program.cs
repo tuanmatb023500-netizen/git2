@@ -55,8 +55,9 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<QLCuaHangQuanAoDbContext>();
-        // Đảm bảo CSDL được kết nối
+        // Đảm bảo CSDL được kết nối, đủ 140+ sản phẩm và 100% ảnh không trùng lặp
         context.Database.EnsureCreated();
+        await CatalogExpanderSeeder.EnsureMinimum20PerCategoryAsync(context, app.Environment.WebRootPath);
     }
     catch (Exception ex)
     {
@@ -83,6 +84,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Shop}/{action=Index}/{id?}");
 
 app.Run();

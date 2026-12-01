@@ -105,5 +105,88 @@ namespace QLCuaHangQuanAo.DAL
         {
             return await _context.VaiTros.ToListAsync();
         }
+
+        public async Task<int> LayAdminMacDinhIdAsync()
+        {
+            var admin = await _context.NguoiDungs
+                .Include(u => u.VaiTro)
+                .FirstOrDefaultAsync(u => u.TrangThai && (u.TenDangNhap == "admin" || (u.VaiTro != null && u.VaiTro.TenVaiTro == "Admin")));
+            if (admin != null) return admin.MaNguoiDung;
+
+            var anyUser = await _context.NguoiDungs.FirstOrDefaultAsync();
+            return anyUser?.MaNguoiDung ?? 1;
+        }
+
+        public async Task<(bool Success, string Message, NguoiDung? User)> DangKyKhachHangAsync(
+            string tenDangNhap,
+            string matKhau,
+            string hoTen,
+            string soDienThoai,
+            string? email,
+            string? diaChi)
+        {
+            tenDangNhap = tenDangNhap.Trim();
+            soDienThoai = soDienThoai.Trim();
+
+            if (await _context.NguoiDungs.AnyAsync(u => u.TenDangNhap == tenDangNhap))
+            {
+                return (false, "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác!", null);
+            }
+
+            // Đảm bảo có vai trò KhachHang trong CSDL
+            var roleKh = await _context.VaiTros.FirstOrDefaultAsync(v => v.TenVaiTro == "KhachHang");
+            if (roleKh == null)
+            {
+                roleKh = new VaiTro
+                {
+                    TenVaiTro = "KhachHang",
+                    MoTa = "Khách hàng mua sắm trực tuyến"
+                };
+                _context.VaiTros.Add(roleKh);
+                await _context.SaveChangesAsync();
+            }
+
+            // Tìm hoặc tạo hồ sơ KhachHang theo SĐT
+            var khach = await _context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == soDienThoai);
+            if (khach == null)
+            {
+                khach = new KhachHang
+                {
+                    HoTen = hoTen.Trim(),
+                    SoDienThoai = soDienThoai,
+                    Email = email?.Trim(),
+                    DiaChi = diaChi?.Trim(),
+                    DiemTichLuy = 0,
+                    NgayTao = System.DateTime.Now
+                };
+                _context.KhachHangs.Add(khach);
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(diaChi)) khach.DiaChi = diaChi.Trim();
+                if (!string.IsNullOrWhiteSpace(email)) khach.Email = email.Trim();
+            }
+
+            var user = new NguoiDung
+            {
+                TenDangNhap = tenDangNhap,
+                MatKhau = matKhau,
+                HoTen = hoTen.Trim(),
+                Email = email?.Trim(),
+                SoDienThoai = soDienThoai,
+                MaVaiTro = roleKh.MaVaiTro,
+                MaKhachHang = khach.MaKhachHang,
+                TrangThai = true,
+                NgayTao = System.DateTime.Now
+            };
+
+            _context.NguoiDungs.Add(user);
+            await _context.SaveChangesAsync();
+
+            user.VaiTro = roleKh;
+            user.KhachHang = khach;
+            return (true, "Đăng ký tài khoản thành công!", user);
+        }
     }
 }

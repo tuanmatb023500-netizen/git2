@@ -1,0 +1,378 @@
+@model QLCuaHangQuanAo.Models.SanPham
+@using QLCuaHangQuanAo.Models
+@using QLCuaHangQuanAo.Web.Controllers
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = Model.TenSanPham;
+    var related = ViewBag.SanPhamLienQuan as List<SanPhamViewModel> ?? new List<SanPhamViewModel>();
+    var reviews = ViewBag.Reviews as List<ProductReviewItem> ?? new List<ProductReviewItem>();
+    int totalReviews = ViewBag.TotalReviews != null ? (int)ViewBag.TotalReviews : reviews.Count;
+    double avgStar = ViewBag.AvgStar != null ? (double)ViewBag.AvgStar : 4.9;
+    int? locSao = ViewBag.LocSao as int?;
+
+    var bienThes = Model.BienTheSanPhams?.OrderBy(b => b.KichThuoc).ToList() ?? new List<BienTheSanPham>();
+    var firstAvailable = bienThes.FirstOrDefault(b => b.SoLuongTon > 0) ?? bienThes.FirstOrDefault();
+    var fakeOriginal = Math.Round(Model.GiaBan * 1.2m / 1000m) * 1000m;
+    int fakeSold = 25 + (Model.MaSanPham * 9) % 160;
+}
+
+<style>
+    .sv-variant-btn {
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: var(--sv-text);
+        border-radius: 3px;
+        padding: 6px 14px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .sv-variant-btn:hover:not(:disabled) {
+        border-color: var(--sv-primary);
+        color: var(--sv-primary);
+    }
+    .sv-variant-btn.active {
+        border-color: var(--sv-primary);
+        background: var(--sv-primary-soft);
+        color: var(--sv-primary);
+        font-weight: 600;
+    }
+    .sv-variant-btn:disabled {
+        opacity: 0.45;
+        text-decoration: line-through;
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="sv-container py-2">
+    <nav aria-label="breadcrumb" class="mb-2">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-primary">ShopViet</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-maDanhMuc="@Model.MaDanhMuc" class="text-decoration-none text-primary">@Model.DanhMuc?.TenDanhMuc</a></li>
+            <li class="breadcrumb-item active text-dark">@Model.TenSanPham</li>
+        </ol>
+    </nav>
+
+    <!-- KHỐI THÔNG TIN CHÍNH -->
+    <div class="sv-section p-3 p-md-4">
+        <div class="row g-4">
+            <div class="col-12 col-lg-5">
+                <div class="border rounded-1 overflow-hidden bg-light position-relative mb-2" style="aspect-ratio: 1/1;">
+                    <img src="@Model.HinhAnh" alt="@Model.TenSanPham" class="w-100 h-100" style="object-fit: cover;" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center px-1 small pt-1">
+                    <div class="text-muted">
+                        Chia sẻ:
+                        <a href="javascript:void(0)" onclick="navigator.clipboard?.writeText(window.location.href);showShopToast('Đã sao chép liên kết sản phẩm')" class="text-primary ms-1"><i class="bi bi-facebook"></i></a>
+                        <a href="javascript:void(0)" onclick="navigator.clipboard?.writeText(window.location.href);showShopToast('Đã sao chép liên kết sản phẩm')" class="text-primary ms-1"><i class="bi bi-link-45deg"></i></a>
+                    </div>
+                    <span class="text-muted"><i class="bi bi-shield-check text-primary me-1"></i>Đảm bảo chính hãng 100%</span>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <div class="mb-2">
+                    <span class="fs-5 fw-semibold text-dark">@Model.TenSanPham</span>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 small mb-3 pb-2 border-bottom">
+                    <a href="#reviews-section" class="text-decoration-none fw-bold text-primary">
+                        @avgStar <i class="bi bi-star-fill"></i>
+                    </a>
+                    <span class="text-muted">|</span>
+                    <a href="#reviews-section" class="text-decoration-none text-dark"><strong>@totalReviews</strong> Đánh Giá</a>
+                    <span class="text-muted">|</span>
+                    <span><strong>@fakeSold</strong> Đã Bán</span>
+                    <span class="text-muted ms-auto">Mã: @Model.MaSPCode</span>
+                </div>
+
+                <!-- GIÁ BÁN NỀN XÁM SÁNG NHẸ DỊU MẮT NHƯ SHOPEE -->
+                <div class="p-3 rounded-1 mb-3" style="background: #fafafa;">
+                    <div class="d-flex flex-wrap align-items-baseline gap-3">
+                        <span class="text-muted text-decoration-line-through fs-6">@fakeOriginal.ToString("N0")đ</span>
+                        <span class="fs-3 fw-bold" style="color: var(--sv-primary);">@Model.GiaBan.ToString("N0")đ</span>
+                        <span class="badge bg-primary rounded-1">GIẢM 17%</span>
+                    </div>
+                </div>
+
+                <!-- MÃ GIẢM GIÁ & VẬN CHUYỂN -->
+                <div class="small mb-3">
+                    <div class="row py-2 align-items-center">
+                        <div class="col-4 col-sm-3 text-muted">Mã Giảm Giá Của Shop</div>
+                        <div class="col-8 col-sm-9 d-flex flex-wrap gap-2">
+                            <span class="sv-voucher-tag px-2 py-1" style="cursor:pointer;" onclick="navigator.clipboard?.writeText('SHOPVIET20');showShopToast('Đã lưu mã SHOPVIET20')">Giảm 20K</span>
+                            <span class="sv-voucher-tag px-2 py-1" style="cursor:pointer;" onclick="navigator.clipboard?.writeText('FREESHIP50');showShopToast('Đã lưu mã FREESHIP50')">Giảm 50K</span>
+                            <span class="sv-voucher-tag px-2 py-1" style="cursor:pointer;" onclick="navigator.clipboard?.writeText('VIP100');showShopToast('Đã lưu mã VIP100')">Giảm 100K</span>
+                        </div>
+                    </div>
+                    <div class="row py-2 align-items-center">
+                        <div class="col-4 col-sm-3 text-muted">Vận Chuyển</div>
+                        <div class="col-8 col-sm-9">
+                            <div><i class="bi bi-truck text-primary me-1"></i> Miễn phí vận chuyển cho đơn từ 500.000đ</div>
+                            <div class="text-muted" style="font-size:0.76rem;">Giao hàng toàn quốc 1 - 3 ngày &bull; Trả hàng miễn phí 7 ngày</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHÂN LOẠI -->
+                <div class="row py-2 align-items-start mb-2">
+                    <div class="col-12 col-sm-3 text-muted small pt-2">Phân Loại</div>
+                    <div class="col-12 col-sm-9">
+                        <div class="d-flex flex-wrap gap-2 mb-2" id="variantGroup">
+                            @foreach (var bt in bienThes)
+                            {
+                                bool isSelected = firstAvailable != null && bt.MaBienThe == firstAvailable.MaBienThe;
+                                <button type="button"
+                                        class="sv-variant-btn @(isSelected ? "active" : "")"
+                                        data-id="@bt.MaBienThe"
+                                        data-stock="@bt.SoLuongTon"
+                                        data-label="Size @bt.KichThuoc - @bt.MauSac"
+                                        data-barcode="@bt.Barcode"
+                                        @(bt.SoLuongTon <= 0 ? "disabled" : "")
+                                        onclick="selectVariant(this)">
+                                    Size @bt.KichThuoc - @bt.MauSac
+                                </button>
+                            }
+                        </div>
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 text-primary" data-bs-toggle="modal" data-bs-target="#modalSizeGuide">
+                            Bảng quy đổi kích cỡ &rsaquo;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SỐ LƯỢNG -->
+                <div class="row py-2 align-items-center mb-4">
+                    <div class="col-4 col-sm-3 text-muted small">Số Lượng</div>
+                    <div class="col-8 col-sm-9 d-flex align-items-center gap-3">
+                        <div class="input-group input-group-sm" style="width: 115px;">
+                            <button type="button" class="btn btn-outline-secondary" onclick="changeQty(-1)">-</button>
+                            <input type="number" id="txtQty" value="1" min="1" max="@(firstAvailable?.SoLuongTon ?? 1)" class="form-control text-center" />
+                            <button type="button" class="btn btn-outline-secondary" onclick="changeQty(1)">+</button>
+                        </div>
+                        <span class="small text-muted"><span id="lblSelectedStock">@(firstAvailable?.SoLuongTon ?? 0)</span> sản phẩm có sẵn</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <button type="button" class="btn btn-sv-outline px-4 py-2" onclick="addCurrentToCart(false)">
+                        <i class="bi bi-cart-plus me-2"></i>Thêm Vào Giỏ Hàng
+                    </button>
+                    <button type="button" class="btn btn-sv-primary px-5 py-2" onclick="addCurrentToCart(true)">
+                        Mua Ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KHUNG GIAN HÀNG CHÍNH HÃNG -->
+    <div class="sv-section p-3 p-md-4">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-md-5 d-flex align-items-center gap-3 border-end-md">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-4 flex-shrink-0"
+                     style="width: 60px; height: 60px; background: var(--sv-primary);">
+                    @(Model.ThuongHieu?.TenThuongHieu.Substring(0, 1) ?? "S")
+                </div>
+                <div>
+                    <div class="fw-bold">@(Model.ThuongHieu?.TenThuongHieu ?? "ShopViet") Official</div>
+                    <div class="small text-muted mb-2">Online vừa xong</div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-sv-outline py-1 px-3" onclick="toggleChatBox()">
+                            <i class="bi bi-chat-dots me-1"></i>Chat Ngay
+                        </button>
+                        <a asp-action="Index" asp-route-maThuongHieu="@Model.MaThuongHieu" class="btn btn-sm btn-light border py-1 px-3">
+                            <i class="bi bi-shop me-1"></i>Xem Shop
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-7">
+                <div class="row row-cols-3 g-3 small">
+                    <div class="col"><span class="text-muted">Đánh Giá:</span> <strong class="text-primary ms-1">4.9</strong></div>
+                    <div class="col"><span class="text-muted">Tỉ Lệ Phản Hồi:</span> <strong class="text-primary ms-1">99%</strong></div>
+                    <div class="col"><span class="text-muted">Tham Gia:</span> <strong class="text-primary ms-1">3 Năm</strong></div>
+                    <div class="col"><span class="text-muted">Sản Phẩm:</span> <strong class="text-primary ms-1">70</strong></div>
+                    <div class="col"><span class="text-muted">Thời Gian Phản Hồi:</span> <strong class="text-primary ms-1">Vài phút</strong></div>
+                    <div class="col"><span class="text-muted">Xuất Xứ:</span> <strong class="text-primary ms-1">@(Model.ThuongHieu?.XuatXu ?? "Chính hãng")</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHI TIẾT & MÔ TẢ -->
+    <div class="sv-section p-3 p-md-4">
+        <div class="bg-light px-3 py-2 fw-bold text-uppercase mb-3">Chi Tiết Sản Phẩm</div>
+        <div class="small mb-4 ps-2">
+            <div class="row py-1"><div class="col-4 col-md-2 text-muted">Danh Mục</div><div class="col-8 col-md-10">@Model.DanhMuc?.TenDanhMuc</div></div>
+            <div class="row py-1"><div class="col-4 col-md-2 text-muted">Thương Hiệu</div><div class="col-8 col-md-10">@Model.ThuongHieu?.TenThuongHieu</div></div>
+            <div class="row py-1"><div class="col-4 col-md-2 text-muted">Kho Hàng</div><div class="col-8 col-md-10">@bienThes.Sum(b => b.SoLuongTon)</div></div>
+            <div class="row py-1"><div class="col-4 col-md-2 text-muted">Gửi Từ</div><div class="col-8 col-md-10">Hà Nội</div></div>
+        </div>
+        <div class="bg-light px-3 py-2 fw-bold text-uppercase mb-3">Mô Tả Sản Phẩm</div>
+        <p class="small text-secondary ps-2 mb-0" style="line-height: 1.7;">
+            @(string.IsNullOrWhiteSpace(Model.MoTa) ? "Chất liệu vải tuyển chọn thoáng mát, đường may chắc chắn chuẩn form dáng hiện đại. Dễ phối đồ đi làm, đi học và dạo phố." : Model.MoTa)
+        </p>
+    </div>
+
+    <!-- ĐÁNH GIÁ SẢN PHẨM -->
+    <div id="reviews-section" class="sv-section p-3 p-md-4">
+        <h6 class="fw-bold text-uppercase mb-3">Đánh Giá Sản Phẩm</h6>
+        <div class="p-3 rounded-1 mb-4 d-flex flex-wrap align-items-center gap-4" style="background: var(--sv-primary-soft); border: 1px solid var(--sv-primary-border);">
+            <div class="text-center">
+                <div class="fs-4 fw-bold text-primary">@avgStar <span class="small fw-normal">trên 5</span></div>
+                <div class="text-primary"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="ChiTiet" asp-route-id="@Model.MaSanPham" asp-fragment="reviews-section"
+                   class="btn btn-sm @(locSao == null ? "btn-sv-primary" : "bg-white border") rounded-1 px-3">Tất Cả (@totalReviews)</a>
+                @for (int star = 5; star >= 3; star--)
+                {
+                    <a asp-action="ChiTiet" asp-route-id="@Model.MaSanPham" asp-route-locSao="@star" asp-fragment="reviews-section"
+                       class="btn btn-sm @(locSao == star ? "btn-sv-primary" : "bg-white border") rounded-1 px-3">@star Sao</a>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex flex-column gap-3 mb-4">
+            @foreach (var rv in reviews)
+            {
+                <div class="border-bottom pb-3">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <div class="rounded-circle bg-light border text-primary d-flex align-items-center justify-content-center fw-bold small" style="width:32px;height:32px;">
+                            @(rv.TenKhach.Length > 0 ? rv.TenKhach.Substring(0, 1) : "K")
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">@rv.TenKhach</div>
+                            <div class="text-primary" style="font-size:0.72rem;">
+                                @for (int s = 0; s < rv.SoSao; s++) { <i class="bi bi-star-fill"></i> }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-muted mb-1" style="font-size:0.74rem;">@rv.NgayDanhGia.ToString("dd/MM/yyyy HH:mm") | Phân loại hàng: @rv.PhanLoai</div>
+                    <div class="small">@rv.NoiDung</div>
+                </div>
+            }
+        </div>
+
+        <div class="bg-light rounded-1 p-3 border">
+            <div class="fw-semibold small mb-2">Gửi nhận xét của bạn</div>
+            <form asp-action="GuiDanhGia" method="post" class="row g-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                <div class="col-6 col-md-3">
+                    <select name="soSao" class="form-select form-select-sm rounded-1">
+                        <option value="5">5 Sao - Tuyệt vời</option>
+                        <option value="4">4 Sao - Hài lòng</option>
+                        <option value="3">3 Sao - Bình thường</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <input type="text" name="phanLoai" id="txtReviewVariant" value="Size @(firstAvailable?.KichThuoc) - @(firstAvailable?.MauSac)" class="form-control form-control-sm rounded-1" />
+                </div>
+                <div class="col-12 col-md-6 d-flex gap-2">
+                    <input type="text" name="noiDung" required class="form-control form-control-sm rounded-1" placeholder="Chia sẻ đánh giá sản phẩm..." />
+                    <button type="submit" class="btn btn-sm btn-sv-primary px-3">Gửi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SẢN PHẨM CÙNG DANH MỤC -->
+    @if (related.Any())
+    {
+        <h6 class="fw-bold text-uppercase text-muted mb-2">Sản Phẩm Tương Tự</h6>
+        <div class="row row-cols-2 row-cols-md-5 g-2">
+            @foreach (var sp in related)
+            {
+                <div class="col">
+                    <div class="sv-product-card">
+                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="sv-product-img">
+                            <img src="@sp.HinhAnh" alt="@sp.TenSanPham" loading="lazy" />
+                        </a>
+                        <div class="p-2">
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="text-dark text-decoration-none small d-block text-truncate mb-1">@sp.TenSanPham</a>
+                            <div class="sv-price">@sp.GiaBan.ToString("N0")đ</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="modalSizeGuide" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-2 border-0 shadow">
+            <div class="modal-header py-3">
+                <h6 class="modal-title fw-bold mb-0">Bảng Quy Đổi Kích Cỡ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <table class="table table-bordered text-center align-middle mb-2">
+                    <thead class="table-light">
+                        <tr><th>Size</th><th>Chiều cao (cm)</th><th>Cân nặng (kg)</th><th>Vòng ngực (cm)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="fw-bold">S (29)</td><td>152 - 162</td><td>45 - 53</td><td>82 - 86</td></tr>
+                        <tr><td class="fw-bold">M (30)</td><td>160 - 168</td><td>54 - 62</td><td>87 - 92</td></tr>
+                        <tr><td class="fw-bold">L (31)</td><td>166 - 175</td><td>63 - 71</td><td>93 - 98</td></tr>
+                        <tr><td class="fw-bold">XL (32)</td><td>172 - 182</td><td>72 - 82</td><td>99 - 105</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let selectedVariantId = @(firstAvailable?.MaBienThe ?? 0);
+    let selectedMaxStock = @(firstAvailable?.SoLuongTon ?? 0);
+
+    function selectVariant(btn) {
+        document.querySelectorAll('.sv-variant-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedVariantId = parseInt(btn.dataset.id);
+        selectedMaxStock = parseInt(btn.dataset.stock);
+        document.getElementById('lblSelectedStock').textContent = selectedMaxStock;
+        const rvVar = document.getElementById('txtReviewVariant');
+        if (rvVar && btn.dataset.label) rvVar.value = btn.dataset.label;
+        const qtyInput = document.getElementById('txtQty');
+        qtyInput.max = selectedMaxStock;
+        if (parseInt(qtyInput.value) > selectedMaxStock) qtyInput.value = Math.max(1, selectedMaxStock);
+    }
+
+    function changeQty(delta) {
+        const input = document.getElementById('txtQty');
+        let val = (parseInt(input.value) || 1) + delta;
+        if (val < 1) val = 1;
+        if (selectedMaxStock > 0 && val > selectedMaxStock) val = selectedMaxStock;
+        input.value = val;
+    }
+
+    function addCurrentToCart(buyNow) {
+        if (!selectedVariantId || selectedMaxStock <= 0) {
+            showShopToast('Vui lòng chọn phân loại còn hàng', true);
+            return;
+        }
+        const qty = parseInt(document.getElementById('txtQty').value) || 1;
+        const formData = new FormData();
+        formData.append('maBienThe', selectedVariantId);
+        formData.append('soLuong', qty);
+
+        fetch('/Shop/ThemVaoGio', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    refreshCartBadge();
+                    if (buyNow) window.location.href = '/Shop/GioHang';
+                    else showShopToast(d.message, false);
+                } else {
+                    showShopToast(d.message, true);
+                }
+            })
+            .catch(() => showShopToast('Có lỗi kết nối, vui lòng thử lại', true));
+    }
+</script>
+}

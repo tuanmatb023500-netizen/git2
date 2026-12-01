@@ -1,300 +1,264 @@
 @model List<QLCuaHangQuanAo.Models.NguoiDung>
 @{
-    ViewData["Title"] = "Quản Lý Nhân Sự & Phân Quyền";
+    ViewData["Title"] = "Quản Lý Nhân Viên & Tài Khoản";
     int tongNV = Model?.Count ?? 0;
     int dangHoatDong = Model?.Count(x => x.TrangThai) ?? 0;
-    int soThuNgan = Model?.Count(x => x.VaiTro?.TenVaiTro == "NhanVien") ?? 0;
+    int soVanHanh = Model?.Count(x => x.VaiTro?.TenVaiTro == "NhanVien") ?? 0;
     int soThuKho = Model?.Count(x => x.VaiTro?.TenVaiTro == "QuanLyKho") ?? 0;
 }
 
 <div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div class="d-flex align-items-center gap-3">
-        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
-            <i class="bi bi-person-badge-fill fs-4"></i>
-        </div>
-        <div>
-            <h4 class="fw-bold text-dark mb-1">Quản Lý Nhân Sự &amp; Phân Quyền Hệ Thống</h4>
-            <p class="text-muted small mb-0">Thiết lập tài khoản nhân viên nội bộ, phân quyền truy cập (Admin, Thu ngân POS, Thủ kho) và bảo mật</p>
-        </div>
+    <div>
+        <h5 class="fw-bold text-dark mb-1">Quản Lý Nhân Viên &amp; Phân Quyền Tài Khoản</h5>
+        <p class="text-muted small mb-0">Quản lý danh sách tài khoản quản trị, nhân viên xử lý đơn hàng, nhân viên kho và thành viên</p>
     </div>
-    <button type="button" class="btn btn-success px-3 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemNhanVien">
-        <i class="bi bi-person-plus-fill me-1"></i> Thêm Nhân Viên Mới
+    <button type="button" class="btn btn-primary px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalThemNhanVien">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Tài Khoản Nhân Viên
     </button>
 </div>
 
-<!-- KPI NHÂN SỰ -->
-<div class="row g-3 mb-4">
+<!-- 4 THẺ CHỈ SỐ ĐỒNG MÀU HÀI HÒA -->
+<div class="row g-3 mb-3">
     <div class="col-6 col-xl-3">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Nhân Sự</div>
-                <div class="fw-bold fs-4 text-primary mt-1">@tongNV <span class="fs-6 fw-normal text-muted">tài khoản</span></div>
-            </div>
-            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3"><i class="bi bi-people-fill fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Tổng Tài Khoản</div>
+            <div class="fw-bold fs-4 text-primary mt-1">@tongNV</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Đang Hoạt Động</div>
-                <div class="fw-bold fs-4 text-success mt-1">@dangHoatDong / @tongNV</div>
-            </div>
-            <div class="p-2 bg-success bg-opacity-10 text-success rounded-3"><i class="bi bi-shield-check fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Đang Hoạt Động</div>
+            <div class="fw-bold fs-4 text-primary mt-1">@dangHoatDong / @tongNV</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Thu Ngân POS</div>
-                <div class="fw-bold fs-4 text-info mt-1">@soThuNgan <span class="fs-6 fw-normal text-muted">nhân viên</span></div>
-            </div>
-            <div class="p-2 bg-info bg-opacity-10 text-info rounded-3"><i class="bi bi-cart-check fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Nhân Viên Đơn Hàng</div>
+            <div class="fw-bold fs-4 text-dark mt-1">@soVanHanh</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="kv-kpi-card d-flex justify-content-between align-items-center">
-            <div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Quản Lý Kho</div>
-                <div class="fw-bold fs-4 text-warning mt-1">@soThuKho <span class="fs-6 fw-normal text-muted">thủ kho</span></div>
-            </div>
-            <div class="p-2 bg-warning bg-opacity-10 text-warning rounded-3"><i class="bi bi-box-seam fs-4"></i></div>
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Quản Lý Kho Hàng</div>
+            <div class="fw-bold fs-4 text-dark mt-1">@soThuKho</div>
         </div>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+<div class="card overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light small text-secondary text-uppercase fw-semibold">
+            <thead class="table-light small text-muted">
                 <tr>
-                    <th class="ps-4 py-3">#</th>
-                    <th class="py-3">Tên Đăng Nhập</th>
-                    <th class="py-3">Họ Và Tên</th>
-                    <th class="py-3">Vai Trò Phân Quyền</th>
-                    <th class="py-3">Số Điện Thoại</th>
-                    <th class="py-3">Email</th>
-                    <th class="text-center py-3">Trạng Thái</th>
-                    <th class="text-end pe-4 py-3">Thao Tác</th>
+                    <th class="ps-3">ID</th>
+                    <th>Tên Đăng Nhập</th>
+                    <th>Họ Và Tên</th>
+                    <th>Vai Trò</th>
+                    <th>Số Điện Thoại</th>
+                    <th>Email</th>
+                    <th class="text-center">Trạng Thái</th>
+                    <th class="text-end pe-3">Thao Tác</th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model != null)
                 {
-                @foreach (var u in Model)
-                {
-                    var roleName = u.VaiTro?.TenVaiTro ?? "NhanVien";
-                    string badgeClass = roleName == "Admin" ? "bg-danger"
-                        : roleName == "QuanLyKho" ? "bg-info text-dark"
-                        : roleName == "KhachHang" ? "bg-warning text-dark"
-                        : "bg-primary";
+                    @foreach (var u in Model)
+                    {
+                        var roleName = u.VaiTro?.TenVaiTro ?? "NhanVien";
+                        string roleDisplay = roleName == "Admin" ? "Quản Trị Viên"
+                            : roleName == "QuanLyKho" ? "Quản Lý Kho"
+                            : roleName == "KhachHang" ? "Khách Hàng Thành Viên"
+                            : "Nhân Viên Đơn Hàng";
 
-                    string roleDisplay = roleName == "Admin" ? "Chủ Cửa Hàng (Admin)"
-                        : roleName == "QuanLyKho" ? "Quản Lý Kho"
-                        : roleName == "KhachHang" ? "Khách Hàng VIP"
-                        : "Thu Ngân & Bán Hàng";
-
-                    <tr>
-                        <td class="ps-4 py-3 fw-bold text-secondary">@u.MaNguoiDung</td>
-                        <td class="py-3">
-                            <span class="badge bg-light text-primary border px-2 py-1 fw-bold">@u.TenDangNhap</span>
-                        </td>
-                        <td class="py-3 fw-bold text-dark">@u.HoTen</td>
-                        <td class="py-3">
-                            <span class="badge @badgeClass rounded-pill px-3 py-1">
-                                @roleDisplay
-                            </span>
-                        </td>
-                        <td class="py-3">@(u.SoDienThoai ?? "-")</td>
-                        <td class="py-3 text-muted small">@(u.Email ?? "-")</td>
-                        <td class="text-center py-3">
-                            @if (u.TrangThai)
-                            {
-                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Đang hoạt động</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-3 py-1">Đã khóa</span>
-                            }
-                        </td>
-                        <td class="text-end pe-4 py-3">
-                            <div class="btn-group btn-group-sm">
-                                <button type="button" class="btn btn-outline-warning" title="Chỉnh sửa thông tin & Mật khẩu"
-                                        onclick="openEditUser(@u.MaNguoiDung, '@u.TenDangNhap', '@Html.Raw(u.HoTen.Replace("'", "\\'"))', @u.MaVaiTro, '@(u.SoDienThoai ?? "")', '@(u.Email ?? "")')">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                @if (u.TenDangNhap != "admin")
+                        <tr>
+                            <td class="ps-3 text-muted">@u.MaNguoiDung</td>
+                            <td class="fw-semibold text-primary">@u.TenDangNhap</td>
+                            <td class="fw-semibold text-dark">@u.HoTen</td>
+                            <td>
+                                <span class="badge @(roleName == "Admin" ? "bg-primary" : "bg-primary-subtle text-primary border border-primary-subtle")">
+                                    @roleDisplay
+                                </span>
+                            </td>
+                            <td>@(u.SoDienThoai ?? "-")</td>
+                            <td class="text-muted small">@(u.Email ?? "-")</td>
+                            <td class="text-center">
+                                @if (u.TrangThai)
                                 {
-                                    <form asp-action="KhoaTaiKhoan" method="post" class="d-inline" onsubmit="return confirm('Đổi trạng thái kích hoạt tài khoản này?');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@u.MaNguoiDung" />
-                                        <button type="submit" class="btn @(u.TrangThai ? "btn-outline-secondary" : "btn-outline-success")" title="Khóa / Mở khóa">
-                                            <i class="bi @(u.TrangThai ? "bi-lock" : "bi-unlock")"></i>
-                                        </button>
-                                    </form>
-                                    <form asp-action="Xoa" method="post" class="d-inline" onsubmit="return confirm('Xóa vĩnh viễn tài khoản này?');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@u.MaNguoiDung" />
-                                        <button type="submit" class="btn btn-outline-danger" title="Xóa">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
+                                    <span class="badge bg-light text-primary border">Hoạt động</span>
                                 }
-                            </div>
-                        </td>
-                    </tr>
-                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Đã khóa</span>
+                                }
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-light border" title="Chỉnh sửa"
+                                            onclick="openEditUser(@u.MaNguoiDung, '@u.TenDangNhap', '@Html.Raw(u.HoTen.Replace("'", "\\'"))', @u.MaVaiTro, '@(u.SoDienThoai ?? "")', '@(u.Email ?? "")')">
+                                        Sửa
+                                    </button>
+                                    @if (u.TenDangNhap != "admin")
+                                    {
+                                        <form asp-action="KhoaTaiKhoan" method="post" class="d-inline" onsubmit="return confirm('Đổi trạng thái tài khoản này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.MaNguoiDung" />
+                                            <button type="submit" class="btn btn-sm btn-light border">
+                                                @(u.TrangThai ? "Khóa" : "Mở")
+                                            </button>
+                                        </form>
+                                        <form asp-action="Xoa" method="post" class="d-inline" onsubmit="return confirm('Xóa tài khoản này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.MaNguoiDung" />
+                                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- MA TRẬN PHÂN QUYỀN VAI TRÒ HỆ THỐNG -->
-<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mt-4">
-    <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-        <div>
-            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Ma Trận Phân Quyền Theo Vai Trò Nội Bộ</h5>
-            <span class="text-muted small">Quy định quyền truy cập từng phân hệ chức năng cho Chủ shop (Admin), Thu ngân POS và Quản lý kho</span>
-        </div>
-        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">3 Vai trò chuẩn</span>
-    </div>
+<!-- BẢNG PHÂN QUYỀN VAI TRÒ -->
+<div class="card p-4 mt-4">
+    <h6 class="fw-bold text-dark mb-3">Bảng Phân Quyền Chức Năng Hệ Thống</h6>
     <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle mb-0 small text-center">
-            <thead class="table-light text-secondary text-uppercase">
+        <table class="table table-bordered align-middle mb-0 small text-center">
+            <thead class="table-light text-muted">
                 <tr>
                     <th class="text-start ps-3">Phân Hệ Chức Năng</th>
-                    <th>👑 Chủ shop (Admin)</th>
-                    <th>💳 Thu ngân (NhanVien)</th>
-                    <th>📦 Quản lý kho (QuanLyKho)</th>
+                    <th>Quản Trị Viên (Admin)</th>
+                    <th>Nhân Viên Đơn Hàng</th>
+                    <th>Quản Lý Kho</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="text-start ps-3 fw-semibold">Tổng quan hoạt động &amp; Biểu đồ nhanh</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Toàn quyền</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Xem tổng quan</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Xem tổng quan</td>
+                    <td class="text-start ps-3 fw-medium">Bảng điều khiển tổng quan</td>
+                    <td class="text-primary fw-semibold">Toàn quyền</td>
+                    <td>Xem chỉ số</td>
+                    <td>Xem chỉ số</td>
                 </tr>
                 <tr>
-                    <td class="text-start ps-3 fw-semibold">Bán hàng tại quầy (POS) &amp; Tạo hóa đơn</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Toàn quyền</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Bán hàng &amp; In HĐ</td>
-                    <td><i class="bi bi-x-circle-fill text-muted"></i> Không truy cập</td>
+                    <td class="text-start ps-3 fw-medium">Xử lý đơn hàng Online &amp; Tạo đơn trực tiếp</td>
+                    <td class="text-primary fw-semibold">Toàn quyền (Duyệt / Hủy)</td>
+                    <td class="text-primary fw-semibold">Duyệt giao &amp; In đơn</td>
+                    <td class="text-muted">-</td>
                 </tr>
                 <tr>
-                    <td class="text-start ps-3 fw-semibold">Quản lý sản phẩm, Size/Màu &amp; Nhập kho</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Thêm / Sửa / Xóa</td>
-                    <td><i class="bi bi-eye-fill text-primary"></i> Chỉ tra cứu</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Thêm / Sửa / Nhập kho</td>
+                    <td class="text-start ps-3 fw-medium">Quản lý 140+ sản phẩm, Size/Màu &amp; Nhập kho</td>
+                    <td class="text-primary fw-semibold">Thêm / Sửa / Xóa</td>
+                    <td>Tra cứu</td>
+                    <td class="text-primary fw-semibold">Thêm / Sửa / Nhập kho</td>
                 </tr>
                 <tr>
-                    <td class="text-start ps-3 fw-semibold">Quản lý Nhóm hàng, Thương hiệu &amp; Cảnh báo tồn</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Toàn quyền</td>
-                    <td><i class="bi bi-x-circle-fill text-muted"></i> Không truy cập</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Toàn quyền kho</td>
+                    <td class="text-start ps-3 fw-medium">Danh mục, Thương hiệu &amp; Cảnh báo tồn kho</td>
+                    <td class="text-primary fw-semibold">Toàn quyền</td>
+                    <td class="text-muted">-</td>
+                    <td class="text-primary fw-semibold">Toàn quyền kho</td>
                 </tr>
                 <tr>
-                    <td class="text-start ps-3 fw-semibold">Quản lý Hóa đơn &amp; Hồ sơ Khách hàng</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Toàn quyền</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Xem / Thêm / Sửa</td>
-                    <td><i class="bi bi-eye-fill text-primary"></i> Tra cứu</td>
-                </tr>
-                <tr>
-                    <td class="text-start ps-3 fw-semibold">Báo cáo doanh thu, Xuất Excel &amp; Quản lý Nhân sự</td>
-                    <td><i class="bi bi-check-circle-fill text-success fs-6"></i> Toàn quyền quản trị</td>
-                    <td><i class="bi bi-x-circle-fill text-muted"></i> Không truy cập</td>
-                    <td><i class="bi bi-x-circle-fill text-muted"></i> Không truy cập</td>
+                    <td class="text-start ps-3 fw-medium">Báo cáo doanh thu, Xuất Excel &amp; Quản lý nhân viên</td>
+                    <td class="text-primary fw-semibold">Toàn quyền</td>
+                    <td class="text-muted">-</td>
+                    <td class="text-muted">-</td>
                 </tr>
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- MODAL THÊM NHÂN VIÊN -->
+<!-- MODAL THÊM -->
 <div class="modal fade" id="modalThemNhanVien" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-content rounded-2 border-0 shadow">
             <form asp-action="TaoMoi" method="post">
                 @Html.AntiForgeryToken()
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold">Tạo Tài Khoản Nhân Sự Mới</h5>
+                <div class="modal-header py-3">
+                    <h6 class="modal-title fw-bold mb-0">Thêm Tài Khoản Nhân Viên</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body py-4">
+                <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Tên Đăng Nhập <span class="text-danger">*</span></label>
-                        <input type="text" name="TenDangNhap" required class="form-control rounded-3" placeholder="VD: thungan02" />
+                        <label class="form-label small fw-semibold">Tên đăng nhập *</label>
+                        <input type="text" name="TenDangNhap" required class="form-control" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Mật Khẩu <span class="text-danger">*</span></label>
-                        <input type="password" name="MatKhau" required class="form-control rounded-3" placeholder="Nhập mật khẩu..." />
+                        <label class="form-label small fw-semibold">Mật khẩu *</label>
+                        <input type="password" name="MatKhau" required class="form-control" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Họ và Tên <span class="text-danger">*</span></label>
-                        <input type="text" name="HoTen" required class="form-control rounded-3" placeholder="VD: Nguyễn Thị Minh..." />
+                        <label class="form-label small fw-semibold">Họ và tên *</label>
+                        <input type="text" name="HoTen" required class="form-control" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Vai Trò Phân Quyền <span class="text-danger">*</span></label>
-                        <select name="MaVaiTro" asp-items="@ViewBag.VaiTros" class="form-select rounded-3" required></select>
+                        <label class="form-label small fw-semibold">Vai trò *</label>
+                        <select name="MaVaiTro" asp-items="@ViewBag.VaiTros" class="form-select" required></select>
                     </div>
-                    <div class="row g-2 mb-3">
+                    <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label fw-semibold small">Số Điện Thoại</label>
-                            <input type="tel" name="SoDienThoai" class="form-control rounded-3" placeholder="0912..." />
+                            <label class="form-label small fw-semibold">Số điện thoại</label>
+                            <input type="tel" name="SoDienThoai" class="form-control" />
                         </div>
                         <div class="col-6">
-                            <label class="form-label fw-semibold small">Email</label>
-                            <input type="email" name="Email" class="form-control rounded-3" placeholder="user@fashionstore2026.vn" />
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input type="email" name="Email" class="form-control" />
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
-                    <button type="submit" class="btn btn-primary rounded-3 px-4">Lưu Tài Khoản</button>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary px-4">Lưu tài khoản</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- MODAL SỬA NHÂN VIÊN -->
+<!-- MODAL SỬA -->
 <div class="modal fade" id="modalSuaNhanVien" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-content rounded-2 border-0 shadow">
             <form asp-action="ChinhSua" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="MaNguoiDung" id="editMaNguoiDung" />
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold">Chỉnh Sửa Tài Khoản: <span id="lblEditUsername" class="text-primary"></span></h5>
+                <div class="modal-header py-3">
+                    <h6 class="modal-title fw-bold mb-0">Chỉnh Sửa Tài Khoản: <span id="lblEditUsername" class="text-primary"></span></h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body py-4">
+                <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Họ và Tên <span class="text-danger">*</span></label>
-                        <input type="text" name="HoTen" id="editHoTen" required class="form-control rounded-3" />
+                        <label class="form-label small fw-semibold">Họ và tên *</label>
+                        <input type="text" name="HoTen" id="editHoTen" required class="form-control" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Vai Trò Phân Quyền <span class="text-danger">*</span></label>
-                        <select name="MaVaiTro" id="editMaVaiTro" asp-items="@ViewBag.VaiTros" class="form-select rounded-3" required></select>
+                        <label class="form-label small fw-semibold">Vai trò *</label>
+                        <select name="MaVaiTro" id="editMaVaiTro" asp-items="@ViewBag.VaiTros" class="form-select" required></select>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label fw-semibold small">Số Điện Thoại</label>
-                            <input type="tel" name="SoDienThoai" id="editSoDienThoai" class="form-control rounded-3" />
+                            <label class="form-label small fw-semibold">Số điện thoại</label>
+                            <input type="tel" name="SoDienThoai" id="editSoDienThoai" class="form-control" />
                         </div>
                         <div class="col-6">
-                            <label class="form-label fw-semibold small">Email</label>
-                            <input type="email" name="Email" id="editEmail" class="form-control rounded-3" />
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input type="email" name="Email" id="editEmail" class="form-control" />
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Đặt Lại Mật Khẩu Mới <span class="text-muted fw-normal">(Để trống nếu giữ nguyên)</span></label>
-                        <input type="password" name="matKhauMoi" class="form-control rounded-3" placeholder="Nhập mật khẩu mới nếu cần đổi..." />
+                    <div>
+                        <label class="form-label small fw-semibold">Đặt mật khẩu mới (để trống nếu giữ nguyên)</label>
+                        <input type="password" name="matKhauMoi" class="form-control" />
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
-                    <button type="submit" class="btn btn-primary rounded-3 px-4">Lưu Thay Đổi</button>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
                 </div>
             </form>
         </div>

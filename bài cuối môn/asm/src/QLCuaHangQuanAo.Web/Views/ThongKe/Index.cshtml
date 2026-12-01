@@ -4,42 +4,37 @@
 }
 
 <div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div class="d-flex align-items-center gap-3">
-        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
-            <i class="bi bi-bar-chart-line-fill fs-4"></i>
-        </div>
-        <div>
-            <h4 class="fw-bold text-dark mb-1">Báo Cáo Thống Kê Doanh Thu</h4>
-            <p class="text-muted small mb-0">Phân tích doanh thu theo tháng, top hàng bán chạy và hiệu suất kinh doanh cửa hàng</p>
-        </div>
+    <div>
+        <h5 class="fw-bold text-dark mb-1">Báo Cáo Thống Kê Doanh Thu</h5>
+        <p class="text-muted small mb-0">Phân tích doanh thu theo tháng, sản phẩm bán chạy và hiệu suất kinh doanh</p>
     </div>
     <div class="d-flex gap-2">
-        <a asp-action="XuatBaoCaoExcel" class="btn btn-success fw-semibold shadow-sm">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất Báo Cáo Excel (.CSV)
+        <a asp-action="XuatBaoCaoExcel" class="btn btn-primary fw-semibold">
+            <i class="bi bi-download me-1"></i> Xuất Báo Cáo Excel (.CSV)
         </a>
-        <a asp-action="CanhBaoTonKho" class="btn btn-outline-danger bg-white fw-semibold">
-            <i class="bi bi-exclamation-triangle me-1"></i> Cảnh Báo Tồn Kho
+        <a asp-action="CanhBaoTonKho" class="btn btn-light border fw-semibold">
+            Cảnh Báo Tồn Kho
         </a>
     </div>
 </div>
 
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
     <div class="col-12 col-md-4">
-        <div class="card p-3 bg-white border-start border-4 border-success h-100 shadow-sm">
-            <span class="text-muted small fw-semibold">DOANH THU HÔM NAY</span>
-            <div class="fs-4 fw-bold text-success mt-1 mb-0 text-truncate">@Model.DoanhThuHomNay.ToString("N0") <span class="fs-6 fw-semibold">VNĐ</span></div>
+        <div class="kv-kpi-card">
+            <span class="text-muted small">Doanh Thu Hôm Nay</span>
+            <div class="fs-4 fw-bold text-primary mt-1">@Model.DoanhThuHomNay.ToString("N0") đ</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="card p-3 bg-white border-start border-4 border-primary h-100 shadow-sm">
-            <span class="text-muted small fw-semibold">DOANH THU THÁNG HIỆN TẠI</span>
-            <div class="fs-4 fw-bold text-primary mt-1 mb-0 text-truncate">@Model.DoanhThuThangNay.ToString("N0") <span class="fs-6 fw-semibold">VNĐ</span></div>
+        <div class="kv-kpi-card">
+            <span class="text-muted small">Doanh Thu Tháng Hiện Tại</span>
+            <div class="fs-4 fw-bold text-primary mt-1">@Model.DoanhThuThangNay.ToString("N0") đ</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="card p-3 bg-white border-start border-4 border-info h-100 shadow-sm">
-            <span class="text-muted small fw-semibold">TỔNG ĐƠN HÀNG THÁNG</span>
-            <div class="fs-4 fw-bold text-info mt-1 mb-0 text-truncate">@Model.TongDonHangThang <span class="fs-6 fw-semibold">đơn</span></div>
+        <div class="kv-kpi-card">
+            <span class="text-muted small">Tổng Đơn Hàng Tháng</span>
+            <div class="fs-4 fw-bold text-dark mt-1">@Model.TongDonHangThang đơn</div>
         </div>
     </div>
 </div>

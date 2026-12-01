@@ -17,14 +17,18 @@ Hệ thống **Quản lý cửa hàng quần áo (Clothing Store Management Syst
 ## 2. Phân tích yêu cầu hệ thống
 
 ### 2.1. Yêu cầu chức năng (Functional Requirements)
-Hệ thống được chia thành 6 phân hệ chính phục vụ quản lý nội bộ cửa hàng & bán hàng tại quầy (POS):
+Hệ thống được chia thành 7 phân hệ chính phục vụ **Website Bán Quần Áo Trực Tuyến TMĐT (`/Shop`)**, **Kênh Người Bán (Seller Centre)** & **Bán hàng tại quầy (POS)**:
+
+0. **Phân hệ Trang Bán Hàng Online TMĐT (`/Shop`):**
+   - Giao diện 2 tông màu hài hòa Xanh Sapphire (`#1a56db`) & Trắng: Header 2 tầng, Slider 3 banner ảnh thật, 7 danh mục ảnh tròn, Flash Sale đếm ngược, Thương Hiệu Chính Hãng (6 hãng), Lưới 6 cột 140 sản phẩm (20 SP/danh mục — 140 ảnh không trùng SHA256), Bảng quy đổi Size, Đánh giá 5 sao, Giỏ hàng tích chọn + Voucher, Đặt hàng COD/VietQR, Đơn mua 5 trạng thái & Hồ sơ VIP.
 
 1. **Phân hệ Xác thực & Phân quyền (Authentication & Authorization):**
-   - Đăng nhập, đăng xuất vào hệ thống, đổi mật khẩu, xem thông tin cá nhân.
-   - Phân quyền theo 3 vai trò nội bộ chuẩn:
-     - `Admin` (Chủ shop / Quản trị viên): Toàn quyền quản trị nhân sự, danh mục, sản phẩm, doanh thu, hóa đơn.
-     - `NhanVien` (Thu ngân / Bán hàng tại quầy): Bán hàng POS, tra cứu sản phẩm, tạo hóa đơn, in hóa đơn, quản lý hồ sơ khách hàng.
-     - `QuanLyKho` (Thủ kho): Quản lý sản phẩm, danh mục & hãng, nhập kho, điều chỉnh tồn kho từng biến thể size/màu, theo dõi cảnh báo hết hàng.
+   - Đăng nhập, đăng ký thành viên, đăng xuất, đổi mật khẩu.
+   - Phân quyền theo 4 vai trò chuẩn:
+     - `Admin` (Chủ shop / Quản trị viên): Toàn quyền quản trị nhân sự, danh mục, 140 sản phẩm, doanh thu, đơn hàng & POS.
+     - `NhanVien` (Thu ngân / Nhân viên đơn hàng): Duyệt đơn hàng Online, bán hàng POS, in hóa đơn, quản lý hồ sơ khách hàng.
+     - `QuanLyKho` (Thủ kho): Quản lý 140 sản phẩm, danh mục & hãng, nhập kho biến thể size/màu, theo dõi cảnh báo hết hàng (không truy cập đơn hàng & khách hàng).
+     - `KhachHang` (Khách hàng Online): Mua sắm trực tuyến, áp mã giảm giá, đặt đơn COD/VietQR, theo dõi đơn mua & tích điểm VIP.
 
 2. **Phân hệ Quản lý Danh mục & Sản phẩm (Catalog & Product Management):**
    - Quản lý danh mục loại áo, quần, phụ kiện (CRUD).

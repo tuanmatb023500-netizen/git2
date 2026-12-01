@@ -1,122 +1,170 @@
 ﻿@model QLCuaHangQuanAo.Models.DashboardStatsViewModel
 @{
-    ViewData["Title"] = "Tổng Quan";
-    string roleLabel = User.IsInRole("Admin") ? "Chủ cửa hàng (Admin)" : User.IsInRole("QuanLyKho") ? "Quản lý kho hàng" : "Thu ngân & Bán hàng POS";
+    ViewData["Title"] = "Bảng Điều Khiển Quản Trị";
+    int donChoXacNhan = Model.DonHangGanDay.Count(x => x.TrangThai == "Chờ xác nhận");
+    int donDangGiao = Model.DonHangGanDay.Count(x => x.TrangThai == "Đang giao");
+    bool canViewOrders = User.IsInRole("Admin") || User.IsInRole("NhanVien");
 }
 
-<!-- BANNER CHÀO MỪNG & LỐI TẮT NGHIỆP VỤ THEO VAI TRÒ -->
-<div class="kv-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div class="d-flex align-items-center gap-3">
-        <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4">
-            <i class="bi bi-speedometer2 fs-4"></i>
-        </div>
+<!-- DANH SÁCH VIỆC CẦN LÀM (CHUẨN SELLER CENTRE - ĐỒNG MÀU XANH SAPPHIRE & TRẮNG) -->
+<div class="card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
         <div>
-            <h4 class="fw-bold text-dark mb-1">Xin chào, @User.Identity?.Name!</h4>
-            <p class="text-muted small mb-0">
-                Vai trò: <strong class="text-primary">@roleLabel</strong> &bull; Chi nhánh Cầu Giấy, HN &bull; Cập nhật lúc @DateTime.Now.ToString("HH:mm dd/MM/yyyy")
-            </p>
+            <h6 class="fw-bold text-dark mb-0">Danh Sách Cần Làm &amp; Chỉ Số Vận Hành</h6>
+            <span class="text-muted small">Theo dõi nhanh tình trạng đơn hàng, kho sản phẩm và doanh thu thực tế</span>
+        </div>
+        <div class="d-flex gap-2">
+            @if (User.IsInRole("Admin") || User.IsInRole("QuanLyKho"))
+            {
+                <a asp-controller="SanPham" asp-action="TaoMoi" class="btn btn-primary btn-sm px-3">
+                    <i class="bi bi-plus-lg me-1"></i> Thêm Sản Phẩm Mới
+                </a>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
+            {
+                <a asp-controller="HoaDon" asp-action="Index" class="btn btn-outline-primary btn-sm px-3">
+                    Quản Lý Đơn Hàng
+                </a>
+            }
+            else if (User.IsInRole("QuanLyKho"))
+            {
+                <a asp-controller="ThongKe" asp-action="CanhBaoTonKho" class="btn btn-outline-primary btn-sm px-3">
+                    Cảnh Báo Hết Hàng
+                </a>
+            }
         </div>
     </div>
-    <div class="d-flex flex-wrap gap-2">
-        @if (User.IsInRole("Admin") || User.IsInRole("NhanVien"))
-        {
-            <a asp-controller="BanHang" asp-action="Index" class="btn btn-success fw-semibold shadow-sm">
-                <i class="bi bi-cart-plus-fill me-1"></i> Mở POS Bán Hàng
+
+    <div class="row row-cols-2 row-cols-md-4 g-3 text-center">
+        <div class="col">
+            <a asp-controller="@(canViewOrders ? "HoaDon" : "SanPham")" asp-action="Index" asp-route-trangThai="@(canViewOrders ? "Chờ xác nhận" : null)" class="text-decoration-none d-block p-3 border rounded-2 bg-light">
+                <div class="fs-4 fw-bold text-primary">@donChoXacNhan</div>
+                <div class="small text-muted mt-1">Chờ Xác Nhận</div>
             </a>
-        }
-        @if (User.IsInRole("Admin") || User.IsInRole("QuanLyKho"))
-        {
-            <a asp-controller="SanPham" asp-action="TaoMoi" class="btn btn-primary fw-semibold shadow-sm">
-                <i class="bi bi-plus-circle me-1"></i> Thêm Sản Phẩm
+        </div>
+        <div class="col">
+            <a asp-controller="@(canViewOrders ? "HoaDon" : "SanPham")" asp-action="Index" asp-route-trangThai="@(canViewOrders ? "Đang giao" : null)" class="text-decoration-none d-block p-3 border rounded-2 bg-light">
+                <div class="fs-4 fw-bold text-primary">@donDangGiao</div>
+                <div class="small text-muted mt-1">Đang Giao Hàng</div>
             </a>
-        }
-        <a asp-controller="HoaDon" asp-action="Index" class="btn btn-outline-primary bg-white fw-semibold">
-            <i class="bi bi-receipt me-1"></i> Hóa Đơn
-        </a>
-        <a asp-controller="KhachHang" asp-action="Index" class="btn btn-outline-secondary bg-white fw-semibold">
-            <i class="bi bi-people me-1"></i> Khách Hàng (@Model.TongKhachHang)
-        </a>
+        </div>
+        <div class="col">
+            <a asp-controller="SanPham" asp-action="Index" class="text-decoration-none d-block p-3 border rounded-2 bg-light">
+                <div class="fs-4 fw-bold text-primary">@Model.TongSanPham</div>
+                <div class="small text-muted mt-1">Tổng Mẫu Sản Phẩm</div>
+            </a>
+        </div>
+        <div class="col">
+            <a asp-controller="ThongKe" asp-action="CanhBaoTonKho" class="text-decoration-none d-block p-3 border rounded-2 bg-light">
+                <div class="fs-4 fw-bold text-primary">@Model.SanPhamSapHetHang</div>
+                <div class="small text-muted mt-1">Biến Thể Sắp Hết</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 THẺ CHỈ SỐ KINH DOANH ĐỒNG MÀU CHỈN CHU -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Doanh Thu Hôm Nay</div>
+            <div class="fs-4 fw-bold text-primary mt-1">@Model.DoanhThuHomNay.ToString("N0") đ</div>
+            <div class="text-muted mt-1" style="font-size: 0.75rem;">Ngày @DateTime.Now.ToString("dd/MM/yyyy")</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Doanh Thu Tháng @DateTime.Now.Month/@DateTime.Now.Year</div>
+            <div class="fs-4 fw-bold text-primary mt-1">@Model.DoanhThuThangNay.ToString("N0") đ</div>
+            <div class="text-muted mt-1" style="font-size: 0.75rem;">Đơn hoàn thành &amp; thanh toán</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Đơn Hàng Trong Tháng</div>
+            <div class="fs-4 fw-bold text-dark mt-1">@Model.TongDonHangThang đơn</div>
+            <div class="text-muted mt-1" style="font-size: 0.75rem;">Không bao gồm đơn đã hủy</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kv-kpi-card">
+            <div class="text-muted small">Tổng Khách Hàng</div>
+            <div class="fs-4 fw-bold text-dark mt-1">@Model.TongKhachHang khách</div>
+            <div class="text-muted mt-1" style="font-size: 0.75rem;">Thành viên &amp; khách mua hàng</div>
+        </div>
     </div>
 </div>
 
 <div class="row g-4">
-    <!-- CỘT CHÍNH BÊN TRÁI (9 CỘT) - GIỐNG KIOTVIET -->
-    <div class="col-12 col-xl-9">
-        <!-- KẾT QUẢ BÁN HÀNG HÔM NAY -->
-        <div class="card p-4 bg-white mb-4">
+    <!-- BIỂU ĐỒ DOANH THU 12 THÁNG -->
+    <div class="col-12 col-xl-8">
+        <div class="card p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold text-uppercase text-dark mb-0" style="letter-spacing: 0.02em;">Kết quả bán hàng hôm nay</h6>
-                <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dd/MM/yyyy")</span>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-12 col-md-4 border-end-md">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 44px; height: 44px; background: #0070f4;">
-                            <i class="bi bi-currency-dollar fs-5"></i>
-                        </div>
-                        <div>
-                            <div class="text-muted small">@Model.TongDonHangThang hóa đơn tháng này</div>
-                            <div class="fw-bold fs-4 text-primary lh-sm">@Model.DoanhThuHomNay.ToString("N0")</div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Doanh thu hôm nay (VNĐ)</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-4 border-end-md">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 44px; height: 44px; background: #00b14f;">
-                            <i class="bi bi-graph-up-arrow fs-5"></i>
-                        </div>
-                        <div>
-                            <div class="text-muted small">Tổng thu tháng @DateTime.Now.Month/@DateTime.Now.Year</div>
-                            <div class="fw-bold fs-4 text-success lh-sm">@Model.DoanhThuThangNay.ToString("N0")</div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Doanh thu thuần tháng (VNĐ)</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 44px; height: 44px; background: #f59e0b;">
-                            <i class="bi bi-box-seam fs-5"></i>
-                        </div>
-                        <div>
-                            <div class="text-muted small">Kho hàng thời trang</div>
-                            <div class="fw-bold fs-4 text-dark lh-sm">@Model.TongSanPham <span class="fs-6 fw-normal text-muted">mẫu</span></div>
-                            <div class="text-muted" style="font-size: 0.76rem;">
-                                Sắp hết hàng: <strong class="text-danger">@Model.SanPhamSapHetHang</strong> biến thể
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- BIỂU ĐỒ DOANH THU THUẦN (CỘT XANH KIOTVIET) -->
-        <div class="card p-4 bg-white mb-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h6 class="fw-bold text-uppercase text-dark mb-0">Doanh thu thuần năm @DateTime.Now.Year</h6>
-                    <div class="text-primary fw-bold fs-5 mt-1">@Model.DoanhThuTheoThang.Sum(x => x.DoanhThu).ToString("N0") đ</div>
+                    <h6 class="fw-bold text-dark mb-0">Phân Tích Doanh Số Năm @DateTime.Now.Year</h6>
+                    <span class="small text-muted">Tổng lũy kế: <strong class="text-primary">@Model.DoanhThuTheoThang.Sum(x => x.DoanhThu).ToString("N0") đ</strong></span>
                 </div>
                 @if (User.IsInRole("Admin"))
                 {
-                    <a asp-controller="ThongKe" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-bar-chart-line me-1"></i> Xem báo cáo chi tiết
-                    </a>
+                    <a asp-controller="ThongKe" asp-action="Index" class="btn btn-sm btn-light border text-primary">Chi tiết báo cáo &rsaquo;</a>
                 }
             </div>
-            <div style="position: relative; height: 300px;">
+            <div style="position: relative; height: 290px;">
                 <canvas id="revenueChart"></canvas>
             </div>
         </div>
 
-        <!-- TOP HÀNG HÓA BÁN CHẠY -->
-        <div class="card p-4 bg-white">
+        <!-- ĐƠN HÀNG GẦN ĐÂY -->
+        @if (canViewOrders)
+        {
+        <div class="card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold text-uppercase text-dark mb-0">Top hàng hóa bán chạy</h6>
-                <a asp-controller="SanPham" asp-action="Index" class="small text-primary text-decoration-none fw-semibold">Quản lý 70 sản phẩm &rarr;</a>
+                <h6 class="fw-bold text-dark mb-0">Đơn Hàng Mới Nhất</h6>
+                <a asp-controller="HoaDon" asp-action="Index" class="small text-primary text-decoration-none fw-semibold">Xem tất cả &rsaquo;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã Đơn</th>
+                            <th>Khách Hàng</th>
+                            <th>Thời Gian</th>
+                            <th class="text-end">Tổng Tiền</th>
+                            <th class="text-center">Trạng Thái</th>
+                            <th class="text-end">Chi Tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hd in Model.DonHangGanDay)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@hd.SoHoaDon</td>
+                                <td>@(hd.KhachHang?.HoTen ?? "Khách lẻ")</td>
+                                <td class="text-muted">@hd.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end fw-semibold">@hd.TongThanhToan.ToString("N0") đ</td>
+                                <td class="text-center">
+                                    <span class="badge @(hd.TrangThai == "Đã hủy" ? "bg-secondary" : hd.TrangThai == "Chờ xác nhận" ? "bg-primary-subtle text-primary border border-primary-subtle" : "bg-primary")">
+                                        @hd.TrangThai
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="HoaDon" asp-action="ChiTiet" asp-route-id="@hd.MaHoaDon" class="btn btn-sm btn-light border py-0 px-2">Xem</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- TOP SẢN PHẨM BÁN CHẠY -->
+    <div class="col-12 col-xl-4">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold text-dark mb-0">Thứ Hạng Sản Phẩm Bán Chạy</h6>
+                <a asp-controller="SanPham" asp-action="Index" class="small text-primary text-decoration-none">Kho hàng</a>
             </div>
             @if (Model.TopSellingProducts.Any())
             {
@@ -128,64 +176,20 @@
                         var pct = (int)Math.Round((prod.DoanhThu / maxRev) * 100);
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-1 small">
-                                <span class="fw-semibold text-dark">@prod.TenSanPham</span>
-                                <span>
-                                    <span class="badge bg-light text-dark border me-1">@prod.DaBan cái</span>
-                                    <strong class="text-primary">@prod.DoanhThu.ToString("N0") đ</strong>
-                                </span>
+                                <span class="fw-medium text-dark text-truncate me-2">@prod.TenSanPham</span>
+                                <span class="text-muted flex-shrink-0">@prod.DaBan đã bán</span>
                             </div>
-                            <div class="progress" style="height: 8px; background: #eef2f7;">
-                                <div class="progress-bar" role="progressbar" style="width: @pct%; background: #0070f4; border-radius: 6px;"></div>
+                            <div class="progress" style="height: 6px; background: #eff6ff;">
+                                <div class="progress-bar" style="width: @pct%; background: #1a56db;"></div>
                             </div>
+                            <div class="text-end small fw-semibold text-primary mt-1">@prod.DoanhThu.ToString("N0") đ</div>
                         </div>
                     }
                 </div>
             }
             else
             {
-                <p class="text-muted small mb-0 text-center py-3">Chưa có dữ liệu sản phẩm đã bán.</p>
-            }
-        </div>
-    </div>
-
-    <!-- CỘT PHẢI (3 CỘT): CÁC HOẠT ĐỘNG GẦN ĐÂY (KIOTVIET ACTIVITY FEED) -->
-    <div class="col-12 col-xl-3">
-        <div class="card p-3 bg-white h-100">
-            <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
-                <h6 class="fw-bold text-uppercase text-dark mb-0 small">Các hoạt động gần đây</h6>
-                <a asp-controller="HoaDon" asp-action="Index" class="small text-primary text-decoration-none">Tất cả</a>
-            </div>
-
-            @if (Model.DonHangGanDay.Any())
-            {
-                <div class="d-flex flex-column gap-3">
-                    @foreach (var hd in Model.DonHangGanDay)
-                    {
-                        <div class="d-flex gap-2 pb-3 border-bottom">
-                            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px;">
-                                <i class="bi bi-receipt"></i>
-                            </div>
-                            <div class="small lh-sm">
-                                <div>
-                                    <strong class="text-dark">@(hd.NguoiDung?.HoTen ?? "Thu ngân")</strong>
-                                    vừa bán đơn
-                                    <a asp-controller="HoaDon" asp-action="ChiTiet" asp-route-id="@hd.MaHoaDon" class="fw-bold text-primary text-decoration-none">@hd.SoHoaDon</a>
-                                </div>
-                                <div class="mt-1">
-                                    Giá trị: <strong class="text-success">@hd.TongThanhToan.ToString("N0") đ</strong>
-                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.68rem;">@hd.PhuongThucThanhToan</span>
-                                </div>
-                                <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                                    <i class="bi bi-clock me-1"></i>@hd.NgayTao.ToString("dd/MM/yyyy HH:mm") &bull; @(hd.KhachHang?.HoTen ?? "Khách lẻ")
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
-            else
-            {
-                <div class="text-center text-muted small py-4">Chưa có giao dịch bán hàng nào.</div>
+                <p class="text-muted small text-center my-4">Chưa có dữ liệu doanh số.</p>
             }
         </div>
     </div>
@@ -202,12 +206,12 @@
         data: {
             labels: months,
             datasets: [{
-                label: 'Doanh thu thuần (VNĐ)',
+                label: 'Doanh thu (VNĐ)',
                 data: revenues,
-                backgroundColor: '#0070f4',
-                hoverBackgroundColor: '#0058c4',
-                borderRadius: 6,
-                maxBarThickness: 36
+                backgroundColor: '#1a56db',
+                hoverBackgroundColor: '#1e429f',
+                borderRadius: 4,
+                maxBarThickness: 32
             }]
         },
         options: {
@@ -224,14 +228,12 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { color: '#eef2f7' },
+                    grid: { color: '#f1f5f9' },
                     ticks: {
                         callback: function(v) { return v.toLocaleString('vi-VN') + ' đ'; }
                     }
                 },
-                x: {
-                    grid: { display: false }
-                }
+                x: { grid: { display: false } }
             }
         }
     });
