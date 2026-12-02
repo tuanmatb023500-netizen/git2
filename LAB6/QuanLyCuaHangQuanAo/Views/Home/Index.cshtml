@@ -1,0 +1,186 @@
+@{
+    ViewData["Title"] = "Trang chủ - Fashion Shop";
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+    var isManager = User.IsInRole("Manager");
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-5 text-white rounded-4 shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+            <h1 class="display-5 fw-bold mb-3">
+                <i class="bi bi-shop me-2"></i> HỆ THỐNG QUẢN LÝ CỬA HÀNG QUẦN ÁO
+            </h1>
+            <p class="lead mb-4">
+                Hệ thống web động ASP.NET Core MVC quản lý danh mục thời trang, sản phẩm, kho hàng và bán hàng POS.
+            </p>
+            @if (!isAuth)
+            {
+                <div class="d-flex gap-2">
+                    <a asp-controller="Login" asp-action="Login" class="btn btn-warning btn-lg fw-bold text-dark px-4 shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập hệ thống
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fs-5">
+                        Xin chào, <strong>@User.Identity?.Name</strong>! 
+                        <span class="badge @(isManager ? "bg-danger" : "bg-info")">@(isManager ? "Quản lý" : "Nhân viên")</span>
+                    </span>
+                    <a asp-controller="Categories" asp-action="Index" class="btn btn-light fw-semibold">
+                        <i class="bi bi-tags me-1"></i> Quản lý danh mục
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê nhanh -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card card-custom h-100 p-3 border-start border-primary border-4">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-uppercase text-muted fw-bold mb-1">Danh mục Quần Áo</h6>
+                    <h2 class="fw-bold mb-0 text-primary">@ViewBag.CategoryCount</h2>
+                    <small class="text-muted">Loại hàng thời trang</small>
+                </div>
+                <div class="bg-primary-subtle p-3 rounded-circle text-primary">
+                    <i class="bi bi-tags-fill fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-controller="Categories" asp-action="Index" class="text-decoration-none fw-semibold small">
+                    Xem tất cả danh mục <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-custom h-100 p-3 border-start border-success border-4">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-uppercase text-muted fw-bold mb-1">Sản phẩm thời trang</h6>
+                    <h2 class="fw-bold mb-0 text-success">@ViewBag.ProductCount</h2>
+                    <small class="text-muted">Mặt hàng đang kinh doanh</small>
+                </div>
+                <div class="bg-success-subtle p-3 rounded-circle text-success">
+                    <i class="bi bi-box-seam-fill fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <span class="text-muted small">Cập nhật tự động từ CSDL</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-custom h-100 p-3 border-start border-warning border-4">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-uppercase text-muted fw-bold mb-1">Tài khoản nhân sự</h6>
+                    <h2 class="fw-bold mb-0 text-warning">@ViewBag.UserCount</h2>
+                    <small class="text-muted">Quản lý & Nhân viên</small>
+                </div>
+                <div class="bg-warning-subtle p-3 rounded-circle text-warning">
+                    <i class="bi bi-people-fill fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <span class="text-muted small">Phân quyền vai trò Cookie</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tính năng nổi bật của LAB 4 -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card card-custom p-4 mb-4">
+            <h4 class="fw-bold text-dark mb-3">
+                <i class="bi bi-check-circle-fill text-success me-2"></i> Các tính năng đã thực hiện trong LAB 4
+            </h4>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item px-0 py-3">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold text-primary">Bài 1: Xác thực & Phân quyền tại Program.cs (4 điểm)</h6>
+                        <span class="badge bg-success">Hoàn thành</span>
+                    </div>
+                    <p class="mb-1 text-muted small">
+                        Cấu hình CookieAuthentication (thời hạn 24 giờ, LoginPath = "/Login/Login", AccessDeniedPath = "/Home/AccessDenied").
+                        Thiết lập các Policy: <code>EmployeeOrManager</code> (cho phép cả 2 vai trò) và <code>ManagerOnly</code> (chỉ cho phép Quản lý).
+                    </p>
+                </div>
+                <div class="list-group-item px-0 py-3">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold text-primary">Bài 2: Chức năng Đăng nhập & Đăng xuất (3 điểm)</h6>
+                        <span class="badge bg-success">Hoàn thành</span>
+                    </div>
+                    <p class="mb-1 text-muted small">
+                        Xây dựng <code>LoginController</code>, <code>LoginViewModel</code>, View đăng nhập đẹp mắt.
+                        Sử dụng <code>ClaimsPrincipal</code> và <code>HttpContext.SignInAsync</code> để lưu phiên làm việc.
+                    </p>
+                </div>
+                <div class="list-group-item px-0 py-3">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold text-primary">Phần II: Quản lý Danh mục Quần Áo CRUD (3 điểm)</h6>
+                        <span class="badge bg-success">Hoàn thành</span>
+                    </div>
+                    <p class="mb-1 text-muted small">
+                        Xây dựng <code>CategoriesController</code> với đầy đủ thao tác: Xem danh sách, Chi tiết, Thêm mới, Chỉnh sửa, Xóa.
+                        Phân quyền chuẩn: Nhân viên chỉ được xem; Quản lý có quyền Thêm/Sửa/Xóa.
+                    </p>
+                </div>
+                <div class="list-group-item px-0 py-3">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold text-primary">Mục tiêu: Xây dựng tiện ích FileUtil</h6>
+                        <span class="badge bg-success">Hoàn thành</span>
+                    </div>
+                    <p class="mb-1 text-muted small">
+                        Tạo lớp <code>Utils/FileUtil.cs</code> hỗ trợ tải lên, kiểm tra định dạng/dung lượng và xóa ảnh sản phẩm.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-custom p-4 mb-4 bg-light border-0">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-key-fill text-warning me-2"></i> Tài khoản thử nghiệm
+            </h5>
+            <p class="small text-muted mb-3">Dùng các tài khoản sau để kiểm tra phân quyền hệ thống:</p>
+            
+            <div class="card mb-3 border-danger border-2">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>Tài khoản Quản lý:</strong>
+                        <span class="badge bg-danger">Manager</span>
+                    </div>
+                    <div class="small"><code>admin@fashion.poly</code></div>
+                    <div class="small text-muted">Mật khẩu: <code>123456</code></div>
+                    <div class="mt-2 text-danger small">
+                        <i class="bi bi-shield-check me-1"></i> Toàn quyền Thêm, Sửa, Xóa danh mục
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-primary border-2">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>Tài khoản Nhân viên:</strong>
+                        <span class="badge bg-primary">Employee</span>
+                    </div>
+                    <div class="small"><code>thungan@fashion.poly</code></div>
+                    <div class="small text-muted">Mật khẩu: <code>123456</code></div>
+                    <div class="mt-2 text-primary small">
+                        <i class="bi bi-eye me-1"></i> Chỉ được Xem danh mục và chi tiết
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

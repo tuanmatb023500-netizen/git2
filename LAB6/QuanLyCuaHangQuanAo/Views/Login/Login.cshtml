@@ -1,0 +1,6 @@
+@model QuanLyCuaHangQuanAo.Models.LoginViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Đăng nhập hệ thống";
+}
+@await Html.PartialAsync("~/Views/Account/Login.cshtml", Model)

@@ -1,0 +1,252 @@
+@{
+    ViewData["Title"] = "Thống Kê Doanh Thu & Báo Cáo";
+    var topProducts = ViewBag.TopProducts as List<QuanLyCuaHangQuanAo.DAL.TopSellingProductDTO> ?? new List<QuanLyCuaHangQuanAo.DAL.TopSellingProductDTO>();
+    var billsInRange = ViewBag.BillsInRange as List<QuanLyCuaHangQuanAo.DAL.BillViewModelDTO> ?? new List<QuanLyCuaHangQuanAo.DAL.BillViewModelDTO>();
+    decimal totalRev = ViewBag.TotalRevenueRange != null ? (decimal)ViewBag.TotalRevenueRange : 0m;
+    int totalOrders = ViewBag.TotalOrdersRange != null ? (int)ViewBag.TotalOrdersRange : 0;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-graph-up-arrow me-2"></i>Báo Cáo Thống Kê & Doanh Thu
+            </h2>
+            <p class="text-muted mb-0">Hệ thống phân tích bán hàng thời trang (Lab 6 - Bài 2 & Bài 3)</p>
+        </div>
+        <a asp-controller="Bills" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-receipt me-1"></i> Xem Tất Cả Hóa Đơn
+        </a>
+    </div>
+
+    <!-- Bộ lọc theo khoảng thời gian (Bài 2) -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0 fw-bold text-dark">
+                <i class="bi bi-calendar-range me-2 text-primary"></i>Thống Kê Doanh Thu Theo Khoảng Thời Gian (Bài 2)
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-3 align-items-end mb-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Từ ngày:</label>
+                    <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Đến ngày:</label>
+                    <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Năm biểu đồ:</label>
+                    <select name="year" class="form-select">
+                        <option value="2026" selected="@(ViewBag.SelectedYear == 2026)">2026</option>
+                        <option value="2025" selected="@(ViewBag.SelectedYear == 2025)">2025</option>
+                        <option value="2024" selected="@(ViewBag.SelectedYear == 2024)">2024</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-filter me-1"></i> Thống Kê & Xem Biểu Đồ
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i> Mặc định
+                    </a>
+                </div>
+            </form>
+
+            <!-- Thẻ KPI tổng kết trong kỳ -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded-3 d-flex align-items-center">
+                        <div class="rounded-circle bg-primary text-white p-3 me-3 fs-3">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Doanh Thu Trong Kỳ Lọc</span>
+                            <h3 class="fw-bold text-primary mb-0">@totalRev.ToString("N0") VNĐ</h3>
+                            <small class="text-muted">Từ @ViewBag.FromDate đến @ViewBag.ToDate</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-success bg-opacity-10 border border-success border-opacity-25 rounded-3 d-flex align-items-center">
+                        <div class="rounded-circle bg-success text-white p-3 me-3 fs-3">
+                            <i class="bi bi-bag-check"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Số Đơn Hàng Hoàn Thành</span>
+                            <h3 class="fw-bold text-success mb-0">@totalOrders đơn</h3>
+                            <small class="text-muted">Đã thanh toán và trừ kho thành công</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BÀI 3: Biểu đồ Chart.js -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-bold text-dark">
+                <i class="bi bi-bar-chart-line-fill me-2 text-info"></i>Biểu Đồ Doanh Thu 12 Tháng Năm @ViewBag.SelectedYear (Bài 3 - Chart.js)
+            </h5>
+            <span class="badge bg-primary">Đơn vị: Triệu VNĐ</span>
+        </div>
+        <div class="card-body">
+            <div style="width: 85%; margin: auto;">
+                <canvas id="myChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- BÀI 2: Top 5 sản phẩm thời trang bán chạy nhất -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark">
+                        <i class="bi bi-trophy me-2 text-warning"></i>Top 5 Sản Phẩm Thời Trang Bán Chạy Nhất (Bài 2)
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">Top</th>
+                                <th>Sản Phẩm</th>
+                                <th class="text-end">Đơn Giá</th>
+                                <th class="text-center">Số Lượng Đã Bán</th>
+                                <th class="text-end pe-3">Tổng Doanh Thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (topProducts.Any())
+                            {
+                                int rank = 1;
+                                foreach (var prod in topProducts)
+                                {
+                                    <tr>
+                                        <td class="text-center">
+                                            @if (rank == 1)
+                                            {
+                                                <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> 1</span>
+                                            }
+                                            else if (rank == 2)
+                                            {
+                                                <span class="badge bg-secondary"><i class="bi bi-star"></i> 2</span>
+                                            }
+                                            else if (rank == 3)
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger"><i class="bi bi-star"></i> 3</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-muted border">@rank</span>
+                                            }
+                                        </td>
+                                        <td class="fw-semibold text-dark">@prod.ProductName</td>
+                                        <td class="text-end">@prod.Price.ToString("N0") đ</td>
+                                        <td class="text-center fw-bold text-primary">@prod.TotalSold cái</td>
+                                        <td class="text-end pe-3 fw-bold text-success">@prod.TotalRevenue.ToString("N0") đ</td>
+                                    </tr>
+                                    rank++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-3 text-muted">Chưa có dữ liệu bán hàng.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Biểu đồ tròn Top sản phẩm bán chạy -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark">
+                        <i class="bi bi-pie-chart-fill me-2 text-success"></i>Tỷ Trọng Số Lượng Bán Top 5
+                    </h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <div style="width: 80%; margin: auto;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Nhúng thư viện Chart.js theo yêu cầu đề bài Lab 6 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Nhận dữ liệu từ ViewBag (Convert sang JSON để JS hiểu được theo đề bài Lab 6)
+    const labels = @Json.Serialize(ViewBag.Labels);
+    const dataValues = @Json.Serialize(ViewBag.Values);
+
+    const ctx = document.getElementById('myChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar', // Có thể đổi thành 'line', 'pie', 'doughnut'
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Doanh thu (Triệu VNĐ)',
+                data: dataValues,
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + ' Tr';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Biểu đồ tròn Doughnut cho Top 5 sản phẩm
+    const topLabels = @Json.Serialize(ViewBag.TopProductLabels);
+    const topValues = @Json.Serialize(ViewBag.TopProductValues);
+
+    if (topLabels && topLabels.length > 0) {
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: topLabels,
+                datasets: [{
+                    data: topValues,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 206, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+</script>

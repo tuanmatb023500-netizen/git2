@@ -1,0 +1,55 @@
+@model QuanLyCuaHangQuanAo.DAL.CategoryDAL
+@{
+    ViewData["Title"] = $"Chỉnh sửa danh mục #{Model.Id}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card card-custom p-4 shadow">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-warning text-dark p-2 rounded-circle me-3">
+                    <i class="bi bi-pencil-square fs-4"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">CHỈNH SỬA DANH MỤC</h4>
+                    <small class="text-muted">Mã danh mục: #@Model.Id | Phân quyền: ManagerOnly</small>
+                </div>
+            </div>
+
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Mã định danh (ID)</label>
+                    <input type="text" class="form-control bg-light" value="@Model.Id" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">
+                        Tên danh mục <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Name" class="form-control" autofocus required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4 form-check form-switch">
+                    <input asp-for="Active" class="form-check-input" type="checkbox" role="switch" id="activeSwitch" />
+                    <label class="form-check-label fw-semibold" for="activeSwitch">
+                        Trạng thái kích hoạt
+                    </label>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Hủy & Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-warning px-4 fw-semibold text-dark shadow-sm">
+                        <i class="bi bi-save me-1"></i> Cập nhật thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

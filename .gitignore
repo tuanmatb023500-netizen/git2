@@ -4,3 +4,9 @@
 *.vsidx
 *.suo
 *.user
+LAB6/**/bin/
+LAB6/**/obj/
+LAB7/**/bin/
+LAB7/**/obj/
+LAB8/**/bin/
+LAB8/**/obj/

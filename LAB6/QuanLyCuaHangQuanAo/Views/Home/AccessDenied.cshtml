@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Từ chối truy cập (403)";
+}
+
+<div class="row justify-content-center my-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card card-custom text-center p-4 border-warning border-3 shadow">
+            <div class="card-body">
+                <div class="mb-3">
+                    <i class="bi bi-shield-slash text-warning display-1"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-2">403 - TỪ CHỐI TRUY CẬP</h2>
+                <h5 class="text-danger fw-semibold mb-3">Bạn không có quyền thực hiện chức năng này!</h5>
+                <p class="text-muted mb-4">
+                    Tài khoản của bạn hiện có vai trò <strong>@(User.IsInRole("Employee") ? "Nhân viên (Employee)" : "Khách")</strong>, trong khi chức năng này chỉ dành riêng cho <strong>Quản lý (Manager)</strong> theo chính sách <code>ManagerOnly</code>.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-controller="Categories" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại danh mục
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                        <i class="bi bi-house-door me-1"></i> Trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

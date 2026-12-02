@@ -1,0 +1,63 @@
+@model QuanLyCuaHangQuanAo.DAL.UserDAL
+@{
+    ViewData["Title"] = $"Chi tiết nhân viên: {Model.FullName}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="card card-custom p-4 shadow-sm border-0 bg-white">
+            <h2 class="h3 fw-bold text-dark border-bottom pb-2 mb-3">
+                <i class="bi bi-person-badge text-primary me-2"></i>Hồ sơ nhân viên
+            </h2>
+
+            <div class="bg-light p-3 rounded-3 mb-4">
+                <dl class="row mb-0 fs-6">
+                    <dt class="col-sm-4 text-muted">Mã ID:</dt>
+                    <dd class="col-sm-8 fw-bold">#@Model.Id</dd>
+
+                    <dt class="col-sm-4 text-muted">Họ và tên:</dt>
+                    <dd class="col-sm-8 fw-bold text-dark fs-5">@Model.FullName</dd>
+
+                    <dt class="col-sm-4 text-muted">Email:</dt>
+                    <dd class="col-sm-8"><code>@Model.Email</code></dd>
+
+                    <dt class="col-sm-4 text-muted">Số điện thoại:</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</dd>
+
+                    <dt class="col-sm-4 text-muted">Vai trò:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Role)
+                        {
+                            <span class="badge bg-danger">Quản lý (Manager)</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">Nhân viên (Employee)</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Trạng thái:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Active)
+                        {
+                            <span class="badge bg-success">Đang hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Tạm khóa</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="d-flex justify-content-between pt-2 border-top">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning fw-semibold text-dark">
+                    <i class="bi bi-pencil me-1"></i> Chỉnh sửa
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

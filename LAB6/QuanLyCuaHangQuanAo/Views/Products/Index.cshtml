@@ -1,0 +1,134 @@
+@model List<QuanLyCuaHangQuanAo.DAL.ProductDAL>
+@using QuanLyCuaHangQuanAo.DAL
+@{
+    ViewData["Title"] = "Quản lý sản phẩm thời trang";
+    var isManager = User.IsInRole("Manager");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h2 fw-bold text-dark mb-1">
+            <i class="bi bi-tag-fill text-primary me-2"></i>Sản phẩm thời trang
+        </h1>
+        <p class="text-muted small mb-0">Quản lý danh mục mẫu áo, quần và giá bán (LAB 5 - Bài 1 & Bài 3)</p>
+    </div>
+
+    @if (isManager)
+    {
+        <p class="mb-0">
+            <a asp-action="Create" class="btn btn-primary fw-semibold shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Create New
+            </a>
+        </p>
+    }
+</div>
+
+<!-- BÀI 3 (2 ĐIỂM): NÂNG CẤP CHỨC NĂNG - LỌC THEO LOẠI & TÌM KIẾM THEO TÊN -->
+<div class="card card-custom p-3 mb-4 bg-white border-0 shadow-sm">
+    <form method="get" asp-action="Index" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold text-muted mb-1">
+                <i class="bi bi-funnel me-1"></i> Lọc theo danh mục:
+            </label>
+            <select name="categoryId" asp-items="ViewBag.Categories" class="form-select form-select-sm">
+                <option value="">-- Tất cả danh mục --</option>
+            </select>
+        </div>
+
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold text-muted mb-1">
+                <i class="bi bi-search me-1"></i> Tìm kiếm theo tên sản phẩm:
+            </label>
+            <input type="text" name="keyword" value="@ViewBag.CurrentKeyword" class="form-control form-control-sm" placeholder="Nhập tên hoặc mã sản phẩm cần tìm..." />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end gap-2 mt-auto">
+            <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">
+                <i class="bi bi-search"></i> Tìm kiếm & Lọc
+            </button>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary" title="Đặt lại bộ lọc">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- BÀI 1: BẢNG DANH SÁCH SẢN PHẨM CHUẨN ĐỀ BÀI -->
+<div class="card card-custom p-0 overflow-hidden shadow-sm border-0">
+    <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th style="width: 70px;">Id</th>
+                <th style="width: 160px;">Category</th>
+                <th>Name</th>
+                <th style="width: 140px;" class="text-end">Price</th>
+                <th style="width: 120px;" class="text-center">Image</th>
+                <th style="width: 90px;" class="text-center">Active</th>
+                <th style="width: 220px;" class="text-center">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var d in Model)
+                {
+                    var category = CategoryDAL.GetById(d.CategoryId);
+                    <tr>
+                        <td class="fw-bold text-muted">@d.Id</td>
+                        <td>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                                @(category?.Name ?? "Chưa phân loại")
+                            </span>
+                        </td>
+                        <td class="fw-semibold">
+                            @d.Name
+                            <span class="d-block text-muted small">Mã: <code>@d.Code</code></span>
+                        </td>
+                        <td class="text-end fw-bold text-success">
+                            @d.Price.ToString("N0") đ
+                        </td>
+                        <td class="text-center">
+                            @if (!string.IsNullOrWhiteSpace(d.Image))
+                            {
+                                <img src="@(Url.Content($"~/uploads/{d.Image}"))" alt="@(d.Name ?? "Image")" class="img-thumbnail rounded" style="max-height:80px; object-fit: cover;" onerror="this.onerror=null; this.src='https://placehold.co/80x80?text=Fashion';" />
+                            }
+                            else
+                            {
+                                <span class="text-muted small fst-italic">No image</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (d.Active)
+                            {
+                                <span class="badge bg-success">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">No</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-info">Details</a>
+                            @if (isManager)
+                            {
+                                <span>|</span>
+                                <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-warning text-dark">Edit</a>
+                                <span>|</span>
+                                <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-1"></i>
+                        Không tìm thấy sản phẩm nào phù hợp với điều kiện tìm kiếm.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,157 @@
+@model QuanLyCuaHangQuanAo.DAL.BillDAL
+@{
+    ViewData["Title"] = "Chi Tiết Hóa Đơn " + Model.Code;
+    var items = ViewBag.Items as List<QuanLyCuaHangQuanAo.DAL.BillDetailViewModelDTO> ?? new List<QuanLyCuaHangQuanAo.DAL.BillDetailViewModelDTO>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-file-earmark-text me-2"></i>Chi Tiết Hóa Đơn: @Model.Code
+            </h2>
+            <p class="text-muted mb-0">Thông tin chi tiết sản phẩm và thanh toán đơn hàng (Lab 6 - Bài 1)</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="bi bi-printer me-1"></i> In Hóa Đơn
+            </button>
+            <a asp-action="Index" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i> Về Danh Sách
+            </a>
+        </div>
+    </div>
+
+    <!-- Thông tin chung hóa đơn -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-light py-2">
+                    <span class="fw-bold"><i class="bi bi-info-circle me-2"></i>Thông Tin Giao Dịch</span>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">Mã đơn hàng:</dt>
+                        <dd class="col-sm-8 fw-bold text-primary">@Model.Code</dd>
+
+                        <dt class="col-sm-4 text-muted">Ngày tạo đơn:</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+
+                        <dt class="col-sm-4 text-muted">Nhân viên tạo:</dt>
+                        <dd class="col-sm-8 fw-semibold">
+                            <i class="bi bi-person-badge me-1"></i>@ViewBag.StaffName
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">Trạng thái:</dt>
+                        <dd class="col-sm-8">
+                            @if (string.Equals(Model.Status, "PAID", StringComparison.OrdinalIgnoreCase) || string.Equals(Model.Status, "completed", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Đã thanh toán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@Model.Status</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-light py-2">
+                    <span class="fw-bold"><i class="bi bi-person-heart me-2"></i>Thông Tin Khách Hàng</span>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">Tên khách hàng:</dt>
+                        <dd class="col-sm-8 fw-bold">@ViewBag.CustomerName</dd>
+
+                        <dt class="col-sm-4 text-muted">Số điện thoại:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(ViewBag.CustomerPhone) ? "Chưa cung cấp" : ViewBag.CustomerPhone)</dd>
+
+                        <dt class="col-sm-4 text-muted">Loại khách:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.CustomerId.HasValue)
+                            {
+                                <span class="badge bg-info text-dark"><i class="bi bi-award me-1"></i>Hội viên tích điểm</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-muted border">Khách mua trực tiếp</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách sản phẩm trong hóa đơn -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0 fw-bold">
+                <i class="bi bi-bag-check me-2"></i>Danh Sách Sản Phẩm Thời Trang Trong Đơn (@items.Count mục)
+            </h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width: 50px;">#</th>
+                        <th>Tên Sản Phẩm Thời Trang</th>
+                        <th class="text-center">Kích Cỡ (Size)</th>
+                        <th class="text-center">Màu Sắc</th>
+                        <th class="text-center">Mã Vạch</th>
+                        <th class="text-center">Số Lượng</th>
+                        <th class="text-end">Đơn Giá</th>
+                        <th class="text-end pe-3">Thành Tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (items.Any())
+                    {
+                        int stt = 1;
+                        foreach (var it in items)
+                        {
+                            <tr>
+                                <td class="text-center text-muted">@(stt++)</td>
+                                <td class="fw-semibold text-dark">@it.ProductName</td>
+                                <td class="text-center"><span class="badge bg-secondary">@it.Size</span></td>
+                                <td class="text-center"><span class="badge bg-light text-dark border">@it.Color</span></td>
+                                <td class="text-center font-monospace text-muted small">@it.Barcode</td>
+                                <td class="text-center fw-bold">@it.Quantity</td>
+                                <td class="text-end">@it.UnitPrice.ToString("N0") đ</td>
+                                <td class="text-end pe-3 fw-bold text-primary">@it.TotalPrice.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-3 text-muted">Không có chi tiết sản phẩm.</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="7" class="text-end">Tổng tiền hàng:</th>
+                        <th class="text-end pe-3">@Model.TotalAmount.ToString("N0") đ</th>
+                    </tr>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <tr>
+                            <th colspan="7" class="text-end text-danger">Giảm giá điểm thành viên:</th>
+                            <th class="text-end pe-3 text-danger">-@Model.DiscountAmount.ToString("N0") đ</th>
+                        </tr>
+                    }
+                    <tr class="table-primary fs-5">
+                        <th colspan="7" class="text-end fw-bold text-primary">TỔNG THANH TOÁN (THỰC THU):</th>
+                        <th class="text-end pe-3 fw-bold text-success">@((Model.TotalAmount - Model.DiscountAmount).ToString("N0")) đ</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
