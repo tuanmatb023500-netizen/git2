@@ -2,87 +2,458 @@
 @using QLCuaHangQuanAo.Models
 @{
     Layout = "~/Views/Shared/_ShopLayout.cshtml";
-    ViewData["Title"] = "Hồ Sơ Tài Khoản & Hạng VIP";
+    ViewData["Title"] = "Tài Khoản Của Tôi";
     var kh = ViewBag.KhachHang as KhachHang;
-    int diem = kh?.DiemTichLuy ?? 0;
-    string hangVip = diem >= 300 ? "VIP Kim Cương" : diem >= 150 ? "VIP Vàng" : diem >= 50 ? "VIP Bạc" : "Thành Viên Mới";
+    string initials = !string.IsNullOrWhiteSpace(Model.HoTen) ? Model.HoTen.Trim().Substring(0, 1).ToUpper() : "U";
+    int donCho = ViewBag.DonChoXacNhan != null ? (int)ViewBag.DonChoXacNhan : 0;
+    int donGiao = ViewBag.DonDangGiao != null ? (int)ViewBag.DonDangGiao : 0;
+    int donXong = ViewBag.DonHoanThanh != null ? (int)ViewBag.DonHoanThanh : 0;
 }
 
+<style>
+    .sv-acc-card {
+        background: linear-gradient(135deg, #594638 0%, #735B49 100%);
+        border-radius: 12px;
+        color: #FFFFFF;
+    }
+    .sv-acc-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #F5F0E8;
+        color: #594638;
+        font-weight: 800;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 2px solid #B69B7D;
+    }
+    .sv-acc-nav {
+        background: #FFFFFF;
+        border: 1px solid #E8E0D5;
+        border-radius: 12px;
+        padding: 10px;
+    }
+    .sv-acc-nav .nav-link,
+    .sv-acc-nav .sv-acc-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        padding: 10px 14px;
+        border-radius: 8px;
+        color: #292521;
+        font-weight: 500;
+        font-size: 0.88rem;
+        text-decoration: none;
+        border: none;
+        background: transparent;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .sv-acc-nav .nav-link:hover,
+    .sv-acc-nav .sv-acc-link:hover {
+        background: #F5F0E8;
+        color: #594638;
+    }
+    .sv-acc-nav .nav-link.active {
+        background: #594638;
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+    .sv-acc-panel {
+        background: #FFFFFF;
+        border: 1px solid #E8E0D5;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 10px rgba(41, 37, 33, 0.03);
+    }
+    .sv-voucher-card {
+        background: #FAF7F2;
+        border: 1px dashed #B69B7D;
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .sv-noti-item {
+        padding: 14px 0;
+        border-bottom: 1px solid #E8E0D5;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .sv-noti-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .sv-noti-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #F5F0E8;
+        color: #594638;
+        border: 1px solid #E8E0D5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+</style>
+
 <div class="sv-container py-3">
-    <div class="row g-3">
+    <div class="row g-4">
+        <!-- CỘT TRÁI: THẺ TÀI KHOẢN + MENU NGƯỜI MUA ĐẦY ĐỦ -->
         <div class="col-12 col-lg-4">
-            <div class="rounded-2 p-4 text-white shadow-sm mb-3" style="background: linear-gradient(135deg, #1649bd 0%, #2563eb 100%);">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                        <div class="small text-white-50 text-uppercase">SHOPVIET VIP</div>
-                        <h5 class="fw-bold mb-0 mt-1">@Model.HoTen</h5>
+            <div class="sv-acc-card p-4 shadow-sm mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="sv-acc-avatar">@initials</div>
+                    <div class="overflow-hidden">
+                        <div class="small text-uppercase" style="color: #E8E0D5; letter-spacing: 0.05em; font-size: 0.72rem;">Tài khoản người mua</div>
+                        <h5 class="fw-bold mb-1 text-white text-truncate">@Model.HoTen</h5>
+                        <div class="small" style="color: #F5F0E8;">
+                            Tài khoản: <strong style="color: #FFFFFF;">@Model.TenDangNhap</strong>
+                        </div>
                     </div>
-                    <span class="badge bg-white text-primary rounded-1 px-2 py-1 fw-bold">@hangVip</span>
                 </div>
-                <div class="p-3 rounded-2 mb-3" style="background: rgba(255,255,255,0.14);">
-                    <div class="small text-white-50">Điểm thưởng tích lũy</div>
-                    <div class="fs-3 fw-bold text-white">@diem <span class="fs-6 fw-normal">điểm</span></div>
-                </div>
-                <div class="small text-white-50">Mỗi 100.000đ mua sắm tích 1 điểm &bull; TK: <code>@Model.TenDangNhap</code></div>
             </div>
 
-            <div class="bg-white rounded-2 border p-2 d-flex flex-column gap-1 small">
-                <a asp-action="HoSo" class="btn btn-light text-start fw-bold text-primary"><i class="bi bi-person-vcard me-2"></i>Hồ Sơ &amp; Địa Chỉ Nhận Hàng</a>
-                <a asp-action="DonMua" class="btn btn-light text-start"><i class="bi bi-receipt me-2 text-primary"></i>Đơn Mua Của Tôi</a>
+            <div class="sv-acc-nav shadow-sm">
+                <div class="nav flex-column gap-1" id="buyerAccTabs" role="tablist">
+                    <button class="nav-link active" id="tab-profile-btn" data-bs-toggle="pill" data-bs-target="#tab-profile" type="button" role="tab">
+                        <i class="bi bi-person-vcard"></i>
+                        <span>Hồ Sơ Cá Nhân</span>
+                    </button>
+                    <button class="nav-link" id="tab-address-btn" data-bs-toggle="pill" data-bs-target="#tab-address" type="button" role="tab">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>Địa Chỉ Nhận Hàng</span>
+                    </button>
+                    <button class="nav-link" id="tab-size-btn" data-bs-toggle="pill" data-bs-target="#tab-size" type="button" role="tab">
+                        <i class="bi bi-rulers"></i>
+                        <span>Số Đo &amp; Size Của Tôi</span>
+                    </button>
+                    <a asp-action="DonMua" class="sv-acc-link">
+                        <i class="bi bi-receipt"></i>
+                        <span>Đơn Mua Của Tôi</span>
+                        <i class="bi bi-chevron-right ms-auto small text-muted"></i>
+                    </a>
+                    <a asp-action="GioHang" class="sv-acc-link">
+                        <i class="bi bi-cart3"></i>
+                        <span>Giỏ Hàng Của Tôi</span>
+                        <i class="bi bi-chevron-right ms-auto small text-muted"></i>
+                    </a>
+                    <button class="nav-link" id="tab-voucher-btn" data-bs-toggle="pill" data-bs-target="#tab-voucher" type="button" role="tab">
+                        <i class="bi bi-ticket-perforated"></i>
+                        <span>Kho Voucher &amp; Ưu Đãi</span>
+                    </button>
+                    <button class="nav-link" id="tab-noti-btn" data-bs-toggle="pill" data-bs-target="#tab-noti" type="button" role="tab">
+                        <i class="bi bi-bell"></i>
+                        <span>Thông Báo Của Tôi</span>
+                    </button>
+                    <button class="nav-link" id="tab-password-btn" data-bs-toggle="pill" data-bs-target="#tab-password" type="button" role="tab">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>Đổi Mật Khẩu</span>
+                    </button>
+
+                    <hr class="my-2" style="border-color: #E8E0D5;" />
+
+                    <form asp-controller="Auth" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="sv-acc-link text-danger">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Đăng Xuất</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
 
-        <!-- CỘT PHẢI: CẬP NHẬT HỒ SƠ & ĐỔI MẬT KHẨU -->
+        <!-- CỘT PHẢI: TÓM TẮT ĐƠN HÀNG + NỘI DUNG TỪNG MỤC -->
         <div class="col-12 col-lg-8">
-            <div class="bg-white rounded-4 border shadow-sm p-4 mb-4">
-                <h5 class="fw-bold mb-1">Hồ Sơ Của Tôi</h5>
-                <p class="text-muted small mb-4">Quản lý thông tin hồ sơ và địa chỉ giao hàng mặc định để đặt đơn nhanh hơn</p>
-
-                <form asp-action="CapNhatHoSo" method="post">
-                    @Html.AntiForgeryToken()
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label small fw-semibold">Tên đăng nhập</label>
-                            <input type="text" value="@Model.TenDangNhap" class="form-control bg-light rounded-3" readonly />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" name="hoTen" value="@Model.HoTen" required class="form-control rounded-3" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label small fw-semibold">Số điện thoại nhận hàng</label>
-                            <input type="text" name="soDienThoai" value="@(kh?.SoDienThoai ?? Model.SoDienThoai)" class="form-control rounded-3" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label small fw-semibold">Email</label>
-                            <input type="email" name="email" value="@(kh?.Email ?? Model.Email)" class="form-control rounded-3" />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Địa chỉ giao hàng mặc định</label>
-                            <input type="text" name="diaChi" value="@kh?.DiaChi" class="form-control rounded-3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." />
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-sv-rose px-4 py-2 mt-3">Lưu Thay Đổi</button>
-                </form>
+            <!-- TÓM TẮT NHANH 3 TRẠNG THÁI ĐƠN HÀNG -->
+            <div class="row g-3 mb-3">
+                <div class="col-4">
+                    <a asp-action="DonMua" asp-route-trangThai="Chờ xác nhận" class="text-decoration-none d-block bg-white border rounded-3 p-3 text-center shadow-sm" style="transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                        <div class="fs-4 fw-bold" style="color: #594638;">@donCho</div>
+                        <div class="small text-muted">Chờ xác nhận</div>
+                    </a>
+                </div>
+                <div class="col-4">
+                    <a asp-action="DonMua" asp-route-trangThai="Đang giao" class="text-decoration-none d-block bg-white border rounded-3 p-3 text-center shadow-sm" style="transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                        <div class="fs-4 fw-bold" style="color: #594638;">@donGiao</div>
+                        <div class="small text-muted">Đang giao</div>
+                    </a>
+                </div>
+                <div class="col-4">
+                    <a asp-action="DonMua" asp-route-trangThai="Hoàn thành" class="text-decoration-none d-block bg-white border rounded-3 p-3 text-center shadow-sm" style="transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                        <div class="fs-4 fw-bold" style="color: #594638;">@donXong</div>
+                        <div class="small text-muted">Hoàn thành</div>
+                    </a>
+                </div>
             </div>
 
-            <div class="bg-white rounded-4 border shadow-sm p-4">
-                <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock text-primary me-2"></i>Đổi Mật Khẩu Bảo Mật</h6>
-                <form asp-controller="Auth" asp-action="DoiMatKhau" method="post" class="row g-3 align-items-end">
-                    @Html.AntiForgeryToken()
-                    <div class="col-12 col-md-5">
-                        <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
-                        <input type="password" name="matKhauCu" required class="form-control rounded-3" />
+            <div class="tab-content" id="buyerAccTabContent">
+
+                <!-- 1. HỒ SƠ CÁ NHÂN -->
+                <div class="tab-pane fade show active" id="tab-profile" role="tabpanel">
+                    <div class="sv-acc-panel">
+                        <h5 class="fw-bold mb-1">Hồ Sơ Của Tôi</h5>
+                        <p class="text-muted small mb-4">Quản lý thông tin hồ sơ để bảo mật tài khoản và đặt hàng nhanh hơn</p>
+
+                        <form asp-action="CapNhatHoSo" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small fw-semibold">Tên đăng nhập</label>
+                                    <input type="text" value="@Model.TenDangNhap" class="form-control bg-light rounded-3" readonly />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" name="hoTen" value="@Model.HoTen" required class="form-control rounded-3" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small fw-semibold">Số điện thoại nhận hàng</label>
+                                    <input type="text" name="soDienThoai" value="@(kh?.SoDienThoai ?? Model.SoDienThoai)" class="form-control rounded-3" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small fw-semibold">Email</label>
+                                    <input type="email" name="email" value="@(kh?.Email ?? Model.Email)" class="form-control rounded-3" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Địa chỉ giao hàng mặc định</label>
+                                    <input type="text" name="diaChi" value="@kh?.DiaChi" class="form-control rounded-3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-sv-primary px-4 py-2 mt-4">Lưu Thay Đổi</button>
+                        </form>
                     </div>
-                    <div class="col-12 col-md-5">
-                        <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-                        <input type="password" name="matKhauMoi" required minlength="6" class="form-control rounded-3" />
+                </div>
+
+                <!-- 2. ĐỊA CHỈ NHẬN HÀNG -->
+                <div class="tab-pane fade" id="tab-address" role="tabpanel">
+                    <div class="sv-acc-panel">
+                        <h5 class="fw-bold mb-1">Địa Chỉ Nhận Hàng</h5>
+                        <p class="text-muted small mb-4">Địa chỉ mặc định sẽ được tự động điền sẵn khi bạn tiến hành đặt đơn</p>
+
+                        <div class="p-3 rounded-3 mb-4" style="background: #FAF7F2; border: 1px solid #E8E0D5;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong style="color: #292521;">@Model.HoTen</strong>
+                                <span class="badge" style="background: #594638; color: #FFFFFF;">Mặc định</span>
+                            </div>
+                            <div class="small text-muted mb-1">
+                                <i class="bi bi-telephone me-1"></i>@(string.IsNullOrWhiteSpace(kh?.SoDienThoai ?? Model.SoDienThoai) ? "Chưa cập nhật SĐT" : (kh?.SoDienThoai ?? Model.SoDienThoai))
+                            </div>
+                            <div class="small" style="color: #292521;">
+                                <i class="bi bi-geo-alt me-1 text-primary"></i>@(string.IsNullOrWhiteSpace(kh?.DiaChi) ? "Chưa có địa chỉ giao hàng mặc định" : kh.DiaChi)
+                            </div>
+                        </div>
+
+                        <form asp-action="CapNhatHoSo" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="hoTen" value="@Model.HoTen" />
+                            <input type="hidden" name="email" value="@(kh?.Email ?? Model.Email)" />
+                            <div class="row g-3">
+                                <div class="col-12 col-md-5">
+                                    <label class="form-label small fw-semibold">Số điện thoại người nhận</label>
+                                    <input type="text" name="soDienThoai" value="@(kh?.SoDienThoai ?? Model.SoDienThoai)" class="form-control rounded-3" placeholder="09xxxxxxxx" />
+                                </div>
+                                <div class="col-12 col-md-7">
+                                    <label class="form-label small fw-semibold">Địa chỉ chi tiết</label>
+                                    <input type="text" name="diaChi" value="@kh?.DiaChi" class="form-control rounded-3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-sv-primary px-4 py-2 mt-3">Cập Nhật Địa Chỉ</button>
+                        </form>
                     </div>
-                    <div class="col-12 col-md-2">
-                        <button type="submit" class="btn btn-dark w-100 rounded-3">Cập nhật</button>
+                </div>
+
+                <!-- 2.5. SỐ ĐO & SIZE CỦA TÔI -->
+                <div class="tab-pane fade" id="tab-size" role="tabpanel">
+                    <div class="sv-acc-panel">
+                        <h5 class="fw-bold mb-1">Số Đo &amp; Gợi Ý Size Của Tôi</h5>
+                        <p class="text-muted small mb-4">Lưu số đo cơ thể để ShopViet tự động gợi ý Size áo &amp; quần chuẩn form nhất cho bạn</p>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold">Chiều cao (cm)</label>
+                                <input type="number" id="szHeight" class="form-control rounded-3" min="140" max="205" value="168" oninput="calcMySize()" />
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold">Cân nặng (kg)</label>
+                                <input type="number" id="szWeight" class="form-control rounded-3" min="38" max="120" value="60" oninput="calcMySize()" />
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold">Form mặc ưa thích</label>
+                                <select id="szFit" class="form-select rounded-3" onchange="calcMySize()">
+                                    <option value="slim">Ôm vừa (Slim Fit)</option>
+                                    <option value="regular" selected>Thoải mái (Regular)</option>
+                                    <option value="oversize">Rộng rãi (Oversize)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
+                            <div>
+                                <div class="small text-muted mb-1">Kết quả gợi ý chuẩn form ShopViet:</div>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <div><span class="small text-muted">Size Áo / Váy:</span> <strong class="fs-5 ms-1" style="color: #594638;" id="lblTopSize">M</strong></div>
+                                    <div><span class="small text-muted">Size Quần:</span> <strong class="fs-5 ms-1" style="color: #594638;" id="lblBottomSize">30</strong></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sv-primary px-4 py-2" onclick="saveMySize()">Lưu Số Đo</button>
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1 text-primary"></i>
+                            Số đo được lưu riêng cho tài khoản <strong>@Model.TenDangNhap</strong> trên trình duyệt của bạn.
+                        </div>
                     </div>
-                </form>
+                </div>
+
+                <!-- 3. KHO VOUCHER & ƯU ĐÃI -->
+                <div class="tab-pane fade" id="tab-voucher" role="tabpanel">
+                    <div class="sv-acc-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h5 class="fw-bold mb-0">Kho Voucher &amp; Ưu Đãi</h5>
+                            <a asp-action="GioHang" class="small text-decoration-none fw-semibold text-primary">Tới Giỏ Hàng &rsaquo;</a>
+                        </div>
+                        <p class="text-muted small mb-4">Sao chép mã bên dưới và nhập tại trang Giỏ hàng để được giảm giá trực tiếp</p>
+
+                        <div class="d-flex flex-column gap-3">
+                            <div class="sv-voucher-card">
+                                <div>
+                                    <div class="fw-bold" style="color: #594638;">Giảm 20.000đ — Mã: SHOPVIET20</div>
+                                    <div class="small text-muted">Áp dụng cho mọi đơn hàng quần áo thời trang tại ShopViet</div>
+                                </div>
+                                <button type="button" class="btn btn-sv-primary btn-sm px-3 flex-shrink-0" onclick="copyAccVoucher('SHOPVIET20')">Sao chép</button>
+                            </div>
+
+                            <div class="sv-voucher-card">
+                                <div>
+                                    <div class="fw-bold" style="color: #594638;">Miễn Phí Vận Chuyển 50.000đ — Mã: FREESHIP50</div>
+                                    <div class="small text-muted">Áp dụng cho đơn hàng có giá trị từ 500.000đ trở lên</div>
+                                </div>
+                                <button type="button" class="btn btn-sv-primary btn-sm px-3 flex-shrink-0" onclick="copyAccVoucher('FREESHIP50')">Sao chép</button>
+                            </div>
+
+                            <div class="sv-voucher-card">
+                                <div>
+                                    <div class="fw-bold" style="color: #594638;">Ưu Đãi Đơn Lớn Giảm 100.000đ — Mã: VIP100</div>
+                                    <div class="small text-muted">Áp dụng cho đơn hàng từ 1.000.000đ trở lên</div>
+                                </div>
+                                <button type="button" class="btn btn-sv-primary btn-sm px-3 flex-shrink-0" onclick="copyAccVoucher('VIP100')">Sao chép</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. THÔNG BÁO CỦA TÔI -->
+                <div class="tab-pane fade" id="tab-noti" role="tabpanel">
+                    <div class="sv-acc-panel">
+                        <h5 class="fw-bold mb-1">Thông Báo Của Tôi</h5>
+                        <p class="text-muted small mb-3">Cập nhật mới nhất về ưu đãi và chính sách mua sắm tại ShopViet</p>
+
+                        <div class="sv-noti-item">
+                            <div class="sv-noti-icon"><i class="bi bi-truck"></i></div>
+                            <div>
+                                <div class="fw-semibold" style="color: #292521;">Ưu đãi miễn phí vận chuyển toàn quốc</div>
+                                <div class="small text-muted">Nhập mã <strong>FREESHIP50</strong> để giảm ngay 50.000đ cho đơn từ 500.000đ.</div>
+                            </div>
+                        </div>
+                        <div class="sv-noti-item">
+                            <div class="sv-noti-icon"><i class="bi bi-arrow-repeat"></i></div>
+                            <div>
+                                <div class="fw-semibold" style="color: #292521;">Chính sách đổi size tận nhà trong 7 ngày</div>
+                                <div class="small text-muted">Mọi đơn hàng quần áo đều được hỗ trợ đổi size miễn phí nếu mặc chưa vừa.</div>
+                            </div>
+                        </div>
+                        <div class="sv-noti-item">
+                            <div class="sv-noti-icon"><i class="bi bi-qr-code-scan"></i></div>
+                            <div>
+                                <div class="fw-semibold" style="color: #292521;">Thanh toán linh hoạt COD &amp; VietQR</div>
+                                <div class="small text-muted">Bạn có thể kiểm tra hàng trước khi thanh toán hoặc quét VietQR tự động điền số tiền.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. ĐỔI MẬT KHẨU -->
+                <div class="tab-pane fade" id="tab-password" role="tabpanel">
+                    <div class="sv-acc-panel">
+                        <h5 class="fw-bold mb-1">Đổi Mật Khẩu Bảo Mật</h5>
+                        <p class="text-muted small mb-4">Để bảo vệ tài khoản, vui lòng không chia sẻ mật khẩu cho người khác</p>
+
+                        <form asp-controller="Auth" asp-action="DoiMatKhau" method="post" class="row g-3">
+                            @Html.AntiForgeryToken()
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-semibold">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                                <input type="password" name="matKhauCu" required class="form-control rounded-3" placeholder="Nhập mật khẩu hiện tại" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-danger">*</span></label>
+                                <input type="password" name="matKhauMoi" required minlength="6" class="form-control rounded-3" placeholder="Nhập mật khẩu mới" />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-sv-primary px-4 py-2 mt-1">Cập Nhật Mật Khẩu</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+    const sizeKey = 'sv_size_profile_@Model.TenDangNhap';
+
+    function copyAccVoucher(code) {
+        if (navigator.clipboard) navigator.clipboard.writeText(code);
+        showShopToast('Đã sao chép mã ' + code + ' — áp dụng ngay tại Giỏ hàng!');
+    }
+
+    function calcMySize() {
+        const h = parseInt(document.getElementById('szHeight')?.value || '168');
+        const w = parseInt(document.getElementById('szWeight')?.value || '60');
+        const fit = document.getElementById('szFit')?.value || 'regular';
+        let score = (w - 45) / 10 + (h - 155) / 15;
+        if (fit === 'oversize') score += 0.65;
+        else if (fit === 'slim') score -= 0.45;
+
+        let top = 'M', bottom = '30';
+        if (score < 1.1) { top = 'S'; bottom = '29'; }
+        else if (score < 2.2) { top = 'M'; bottom = '30'; }
+        else if (score < 3.3) { top = 'L'; bottom = '31'; }
+        else { top = 'XL'; bottom = '32'; }
+
+        const tEl = document.getElementById('lblTopSize');
+        const bEl = document.getElementById('lblBottomSize');
+        if (tEl) tEl.textContent = top;
+        if (bEl) bEl.textContent = bottom;
+        return { h, w, fit, top, bottom };
+    }
+
+    function saveMySize() {
+        const data = calcMySize();
+        localStorage.setItem(sizeKey, JSON.stringify(data));
+        showShopToast('Đã lưu số đo! Gợi ý của bạn: Áo Size ' + data.top + ' • Quần Size ' + data.bottom);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            const saved = JSON.parse(localStorage.getItem(sizeKey) || 'null');
+            if (saved) {
+                if (saved.h) document.getElementById('szHeight').value = saved.h;
+                if (saved.w) document.getElementById('szWeight').value = saved.w;
+                if (saved.fit) document.getElementById('szFit').value = saved.fit;
+            }
+        } catch { }
+        calcMySize();
+    });
+</script>
+}

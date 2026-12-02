@@ -25,7 +25,7 @@ Xác minh tính đúng đắn, an toàn dữ liệu và tính toàn vẹn của 
 
 ### 1.4. Kết quả Kiểm thử Trực tiếp trên Trình duyệt (Live E2E QA — 11/11 Passed)
 - **Môi trường kiểm thử:** `https://localhost:7156` (0 lỗi Console, 0 lỗi Network, 140/140 ảnh thật không trùng lặp tải đầy đủ).
-- **Kịch bản đạt PASS 100%:** Trang bán hàng Online `/Shop` (2 tông màu Xanh Sapphire & Trắng, đủ 4 vai trò mẫu, 140 sản phẩm với 140 ảnh SHA256 riêng biệt, Giỏ hàng tích chọn + Voucher, Thanh toán COD/VietQR), Kênh Người Bán chuẩn Shopee Seller Centre, Dashboard Tổng quan & Chart.js@4.4.4, POS Quét mã vạch Barcode (`89300101` + phím tắt `F2`/`F9`), Thanh toán trừ tồn kho & In hóa đơn `SHOPVIET`, Cảnh báo tồn kho + Nhập nhanh `+20`, và Phân quyền 4 vai trò.
+- **Kịch bản đạt PASS 100%:** Trang bán hàng Online `/Shop` (phong cách Elegant Minimalist Be – Nâu – Trắng, đủ 4 vai trò mẫu, 140 sản phẩm với 140 ảnh SHA256 riêng biệt, Tài khoản Người mua có Số đo & Size cá nhân, Kho Voucher, Mua lại & Đổi Size 7 ngày, Giỏ hàng tích chọn + Voucher, Thanh toán COD/VietQR), Kênh Người Bán chuẩn Shopee Seller Centre, Dashboard Tổng quan & Chart.js@4.4.4, POS Quét mã vạch Barcode (`89300101` + phím tắt `F2`/`F9`), Thanh toán trừ tồn kho & In hóa đơn `SHOPVIET`, Cảnh báo tồn kho + Nhập nhanh `+20`, và Phân quyền 4 vai trò.
 
 ---
 

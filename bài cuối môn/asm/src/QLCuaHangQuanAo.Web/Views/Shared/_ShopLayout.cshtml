@@ -11,17 +11,25 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        /* HỆ MÀU TỐI GIẢN 2 TÔNG HÀI HÒA: XANH SAPPHIRE (#1a56db) & TRẮNG / XÁM NHẠT (#f5f5f7) */
+        /* PHONG CÁCH ELEGANT MINIMALIST: BE – NÂU – TRẮNG */
         :root {
-            --sv-primary: #1a56db;
-            --sv-primary-dark: #1e429f;
-            --sv-primary-soft: #eff6ff;
-            --sv-primary-border: #bfdbfe;
-            --sv-bg: #f5f5f7;
-            --sv-surface: #ffffff;
-            --sv-border: #e5e7eb;
-            --sv-text: #1f2937;
-            --sv-muted: #6b7280;
+            --sv-bg: #F5F0E8;
+            --sv-surface: #FFFFFF;
+            --sv-primary: #594638;
+            --sv-primary-dark: #433429;
+            --sv-beige: #B69B7D;
+            --sv-primary-soft: #F5F0E8;
+            --sv-primary-border: #E8E0D5;
+            --sv-border: #E8E0D5;
+            --sv-text: #292521;
+            --sv-muted: #82776B;
+            --bs-primary: #594638;
+            --bs-primary-rgb: 89, 70, 56;
+            --bs-link-color: #594638;
+            --bs-link-hover-color: #433429;
+            --bs-border-color: #E8E0D5;
+            --bs-body-color: #292521;
+            --bs-secondary-color: #82776B;
         }
 
         body {
@@ -31,47 +39,90 @@
             font-size: 0.875rem;
         }
 
+        /* ĐỒNG BỘ BOOTSTRAP UTILITIES SANG HỆ MÀU NÂU - BE (KHÔNG DÙNG XANH DƯƠNG) */
+        .text-primary { color: var(--sv-primary) !important; }
+        .bg-primary { background-color: var(--sv-primary) !important; }
+        .border-primary { border-color: var(--sv-primary) !important; }
+        .bg-primary-subtle { background-color: var(--sv-bg) !important; }
+        .border-primary-subtle { border-color: var(--sv-border) !important; }
+        .text-muted { color: var(--sv-muted) !important; }
+        .text-dark { color: var(--sv-text) !important; }
+        .border, .border-top, .border-bottom, .border-end { border-color: var(--sv-border) !important; }
+        .bg-light { background-color: #FAF7F2 !important; }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--sv-beige);
+            box-shadow: 0 0 0 0.2rem rgba(182, 155, 125, 0.22);
+        }
+        .form-check-input:checked {
+            background-color: var(--sv-primary);
+            border-color: var(--sv-primary);
+        }
+        .alert-primary {
+            background-color: #FFFFFF;
+            border-color: var(--sv-beige);
+            color: var(--sv-primary);
+        }
+
         .sv-container {
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 12px;
         }
 
-        /* KHỐI HEADER ĐỒNG NHẤT 1 MÀU CHỦ ĐẠO (CHUẨN CẤU TRÚC SHOPEE, KHÔNG RỜI RẠC) */
+        /* HEADER NỀN TRẮNG THANH LỊCH, LOGO NÂU TRẦM, THANH TÌM KIẾM KEM NHẠT */
         .sv-master-header {
-            background: linear-gradient(180deg, #1649bd 0%, #1a56db 100%);
-            color: #ffffff;
+            background: var(--sv-surface);
+            color: var(--sv-text);
             position: sticky;
             top: 0;
             z-index: 1030;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid var(--sv-border);
+            box-shadow: 0 2px 10px rgba(41, 37, 33, 0.05);
         }
 
         .sv-util-row {
-            font-size: 0.78rem;
-            padding: 6px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.84rem;
+            padding: 8px 0;
+            background: #FAF7F2;
+            border-bottom: 1px solid var(--sv-border);
+            color: var(--sv-muted);
         }
         .sv-util-row a, .sv-util-row .sv-top-btn {
-            color: rgba(255, 255, 255, 0.92);
+            position: relative;
+            display: inline-block;
+            color: var(--sv-primary);
             text-decoration: none;
             background: none;
             border: none;
-            padding: 0;
-            font-size: 0.78rem;
-            transition: opacity 0.15s;
+            padding: 2px 2px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .sv-util-row a::after, .sv-util-row .sv-top-btn::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 1.5px;
+            background: var(--sv-beige);
+            transition: width 0.22s ease;
         }
         .sv-util-row a:hover, .sv-util-row .sv-top-btn:hover {
-            opacity: 0.8;
-            color: #ffffff;
+            color: var(--sv-text);
+        }
+        .sv-util-row a:hover::after, .sv-util-row .sv-top-btn:hover::after {
+            width: 100%;
         }
         .sv-sep {
-            color: rgba(255, 255, 255, 0.3);
-            margin: 0 7px;
+            color: #D6C9BA;
+            margin: 0 8px;
         }
 
         .sv-main-header-row {
-            padding: 14px 0 10px 0;
+            padding: 14px 0 12px 0;
+            background: var(--sv-surface);
         }
 
         .sv-logo {
@@ -79,14 +130,14 @@
             align-items: center;
             gap: 10px;
             text-decoration: none;
-            color: #ffffff !important;
+            color: var(--sv-primary) !important;
             font-weight: 800;
             font-size: 1.55rem;
             letter-spacing: -0.02em;
             flex-shrink: 0;
         }
 
-        /* THANH TÌM KIẾM RỘNG, VUÔNG VỨC CHỈN CHU NHƯ SHOPEE */
+        /* THANH TÌM KIẾM NỀN KEM NHẠT, NÚT MÀU NÂU CHỦ ĐẠO */
         .sv-search-area {
             flex: 1;
             max-width: 780px;
@@ -94,25 +145,34 @@
         }
         .sv-search-box {
             display: flex;
-            background: #ffffff;
-            border-radius: 4px;
+            background: var(--sv-bg);
+            border: 1px solid var(--sv-border);
+            border-radius: 8px;
             padding: 3px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .sv-search-box:focus-within {
+            border-color: var(--sv-beige);
+            box-shadow: 0 0 0 3px rgba(182, 155, 125, 0.16);
         }
         .sv-search-box input {
             border: none;
             outline: none;
+            background: transparent;
             flex: 1;
-            padding: 7px 12px;
+            padding: 7px 14px;
             font-size: 0.88rem;
             color: var(--sv-text);
-            border-radius: 3px;
+            border-radius: 6px;
+        }
+        .sv-search-box input::placeholder {
+            color: var(--sv-muted);
         }
         .sv-search-box button {
             background: var(--sv-primary);
-            color: #ffffff;
+            color: #FFFFFF;
             border: none;
-            border-radius: 3px;
+            border-radius: 6px;
             padding: 0 22px;
             font-size: 0.95rem;
             transition: background 0.15s;
@@ -123,19 +183,36 @@
         .sv-trending-links {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 5px;
+            gap: 16px;
+            margin-top: 7px;
         }
         .sv-trending-links a {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 0.74rem;
+            position: relative;
+            color: var(--sv-primary);
+            font-size: 0.8rem;
+            font-weight: 500;
             text-decoration: none;
+            padding-bottom: 2px;
+            transition: color 0.2s ease;
+        }
+        .sv-trending-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 1.5px;
+            background: var(--sv-beige);
+            transition: width 0.22s ease;
         }
         .sv-trending-links a:hover {
-            text-decoration: underline;
+            color: var(--sv-text);
+        }
+        .sv-trending-links a:hover::after {
+            width: 100%;
         }
 
-        /* ICON GIỎ HÀNG & YÊU THÍCH GỌN GÀNG */
+        /* ICON GIỎ HÀNG GỌN GÀNG TÔNG NÂU */
         .sv-header-actions {
             display: flex;
             align-items: center;
@@ -144,22 +221,26 @@
         }
         .sv-hdr-icon {
             position: relative;
-            color: #ffffff !important;
-            font-size: 1.45rem;
+            color: var(--sv-primary) !important;
+            font-size: 1.5rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             padding: 4px;
+            transition: color 0.15s;
+        }
+        .sv-hdr-icon:hover {
+            color: var(--sv-primary-dark) !important;
         }
         .sv-hdr-badge {
             position: absolute;
             top: -3px;
             right: -8px;
-            background: #ffffff;
-            color: var(--sv-primary);
-            border: 1.5px solid var(--sv-primary);
+            background: var(--sv-primary);
+            color: #FFFFFF;
+            border: 1.5px solid #FFFFFF;
             font-size: 0.68rem;
-            font-weight: 800;
+            font-weight: 700;
             min-width: 20px;
             height: 18px;
             border-radius: 999px;
@@ -179,55 +260,57 @@
             right: 0;
             top: calc(100% + 6px);
             width: 360px;
-            background: #ffffff;
+            background: #FFFFFF;
             border: 1px solid var(--sv-border);
-            border-radius: 4px;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(41, 37, 33, 0.12);
             z-index: 1050;
-            padding: 12px;
+            padding: 14px;
             color: var(--sv-text);
         }
         .sv-minicart-wrap:hover .sv-minicart-popover {
             display: block;
         }
 
-        /* HỆ NÚT ĐỒNG BỘ 1 MÀU CHỦ ĐẠO */
+        /* HỆ NÚT ĐỒNG BỘ TÔNG NÂU CHỦ ĐẠO */
         .btn-sv-rose, .btn-sv-primary {
             background: var(--sv-primary);
-            color: #ffffff;
+            color: #FFFFFF;
             border: 1px solid var(--sv-primary);
             font-weight: 600;
-            border-radius: 4px;
-            transition: background 0.15s;
+            border-radius: 8px;
+            transition: background 0.15s, border-color 0.15s;
         }
         .btn-sv-rose:hover, .btn-sv-primary:hover {
             background: var(--sv-primary-dark);
             border-color: var(--sv-primary-dark);
-            color: #ffffff;
+            color: #FFFFFF;
         }
         .btn-sv-outline {
-            background: var(--sv-primary-soft);
+            background: var(--sv-bg);
             color: var(--sv-primary);
             border: 1px solid var(--sv-primary);
             font-weight: 600;
-            border-radius: 4px;
+            border-radius: 8px;
             transition: all 0.15s;
         }
         .btn-sv-outline:hover {
-            background: #dbeafe;
-            color: var(--sv-primary-dark);
+            background: var(--sv-primary);
+            color: #FFFFFF;
         }
 
-        /* KHỐI SECTION TRẮNG PHẲNG CHUẨN TMĐT */
+        /* KHỐI SECTION TRẮNG THANH LỊCH */
         .sv-section {
-            background: #ffffff;
-            border-radius: 4px;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-            margin-bottom: 16px;
+            background: var(--sv-surface);
+            border: 1px solid var(--sv-border);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(41, 37, 33, 0.03);
+            margin-bottom: 18px;
+            overflow: hidden;
         }
         .sv-section-hd {
-            padding: 14px 20px;
-            border-bottom: 1px solid #f1f5f9;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--sv-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -236,85 +319,65 @@
             font-size: 0.95rem;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--sv-muted);
+            color: var(--sv-primary);
             margin: 0;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.04em;
         }
 
-        /* THẺ SẢN PHẨM VUÔNG VỨC, ĐẶC KÍN, CHỈN CHU NHƯ SHOPEE */
+        /* THẺ SẢN PHẨM ELEGANT MINIMALIST: NỀN TRẮNG, BO GÓC 10PX, HOVER NHẸ */
         .sv-product-card {
-            background: #ffffff;
-            border: 1px solid #eaecef;
-            border-radius: 4px;
+            background: var(--sv-surface);
+            border: 1px solid var(--sv-border);
+            border-radius: 10px;
             overflow: hidden;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
             height: 100%;
             display: flex;
             flex-direction: column;
             position: relative;
         }
         .sv-product-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--sv-primary);
-            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.12);
+            transform: translateY(-3px);
+            border-color: var(--sv-beige);
+            box-shadow: 0 8px 20px rgba(89, 70, 56, 0.1);
         }
         .sv-product-img {
             position: relative;
             aspect-ratio: 1 / 1;
             overflow: hidden;
-            background: #f8f9fa;
+            background: var(--sv-bg);
             display: block;
         }
         .sv-product-img img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .sv-product-card:hover .sv-product-img img {
+            transform: scale(1.03);
         }
         .sv-mall-tag {
             position: absolute;
-            top: 6px;
+            top: 8px;
             left: 0;
             background: var(--sv-primary);
-            color: #ffffff;
+            color: #FFFFFF;
             font-size: 0.65rem;
             font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 0 3px 3px 0;
+            padding: 2px 8px;
+            border-radius: 0 6px 6px 0;
         }
         .sv-discount-flag {
             position: absolute;
-            top: 0;
-            right: 0;
-            background: var(--sv-primary-soft);
-            color: var(--sv-primary);
+            top: 8px;
+            right: 8px;
+            background: var(--sv-primary);
+            color: #FFFFFF;
             font-size: 0.68rem;
             font-weight: 700;
-            padding: 2px 5px;
-            border-bottom-left-radius: 4px;
-            border-left: 1px solid var(--sv-primary-border);
-            border-bottom: 1px solid var(--sv-primary-border);
-        }
-        .sv-wish-btn {
-            position: absolute;
-            bottom: 6px;
-            right: 6px;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid #e5e7eb;
-            color: #9ca3af;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 0.8rem;
-            z-index: 2;
-        }
-        .sv-wish-btn:hover, .sv-wish-btn.liked {
-            color: var(--sv-primary);
-            border-color: var(--sv-primary-border);
-            background: var(--sv-primary-soft);
+            padding: 2px 7px;
+            border-radius: 6px;
         }
         .sv-price {
             color: var(--sv-primary);
@@ -324,14 +387,14 @@
             display: inline-block;
             font-size: 0.65rem;
             color: var(--sv-primary);
-            border: 1px solid var(--sv-primary-border);
-            background: var(--sv-primary-soft);
-            padding: 0 4px;
-            border-radius: 2px;
+            border: 1px solid var(--sv-beige);
+            background: var(--sv-bg);
+            padding: 1px 6px;
+            border-radius: 4px;
             line-height: 1.4;
         }
 
-        /* WIDGET CHAT GÓC DƯỚI PHẢI GỌN ĐỒNG MÀU */
+        /* WIDGET CHAT GÓC DƯỚI PHẢI TÔNG NÂU */
         .sv-floating-dock {
             position: fixed;
             right: 16px;
@@ -344,37 +407,41 @@
         }
         .sv-chat-trigger {
             background: var(--sv-primary);
-            color: #ffffff;
+            color: #FFFFFF;
             border: none;
-            border-radius: 4px;
-            padding: 8px 16px;
+            border-radius: 999px;
+            padding: 9px 18px;
             font-weight: 600;
             font-size: 0.85rem;
-            box-shadow: 0 4px 14px rgba(26, 86, 219, 0.28);
+            box-shadow: 0 4px 16px rgba(89, 70, 56, 0.28);
             display: inline-flex;
             align-items: center;
             gap: 6px;
             cursor: pointer;
+            transition: background 0.15s;
+        }
+        .sv-chat-trigger:hover {
+            background: var(--sv-primary-dark);
         }
         .sv-chat-window {
             display: none;
             width: 320px;
-            background: #ffffff;
-            border-radius: 6px;
+            background: #FFFFFF;
+            border-radius: 12px;
             border: 1px solid var(--sv-border);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 12px 32px rgba(41, 37, 33, 0.14);
             overflow: hidden;
         }
         .sv-chat-window.open {
             display: block;
         }
 
-        /* FOOTER TRẮNG SẠCH CHUẨN SHOPEE (CÓ ĐƯỜNG VIỀN TRÊN MÀU CHỦ ĐẠO) */
+        /* FOOTER TRẮNG SẠCH THANH LỊCH */
         .sv-footer {
-            background: #ffffff;
-            border-top: 4px solid var(--sv-primary);
+            background: var(--sv-surface);
+            border-top: 3px solid var(--sv-primary);
             color: var(--sv-muted);
-            margin-top: 40px;
+            margin-top: 44px;
             font-size: 0.8rem;
         }
         .sv-footer h6 {
@@ -382,6 +449,7 @@
             font-size: 0.78rem;
             font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.04em;
             margin-bottom: 12px;
         }
         .sv-footer a {
@@ -390,6 +458,19 @@
         }
         .sv-footer a:hover {
             color: var(--sv-primary);
+        }
+
+        @@media (max-width: 767.98px) {
+            .sv-main-header-row .sv-container {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .sv-search-area {
+                order: 3;
+                flex-basis: 100%;
+                margin: 4px 0 0 0;
+                max-width: 100%;
+            }
         }
     </style>
 </head>
@@ -523,7 +604,7 @@
 
     <!-- TOAST -->
     <div class="position-fixed bottom-0 start-0 p-3" style="z-index: 1080;">
-        <div id="svToast" class="toast align-items-center text-white border-0 rounded-2 shadow" style="background: #1f2937;" role="alert">
+        <div id="svToast" class="toast align-items-center text-white border-0 rounded-2 shadow" style="background: #594638;" role="alert">
             <div class="d-flex">
                 <div class="toast-body" id="svToastBody">Đã cập nhật giỏ hàng</div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
@@ -580,7 +661,7 @@
                 <span class="fw-bold small"><i class="bi bi-chat-dots me-1"></i> Chat với ShopViet</span>
                 <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChatBox()"></button>
             </div>
-            <div id="svChatMessages" class="p-3 small d-flex flex-column gap-2" style="height: 220px; overflow-y: auto; background: #f8fafc;">
+            <div id="svChatMessages" class="p-3 small d-flex flex-column gap-2" style="height: 220px; overflow-y: auto; background: #F5F0E8;">
                 <div class="bg-white border rounded-2 p-2 align-self-start" style="max-width: 85%;">
                     Xin chào! ShopViet sẵn sàng hỗ trợ bạn chọn Size, lấy mã giảm giá hoặc kiểm tra đơn hàng.
                 </div>
@@ -737,7 +818,7 @@
             const toastEl = document.getElementById('svToast');
             const bodyEl = document.getElementById('svToastBody');
             if (!toastEl || !bodyEl) return;
-            toastEl.style.background = isError ? '#dc2626' : '#1f2937';
+            toastEl.style.background = isError ? '#991b1b' : '#594638';
             bodyEl.textContent = msg;
             bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2400 }).show();
         }

@@ -29,53 +29,53 @@
 }
 
 <style>
-    /* KHỐI BANNER ĐẦU TRANG KHÍT CHẶT, CÓ HÌNH ẢNH THẬT (KHÔNG TRỐNG TRẢI) */
+    /* KHỐI BANNER ĐẦU TRANG TÔNG BE – NÂU – TRẮNG ELEGANT MINIMALIST */
     .sv-top-stage {
-        background: #ffffff;
-        border-bottom: 1px solid #eaecef;
-        padding: 18px 0 14px 0;
-        margin-bottom: 16px;
+        background: #FFFFFF;
+        border-bottom: 1px solid var(--sv-border);
+        padding: 20px 0 16px 0;
+        margin-bottom: 18px;
         margin-top: -16px;
     }
     .sv-banner-grid {
         display: grid;
         grid-template-columns: 2fr 1fr;
-        gap: 6px;
+        gap: 10px;
     }
     .sv-slide-card {
-        height: 242px;
-        border-radius: 4px;
+        height: 248px;
+        border-radius: 12px;
         padding: 24px 28px;
-        color: #ffffff;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
         overflow: hidden;
         position: relative;
+        border: 1px solid var(--sv-border);
     }
     .sv-slide-photos {
         display: flex;
-        gap: 8px;
+        gap: 10px;
         flex-shrink: 0;
     }
     .sv-slide-photos img {
-        width: 108px;
-        height: 150px;
+        width: 112px;
+        height: 156px;
         object-fit: cover;
-        border-radius: 6px;
-        border: 2px solid rgba(255, 255, 255, 0.85);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-        background: #ffffff;
+        border-radius: 10px;
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 8px 20px rgba(41, 37, 33, 0.16);
+        background: #FFFFFF;
     }
     .sv-side-stack {
         display: grid;
         grid-template-rows: 1fr 1fr;
-        gap: 6px;
-        height: 242px;
+        gap: 10px;
+        height: 248px;
     }
     .sv-side-banner {
-        border-radius: 4px;
+        border-radius: 12px;
         padding: 14px 16px;
         display: flex;
         align-items: center;
@@ -87,12 +87,16 @@
         width: 78px;
         height: 88px;
         object-fit: cover;
-        border-radius: 4px;
-        border: 1px solid rgba(255,255,255,0.6);
+        border-radius: 8px;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 4px 10px rgba(41, 37, 33, 0.12);
         flex-shrink: 0;
     }
+    #svHeroCarousel .carousel-indicators button {
+        background-color: var(--sv-primary);
+    }
 
-    /* DẢI TIỆN ÍCH NHANH ĐỒNG MÀU DỊU MẮT */
+    /* DẢI TIỆN ÍCH NHANH TÔNG KEM - NÂU THANH LỊCH */
     .sv-quick-row {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
@@ -106,9 +110,9 @@
         text-align: center;
         text-decoration: none;
         color: var(--sv-text);
-        padding: 6px 4px;
-        border-radius: 4px;
-        transition: transform 0.15s;
+        padding: 8px 4px;
+        border-radius: 8px;
+        transition: transform 0.15s, color 0.15s;
     }
     .sv-quick-item:hover {
         transform: translateY(-2px);
@@ -118,17 +122,56 @@
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        border: 1px solid var(--sv-primary-border);
-        background: var(--sv-primary-soft);
+        border: 1px solid var(--sv-border);
+        background: var(--sv-bg);
         color: var(--sv-primary);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         margin-bottom: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .sv-quick-item:hover .sv-quick-icon {
+        background: var(--sv-primary);
+        color: #FFFFFF;
     }
 
-    /* LƯỚI DANH MỤC 7 CỘT ĐỀU KHÍT 100%, DÙNG ẢNH SẢN PHẨM THẬT */
+    /* CHUYỂN SLIDE MƯỢT MÀ & HIỆU ỨNG HOVER NÚT BANNER */
+    #svHeroCarousel.carousel-fade .carousel-item {
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sv-slide-photos img {
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sv-slide-card:hover .sv-slide-photos img {
+        transform: scale(1.03);
+    }
+    .sv-banner-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+    .sv-banner-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(41, 37, 33, 0.18);
+    }
+    .sv-banner-cta-light {
+        background: #F5F0E8;
+        color: #594638;
+        border: 1px solid #E8E0D5;
+    }
+    .sv-banner-cta-light:hover {
+        background: #FFFFFF;
+        color: #292521;
+        border-color: #B69B7D;
+        box-shadow: 0 8px 20px rgba(41, 37, 33, 0.24);
+    }
+
+    /* LƯỚI DANH MỤC 7 CỘT ĐỀU KHÍT, HOVER NÂNG NHẸ & PHÓNG TO ẢNH */
     .sv-cat-grid {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
@@ -138,75 +181,135 @@
         flex-direction: column;
         align-items: center;
         text-align: center;
-        padding: 16px 8px;
-        border-right: 1px solid #f2f4f7;
+        padding: 18px 8px;
+        border-right: 1px solid var(--sv-border);
         text-decoration: none;
         color: var(--sv-text);
-        transition: box-shadow 0.15s, background 0.15s;
+        transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
     }
     .sv-cat-cell:last-child {
         border-right: none;
     }
     .sv-cat-cell:hover, .sv-cat-cell.active {
-        background: var(--sv-primary-soft);
+        background: var(--sv-bg);
         color: var(--sv-primary);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(89, 70, 56, 0.08);
     }
     .sv-cat-thumb {
-        width: 68px;
-        height: 68px;
-        border-radius: 50%;
+        width: 74px;
+        height: 74px;
+        border-radius: 12px;
         overflow: hidden;
-        background: #f3f4f6;
-        border: 1px solid #e5e7eb;
-        margin-bottom: 8px;
+        background: var(--sv-bg);
+        border: 1px solid var(--sv-border);
+        margin-bottom: 10px;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .sv-cat-cell:hover .sv-cat-thumb {
+        border-color: var(--sv-beige);
+        box-shadow: 0 6px 14px rgba(89, 70, 56, 0.14);
     }
     .sv-cat-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sv-cat-cell:hover .sv-cat-thumb img {
+        transform: scale(1.08);
     }
 
-    /* LƯỚI 6 CỘT CHUẨN SÀN TMĐT (FLASH SALE, MALL, GỢI Ý HÔM NAY) */
+    /* LƯỚI 6 CỘT & 5 CỘT SẢN PHẨM */
     .sv-grid-6 {
         display: grid;
         grid-template-columns: repeat(6, 1fr);
-        gap: 10px;
+        gap: 12px;
     }
     .sv-grid-5 {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 10px;
+        gap: 12px;
+    }
+    .sv-countdown-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
     }
     .sv-timer-box {
-        background: #1f2937;
-        color: #ffffff;
+        background: var(--sv-primary);
+        color: #FFFFFF;
         font-weight: 700;
-        font-size: 0.78rem;
-        padding: 2px 6px;
-        border-radius: 3px;
-        min-width: 26px;
+        font-size: 0.86rem;
+        letter-spacing: 0.04em;
+        padding: 4px 8px;
+        border-radius: 7px;
+        border: 1px solid var(--sv-beige);
+        min-width: 34px;
         text-align: center;
         display: inline-block;
+        box-shadow: 0 2px 6px rgba(89, 70, 56, 0.16);
+    }
+    .sv-timer-colon {
+        color: var(--sv-primary);
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+    .sv-flash-card {
+        background: #FFFFFF;
+        border: 1px solid var(--sv-border);
+        border-radius: 10px;
+        padding: 10px;
+        height: 100%;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .sv-flash-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--sv-beige);
+        box-shadow: 0 10px 22px rgba(89, 70, 56, 0.11);
+    }
+    .sv-flash-card img {
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sv-flash-card:hover img {
+        transform: scale(1.06);
+    }
+    .sv-flash-sale-price {
+        display: inline-block;
+        color: var(--sv-primary);
+        background: var(--sv-bg);
+        border: 1px solid var(--sv-border);
+        border-radius: 6px;
+        padding: 2px 10px;
+        font-size: 1.02rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
     }
     .sv-sort-bar {
-        background: #ededf0;
-        border-radius: 4px;
-        padding: 10px 16px;
-        margin-bottom: 12px;
+        background: #FFFFFF;
+        border: 1px solid var(--sv-border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
     }
     .sv-sort-btn {
-        background: #ffffff;
+        background: var(--sv-bg);
         color: var(--sv-text);
-        border: 1px solid #dcdce0;
-        border-radius: 3px;
+        border: 1px solid var(--sv-border);
+        border-radius: 6px;
         padding: 5px 14px;
         font-size: 0.82rem;
         text-decoration: none;
         font-weight: 500;
+        transition: all 0.15s;
+    }
+    .sv-sort-btn:hover {
+        border-color: var(--sv-beige);
+        color: var(--sv-primary);
     }
     .sv-sort-btn.active {
         background: var(--sv-primary);
-        color: #ffffff;
+        color: #FFFFFF;
         border-color: var(--sv-primary);
     }
 
@@ -228,27 +331,27 @@
 
 @if (!isFiltering)
 {
-    <!-- KHỐI BANNER + DẢI TIỆN ÍCH TRÊN NỀN TRẮNG LIỀN MẠCH NHƯ SHOPEE -->
+    <!-- KHỐI BANNER QUẢNG CÁO TÔNG BE & NÂU TRẦM THANH LỊCH -->
     <div class="sv-top-stage">
         <div class="sv-container">
             <div class="sv-banner-grid">
-                <!-- CAROUSEL TRÁI (2/3) CÓ HÌNH ẢNH THỜI TRANG THẬT -->
-                <div id="svHeroCarousel" class="carousel slide" data-bs-ride="carousel">
+                <!-- CAROUSEL TRÁI (2/3) CHUYỂN SLIDE MƯỢT MÀ -->
+                <div id="svHeroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4800">
                     <div class="carousel-indicators mb-2">
                         <button type="button" data-bs-target="#svHeroCarousel" data-bs-slide-to="0" class="active"></button>
                         <button type="button" data-bs-target="#svHeroCarousel" data-bs-slide-to="1"></button>
                         <button type="button" data-bs-target="#svHeroCarousel" data-bs-slide-to="2"></button>
                     </div>
-                    <div class="carousel-inner rounded-1">
+                    <div class="carousel-inner rounded-3">
                         <div class="carousel-item active">
-                            <div class="sv-slide-card" style="background: linear-gradient(120deg, #1649bd 0%, #2563eb 100%);">
+                            <div class="sv-slide-card" style="background: linear-gradient(125deg, #F5F0E8 0%, #E5D7C5 100%); color: #292521;">
                                 <div>
-                                    <span class="badge bg-white text-primary fw-bold mb-2">BỘ SƯU TẬP MỚI 2026</span>
-                                    <h3 class="fw-extrabold mb-2">Thời Trang Chính Hãng<br />Ưu Đãi Đến 100.000Đ</h3>
-                                    <p class="small text-white-50 mb-3" style="max-width: 340px;">
-                                        Bao ship 0Đ đơn từ 500K &bull; Đổi size tận nhà miễn phí trong 7 ngày.
+                                    <span class="badge fw-semibold mb-2 px-2 py-1" style="background: #594638; color: #FFFFFF; letter-spacing: 0.04em;">BỘ SƯU TẬP MỚI 2026</span>
+                                    <h3 class="fw-bold mb-2" style="color: #292521;">Thời Trang Tối Giản<br />Ưu Đãi Đến 100.000Đ</h3>
+                                    <p class="small mb-3" style="max-width: 340px; color: #594638;">
+                                        Miễn phí vận chuyển đơn từ 500K &bull; Đổi size tận nhà miễn phí trong 7 ngày.
                                     </p>
-                                    <a href="#all-products" class="btn btn-light btn-sm fw-bold text-primary px-3 py-2 rounded-1">Mua Sắm Ngay</a>
+                                    <a href="#all-products" class="btn btn-sv-primary sv-banner-cta btn-sm px-4 py-2">Xem Sản Phẩm <i class="bi bi-arrow-right"></i></a>
                                 </div>
                                 <div class="sv-slide-photos">
                                     <img src="@img1" alt="Lookbook 1" />
@@ -257,14 +360,14 @@
                             </div>
                         </div>
                         <div class="carousel-item">
-                            <div class="sv-slide-card" style="background: linear-gradient(120deg, #1e3a8a 0%, #1d4ed8 100%);">
+                            <div class="sv-slide-card" style="background: linear-gradient(125deg, #594638 0%, #735B49 100%); color: #FFFFFF;">
                                 <div>
-                                    <span class="badge bg-white text-primary fw-bold mb-2">THƯƠNG HIỆU NỔI BẬT</span>
-                                    <h3 class="fw-extrabold mb-2">6 Thương Hiệu Lớn<br />Cam Kết Chính Hãng 100%</h3>
-                                    <p class="small text-white-50 mb-3" style="max-width: 340px;">
+                                    <span class="badge fw-semibold mb-2 px-2 py-1" style="background: #B69B7D; color: #FFFFFF; letter-spacing: 0.04em;">THƯƠNG HIỆU NỔI BẬT</span>
+                                    <h3 class="fw-bold mb-2 text-white">6 Thương Hiệu Lớn<br />Cam Kết Chính Hãng 100%</h3>
+                                    <p class="small mb-3" style="max-width: 340px; color: #EFE7DC;">
                                         Coolmate, Uniqlo, Zara, Routine, Elise &amp; H&amp;M — đủ size S, M, L, XL.
                                     </p>
-                                    <a href="#brand-section" class="btn btn-light btn-sm fw-bold text-primary px-3 py-2 rounded-1">Xem Thương Hiệu</a>
+                                    <a href="#brand-section" class="btn sv-banner-cta sv-banner-cta-light btn-sm px-4 py-2">Xem Thương Hiệu <i class="bi bi-arrow-right"></i></a>
                                 </div>
                                 <div class="sv-slide-photos">
                                     <img src="@img3" alt="Lookbook 3" />
@@ -273,14 +376,14 @@
                             </div>
                         </div>
                         <div class="carousel-item">
-                            <div class="sv-slide-card" style="background: linear-gradient(120deg, #1e429f 0%, #3b82f6 100%);">
+                            <div class="sv-slide-card" style="background: linear-gradient(125deg, #EFE7DC 0%, #DFCEBC 100%); color: #292521;">
                                 <div>
-                                    <span class="badge bg-white text-primary fw-bold mb-2">FLASH SALE GIỜ VÀNG</span>
-                                    <h3 class="fw-extrabold mb-2">Đồng Loạt Giảm 17%<br />Tặng Thêm Voucher 50K</h3>
-                                    <p class="small text-white-50 mb-3" style="max-width: 340px;">
+                                    <span class="badge fw-semibold mb-2 px-2 py-1" style="background: #594638; color: #FFFFFF; letter-spacing: 0.04em;">FLASH SALE GIỜ VÀNG</span>
+                                    <h3 class="fw-bold mb-2" style="color: #292521;">Đồng Loạt Giảm 17%<br />Tặng Thêm Voucher 50K</h3>
+                                    <p class="small mb-3" style="max-width: 340px; color: #594638;">
                                         Thanh toán linh hoạt COD hoặc quét mã VietQR tự động điền số tiền.
                                     </p>
-                                    <a href="#flash-section" class="btn btn-light btn-sm fw-bold text-primary px-3 py-2 rounded-1">Săn Deal Ngay</a>
+                                    <a href="#flash-section" class="btn btn-sv-primary sv-banner-cta btn-sm px-4 py-2">Săn Deal Ngay <i class="bi bi-arrow-right"></i></a>
                                 </div>
                                 <div class="sv-slide-photos">
                                     <img src="@img5" alt="Lookbook 5" />
@@ -291,23 +394,23 @@
                     </div>
                 </div>
 
-                <!-- 2 BANNER PHỤ BÊN PHẢI (1/3) ĐỒNG MÀU XANH & TRẮNG HÀI HÒA -->
+                <!-- 2 BANNER PHỤ BÊN PHẢI (1/3) TÔNG NÂU TRẦM & BE HÀI HÒA -->
                 <div class="sv-side-stack">
-                    <div class="sv-side-banner text-white" style="background: linear-gradient(135deg, #1e429f 0%, #2563eb 100%);">
+                    <div class="sv-side-banner text-white" style="background: linear-gradient(135deg, #594638 0%, #6D5645 100%);">
                         <div>
-                            <div class="badge bg-white text-primary mb-1" style="font-size:0.65rem;">FREESHIP TOÀN QUỐC</div>
-                            <div class="fw-extrabold fs-6">Giảm Ngay 50.000Đ</div>
-                            <div style="font-size:0.74rem;" class="text-white-50 mb-2">Mã: <strong class="text-white">FREESHIP50</strong></div>
-                            <button type="button" class="btn btn-light btn-sm py-0 px-2 fw-semibold text-primary rounded-1" style="font-size:0.74rem;" onclick="copyVoucher('FREESHIP50')">Lưu mã</button>
+                            <div class="badge mb-1" style="background: #B69B7D; color: #FFFFFF; font-size: 0.65rem;">FREESHIP TOÀN QUỐC</div>
+                            <div class="fw-bold fs-6 text-white">Giảm Ngay 50.000Đ</div>
+                            <div style="font-size:0.74rem; color: #EFE7DC;" class="mb-2">Mã: <strong class="text-white">FREESHIP50</strong></div>
+                            <button type="button" class="btn btn-sm py-1 px-3 fw-semibold rounded-2" style="background: #F5F0E8; color: #594638; font-size:0.74rem;" onclick="copyVoucher('FREESHIP50')">Lưu mã</button>
                         </div>
                         <img src="@img7" alt="Promo 1" />
                     </div>
-                    <div class="sv-side-banner" style="background: #eff6ff; border: 1px solid #bfdbfe;">
+                    <div class="sv-side-banner" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
                         <div>
-                            <div class="badge bg-primary text-white mb-1" style="font-size:0.65rem;">THÀNH VIÊN VIP</div>
-                            <div class="fw-extrabold fs-6 text-dark">Voucher 100.000Đ</div>
-                            <div style="font-size:0.74rem;" class="text-muted mb-2">Mã: <strong class="text-primary">VIP100</strong> (Đơn 1Tr)</div>
-                            <button type="button" class="btn btn-sv-primary btn-sm py-0 px-2 rounded-1" style="font-size:0.74rem;" onclick="copyVoucher('VIP100')">Lưu mã</button>
+                            <div class="badge mb-1" style="background: #594638; color: #FFFFFF; font-size: 0.65rem;">ƯU ĐÃI ĐƠN LỚN</div>
+                            <div class="fw-bold fs-6" style="color: #292521;">Voucher 100.000Đ</div>
+                            <div style="font-size:0.74rem; color: #82776B;" class="mb-2">Mã: <strong style="color: #594638;">VIP100</strong> (Đơn 1Tr)</div>
+                            <button type="button" class="btn btn-sv-primary btn-sm py-1 px-3" style="font-size:0.74rem;" onclick="copyVoucher('VIP100')">Lưu mã</button>
                         </div>
                         <img src="@img8" alt="Promo 2" />
                     </div>
@@ -368,14 +471,17 @@
         @if (flashSale.Any())
         {
             <section id="flash-section" class="sv-section">
-                <div class="sv-section-hd">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="fw-extrabold fs-6" style="color: var(--sv-primary); letter-spacing: 0.03em;">
-                            <i class="bi bi-lightning-fill"></i>FLASH SALE
+                <div class="sv-section-hd flex-wrap gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="fw-bold fs-6" style="color: var(--sv-primary); letter-spacing: 0.05em;">
+                            <i class="bi bi-lightning-fill me-1"></i>FLASH SALE
                         </span>
-                        <div class="d-flex align-items-center gap-1 ms-1">
-                            <span class="sv-timer-box" id="cdHours">02</span>:
-                            <span class="sv-timer-box" id="cdMins">45</span>:
+                        <span class="small text-muted d-none d-sm-inline ms-1">Kết thúc sau</span>
+                        <div class="sv-countdown-wrap">
+                            <span class="sv-timer-box" id="cdHours">02</span>
+                            <span class="sv-timer-colon">:</span>
+                            <span class="sv-timer-box" id="cdMins">45</span>
+                            <span class="sv-timer-colon">:</span>
                             <span class="sv-timer-box" id="cdSecs">30</span>
                         </div>
                     </div>
@@ -385,17 +491,21 @@
                     <div class="sv-grid-6">
                         @foreach (var item in flashSale)
                         {
+                            var origPrice = Math.Round(item.GiaBan * 1.2m / 1000m) * 1000m;
                             <a asp-action="ChiTiet" asp-route-id="@item.MaSanPham" class="text-decoration-none text-dark">
-                                <div class="border rounded-1 p-2 h-100 position-relative">
-                                    <div class="position-relative mb-2" style="aspect-ratio: 1/1; overflow: hidden; background: #f8f9fa;">
+                                <div class="sv-flash-card position-relative">
+                                    <div class="position-relative mb-2 rounded-2 overflow-hidden" style="aspect-ratio: 1/1; background: var(--sv-bg);">
                                         <img src="@item.HinhAnh" alt="@item.TenSanPham" class="w-100 h-100" style="object-fit: cover;" loading="lazy" />
                                         <span class="sv-discount-flag">-17%</span>
                                     </div>
                                     <div class="text-center">
-                                        <div class="sv-price fs-6 mb-1">@item.GiaBan.ToString("N0") đ</div>
-                                        <div class="rounded-pill overflow-hidden position-relative" style="height: 15px; background: #dbeafe;">
-                                            <div style="width: 74%; height: 100%; background: var(--sv-primary);"></div>
-                                            <span class="position-absolute top-50 start-50 translate-middle text-white fw-bold" style="font-size: 0.6rem; white-space: nowrap;">ĐANG BÁN CHẠY</span>
+                                        <div class="text-muted text-decoration-line-through mb-1" style="font-size: 0.74rem;">@origPrice.ToString("N0") đ</div>
+                                        <div class="mb-2">
+                                            <span class="sv-flash-sale-price">@item.GiaBan.ToString("N0") đ</span>
+                                        </div>
+                                        <div class="rounded-pill overflow-hidden position-relative" style="height: 16px; background: #E8E0D5;">
+                                            <div style="width: 74%; height: 100%; background: linear-gradient(90deg, #594638, #B69B7D);"></div>
+                                            <span class="position-absolute top-50 start-50 translate-middle text-white fw-semibold" style="font-size: 0.6rem; white-space: nowrap;">ĐANG BÁN CHẠY</span>
                                         </div>
                                     </div>
                                 </div>
@@ -424,8 +534,8 @@
                         {
                             var bImg = brandImages.ContainsKey(th.MaThuongHieu) ? brandImages[th.MaThuongHieu] : img2;
                             <a asp-action="Index" asp-route-maThuongHieu="@th.MaThuongHieu" class="text-decoration-none text-dark">
-                                <div class="border rounded-1 overflow-hidden text-center h-100">
-                                    <div style="aspect-ratio: 1/1; overflow: hidden; background: #f8f9fa;">
+                                <div class="border rounded-3 overflow-hidden text-center h-100 bg-white">
+                                    <div style="aspect-ratio: 1/1; overflow: hidden; background: var(--sv-bg);">
                                         <img src="@bImg" alt="@th.TenThuongHieu" class="w-100 h-100" style="object-fit: cover;" loading="lazy" />
                                     </div>
                                     <div class="p-2 bg-white border-top">
@@ -455,11 +565,11 @@
                             var top = topSelling[idx];
                             var matchedSp = Model.FirstOrDefault(x => x.TenSanPham == top.TenSanPham);
                             <a asp-action="ChiTiet" asp-route-id="@(matchedSp?.MaSanPham ?? 1)" class="text-decoration-none text-dark">
-                                <div class="border rounded-1 overflow-hidden h-100">
-                                    <div class="position-relative" style="aspect-ratio: 1/1; background: #f8f9fa;">
+                                <div class="border rounded-3 overflow-hidden h-100 bg-white">
+                                    <div class="position-relative" style="aspect-ratio: 1/1; background: var(--sv-bg);">
                                         <img src="@(string.IsNullOrEmpty(top.HinhAnh) ? matchedSp?.HinhAnh : top.HinhAnh)" alt="@top.TenSanPham" class="w-100 h-100" style="object-fit: cover;" loading="lazy" />
                                         <span class="sv-mall-tag">TOP @(idx + 1)</span>
-                                        <div class="position-absolute bottom-0 start-0 end-0 text-white text-center py-1" style="background: rgba(0,0,0,0.45); font-size: 0.72rem;">
+                                        <div class="position-absolute bottom-0 start-0 end-0 text-white text-center py-1" style="background: rgba(89, 70, 56, 0.78); font-size: 0.72rem;">
                                             Bán @top.DaBan+ / tháng
                                         </div>
                                     </div>
@@ -526,16 +636,16 @@
     </div>
 
     <!-- TIÊU ĐỀ GỢI Ý HÔM NAY GỌN ĐẸP -->
-    <div class="bg-white rounded-1 text-center py-2 mb-3" style="border-bottom: 3px solid var(--sv-primary);">
-        <span class="fw-bold text-uppercase" style="color: var(--sv-primary); letter-spacing: 0.04em;">
+    <div class="bg-white rounded-3 border text-center py-2 mb-3" style="border-bottom: 3px solid var(--sv-primary) !important;">
+        <span class="fw-bold text-uppercase" style="color: var(--sv-primary); letter-spacing: 0.05em;">
             @(!string.IsNullOrEmpty(tuKhoa) ? $"KẾT QUẢ TÌM KIẾM: \"{tuKhoa}\"" : "GỢI Ý HÔM NAY")
         </span>
     </div>
 
-    <!-- 6. LƯỚI 6 CỘT SẢN PHẨM ĐẶC KÍN, CHỈN CHU NHƯ SHOPEE -->
+    <!-- 6. LƯỚI 6 CỘT SẢN PHẨM ELEGANT MINIMALIST -->
     @if (!Model.Any())
     {
-        <div class="bg-white rounded-1 border p-5 text-center">
+        <div class="bg-white rounded-3 border p-5 text-center">
             <i class="bi bi-search fs-1 text-muted"></i>
             <h6 class="fw-bold mt-3">Không tìm thấy sản phẩm nào phù hợp</h6>
             <p class="text-muted small mb-3">Hãy thử từ khóa khác hoặc đặt lại bộ lọc để xem toàn bộ sản phẩm.</p>
@@ -548,6 +658,7 @@
             @foreach (var sp in Model)
             {
                 int fakeSold = 24 + (sp.MaSanPham * 7) % 150;
+                var origPrice = Math.Round(sp.GiaBan * 1.2m / 1000m) * 1000m;
                 <div class="sv-product-card">
                     <div class="sv-product-img">
                         <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="d-block w-100 h-100">
@@ -557,7 +668,7 @@
                     </div>
                     <div class="p-2 d-flex flex-column flex-grow-1 justify-content-between">
                         <div>
-                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="text-dark text-decoration-none d-block mb-1"
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="text-dark text-decoration-none d-block mb-1 fw-medium"
                                style="font-size: 0.8rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em;">
                                 @sp.TenSanPham
                             </a>
@@ -566,9 +677,17 @@
                                 <span class="sv-voucher-tag">Freeship</span>
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-baseline pt-1">
-                            <span class="sv-price" style="font-size: 0.92rem;">@sp.GiaBan.ToString("N0")đ</span>
-                            <span class="text-muted" style="font-size: 0.68rem;">Đã bán @fakeSold</span>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-baseline pt-1 mb-2">
+                                <div>
+                                    <span class="sv-price d-block" style="font-size: 0.92rem;">@sp.GiaBan.ToString("N0")đ</span>
+                                    <span class="text-muted text-decoration-line-through" style="font-size: 0.68rem;">@origPrice.ToString("N0")đ</span>
+                                </div>
+                                <span class="text-muted" style="font-size: 0.68rem;">Đã bán @fakeSold</span>
+                            </div>
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-sv-primary btn-sm w-100 py-1" style="font-size: 0.76rem;">
+                                Mua ngay
+                            </a>
                         </div>
                     </div>
                 </div>

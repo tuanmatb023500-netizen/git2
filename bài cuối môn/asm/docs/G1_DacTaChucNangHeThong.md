@@ -20,7 +20,7 @@ Hệ thống **Quản lý cửa hàng quần áo (Clothing Store Management Syst
 Hệ thống được chia thành 7 phân hệ chính phục vụ **Website Bán Quần Áo Trực Tuyến TMĐT (`/Shop`)**, **Kênh Người Bán (Seller Centre)** & **Bán hàng tại quầy (POS)**:
 
 0. **Phân hệ Trang Bán Hàng Online TMĐT (`/Shop`):**
-   - Giao diện 2 tông màu hài hòa Xanh Sapphire (`#1a56db`) & Trắng: Header 2 tầng, Slider 3 banner ảnh thật, 7 danh mục ảnh tròn, Flash Sale đếm ngược, Thương Hiệu Chính Hãng (6 hãng), Lưới 6 cột 140 sản phẩm (20 SP/danh mục — 140 ảnh không trùng SHA256), Bảng quy đổi Size, Đánh giá 5 sao, Giỏ hàng tích chọn + Voucher, Đặt hàng COD/VietQR, Đơn mua 5 trạng thái & Hồ sơ VIP.
+   - Giao diện phong cách thời trang **Elegant Minimalist (Be `#F5F0E8` – Nâu `#594638` – Trắng `#FFFFFF`)**: Header nền trắng, Slider 3 banner ảnh thật chuyển mượt, 7 danh mục bo góc nhẹ, Flash Sale đếm ngược, Thương Hiệu Chính Hãng (6 hãng), Lưới 6 cột 140 sản phẩm (20 SP/danh mục — 140 ảnh không trùng SHA256), Bảng quy đổi Size, Đánh giá 5 sao, Giỏ hàng tích chọn + Voucher, Đặt hàng COD/VietQR, Tài khoản Người mua (Số đo & Size cá nhân, Địa chỉ, Kho Voucher, Thông báo) & Đơn mua 5 trạng thái (Mua lại & Đổi Size 7 ngày).
 
 1. **Phân hệ Xác thực & Phân quyền (Authentication & Authorization):**
    - Đăng nhập, đăng ký thành viên, đăng xuất, đổi mật khẩu.

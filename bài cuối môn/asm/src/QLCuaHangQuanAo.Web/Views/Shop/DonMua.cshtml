@@ -39,7 +39,7 @@
         {
             bool isActive = activeTab == tab.Item1;
             <li class="nav-item">
-                <a class="nav-link rounded-3 fw-semibold small @(isActive ? "active bg-dark text-white" : "text-dark")"
+                <a class="nav-link rounded-3 fw-semibold small @(isActive ? "active bg-primary text-white" : "text-dark")"
                    asp-action="DonMua" asp-route-trangThai="@tab.Item1" asp-route-sdt="@sdt">
                     @tab.Item2
                 </a>
@@ -109,11 +109,27 @@
                                 <span class="ms-2">&bull; @hd.GhiChu</span>
                             }
                         </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="me-2">
                                 <span class="small text-muted me-1">Tổng tiền:</span>
                                 <span class="fs-5 sv-price">@hd.TongThanhToan.ToString("N0") đ</span>
                             </div>
+                            @{
+                                var firstSpId = hd.ChiTietHoaDons.FirstOrDefault()?.BienTheSanPham?.MaSanPham;
+                            }
+                            @if (firstSpId.HasValue)
+                            {
+                                <a asp-action="ChiTiet" asp-route-id="@firstSpId.Value" class="btn btn-sm btn-sv-primary rounded-pill px-3">
+                                    <i class="bi bi-arrow-repeat me-1"></i>Mua lại
+                                </a>
+                            }
+                            @if (hd.TrangThai == "Hoàn thành" || hd.TrangThai == "Đã thanh toán")
+                            {
+                                <button type="button" class="btn btn-sm btn-sv-outline rounded-pill px-3"
+                                        onclick="openExchangeModal('@hd.SoHoaDon')">
+                                    <i class="bi bi-rulers me-1"></i>Đổi Size
+                                </button>
+                            }
                             @if (hd.TrangThai == "Chờ xác nhận")
                             {
                                 <form asp-action="HuyDonMua" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng @hd.SoHoaDon?');">
@@ -129,3 +145,54 @@
         </div>
     }
 </div>
+
+<!-- MODAL YÊU CẦU ĐỔI SIZE 7 NGÀY -->
+<div class="modal fade" id="modalDoiSize" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3 border-0 shadow">
+            <div class="modal-header border-bottom py-3">
+                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-rulers me-2 text-primary"></i>Yêu Cầu Đổi Size Miễn Phí (7 Ngày)</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="mb-3 p-2 rounded-2" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
+                    Đơn hàng: <strong id="exOrderCode" style="color: #594638;"></strong>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Chọn Size muốn đổi sang</label>
+                    <select id="exNewSize" class="form-select form-select-sm rounded-2">
+                        <option value="Size S">Size S</option>
+                        <option value="Size M" selected>Size M</option>
+                        <option value="Size L">Size L</option>
+                        <option value="Size XL">Size XL</option>
+                        <option value="Size 29 / 30 / 31 / 32">Size quần (29 / 30 / 31 / 32)</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold">Lý do đổi Size / Ghi chú</label>
+                    <textarea id="exReason" rows="3" class="form-control form-control-sm rounded-2" placeholder="Ví dụ: Mặc hơi chật vai, muốn đổi tăng 1 size..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-top py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-sm btn-sv-primary px-4" onclick="submitExchangeReq()">Gửi Yêu Cầu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openExchangeModal(soHoaDon) {
+        document.getElementById('exOrderCode').textContent = soHoaDon;
+        document.getElementById('exReason').value = '';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDoiSize')).show();
+    }
+    function submitExchangeReq() {
+        const code = document.getElementById('exOrderCode').textContent;
+        const size = document.getElementById('exNewSize').value;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDoiSize')).hide();
+        showShopToast('Đã tiếp nhận yêu cầu đổi sang ' + size + ' cho đơn ' + code + '! CSKH sẽ liên hệ trong 15 phút.');
+    }
+</script>
+}

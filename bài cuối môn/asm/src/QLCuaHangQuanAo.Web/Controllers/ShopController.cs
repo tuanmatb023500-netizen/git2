@@ -336,7 +336,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
             {
                 kh = await _khachHangDAL.LayTheoIdAsync(user.MaKhachHang.Value);
             }
+            var dsDon = await _banHangDAL.LayDonHangCuaKhachAsync(user.MaKhachHang, kh?.SoDienThoai ?? user.SoDienThoai, "TatCa");
             ViewBag.KhachHang = kh;
+            ViewBag.DonChoXacNhan = dsDon.Count(d => d.TrangThai == "Chờ xác nhận");
+            ViewBag.DonDangGiao = dsDon.Count(d => d.TrangThai == "Đang giao");
+            ViewBag.DonHoanThanh = dsDon.Count(d => d.TrangThai == "Hoàn thành" || d.TrangThai == "Đã thanh toán");
             return View(user);
         }
 
