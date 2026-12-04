@@ -147,21 +147,51 @@ namespace QLCuaHangQuanAo.DAL
                 await context.SaveChangesAsync();
             }
 
+            var khNam = await context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == "0988776655");
+            if (khNam != null && khNam.HoTen != "Nguyễn Hữu Dương")
+            {
+                khNam.HoTen = "Nguyễn Hữu Dương";
+            }
+
             if (!await context.NguoiDungs.AnyAsync(u => u.TenDangNhap == "khach_nam"))
             {
-                var khNam = await context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == "0988776655");
                 context.NguoiDungs.Add(new NguoiDung
                 {
                     TenDangNhap = "khach_nam",
                     MatKhau = "123456",
-                    HoTen = khNam?.HoTen ?? "Trần Văn Nam",
-                    Email = khNam?.Email ?? "nam.tran@gmail.com",
+                    HoTen = "Nguyễn Hữu Dương",
+                    Email = khNam?.Email ?? "duong.nguyen@gmail.com",
                     SoDienThoai = khNam?.SoDienThoai ?? "0988776655",
                     MaVaiTro = roleKh.MaVaiTro,
                     MaKhachHang = khNam?.MaKhachHang,
                     TrangThai = true,
                     NgayTao = DateTime.Now
                 });
+                await context.SaveChangesAsync();
+            }
+
+            // Đồng bộ họ tên 4 tài khoản mẫu (Admin, Nhân viên, Thủ kho, Khách hàng)
+            var demoNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["admin"] = "Mai Anh Tuấn",
+                ["nhanvien"] = "Bùi Kiến Quốc",
+                ["kho_anh"] = "Nguyễn Bá Hoàng Tân",
+                ["khach_nam"] = "Nguyễn Hữu Dương"
+            };
+            var demoUsers = await context.NguoiDungs
+                .Where(u => demoNames.Keys.Contains(u.TenDangNhap))
+                .ToListAsync();
+            bool namesChanged = false;
+            foreach (var u in demoUsers)
+            {
+                if (demoNames.TryGetValue(u.TenDangNhap, out var expectedName) && u.HoTen != expectedName)
+                {
+                    u.HoTen = expectedName;
+                    namesChanged = true;
+                }
+            }
+            if (namesChanged || context.ChangeTracker.HasChanges())
+            {
                 await context.SaveChangesAsync();
             }
 

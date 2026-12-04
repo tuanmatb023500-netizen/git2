@@ -287,3 +287,4 @@ C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHang
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\QLCuaHangQuanAo.Web.genruntimeconfig.cache
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\ref\QLCuaHangQuanAo.Web.dll
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\bin\Debug\net8.0\App_Data\staff_notifications.json

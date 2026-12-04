@@ -42,7 +42,7 @@
         <a asp-action="InHoaDon" asp-route-id="@Model.MaHoaDon" target="_blank" class="btn btn-primary fw-semibold shadow-sm">
             <i class="bi bi-printer me-1"></i> In Hóa Đơn
         </a>
-        @if (User.IsInRole("Admin") && Model.TrangThai != "Đã hủy")
+        @if ((User.IsInRole("Admin") || User.IsInRole("NhanVien") || User.IsInRole("QuanLyKho")) && Model.TrangThai != "Đã hủy")
         {
             <button type="button" class="btn btn-outline-danger bg-white fw-semibold" data-bs-toggle="modal" data-bs-target="#modalHuyHoaDon">
                 <i class="bi bi-x-octagon me-1"></i> Hủy Đơn &amp; Hoàn Kho
@@ -164,9 +164,9 @@
     </div>
 </div>
 
-@if (User.IsInRole("Admin") && Model.TrangThai != "Đã hủy")
+@if ((User.IsInRole("Admin") || User.IsInRole("NhanVien") || User.IsInRole("QuanLyKho")) && Model.TrangThai != "Đã hủy")
 {
-    <!-- MODAL HỦY HÓA ĐƠN & HOÀN TỒN KHO -->
+    <!-- MODAL HỦY HÓA ĐƠN & HOÀN TỒN KHO (LÝ DO KHÔNG BẮT BUỘC) -->
     <div class="modal fade" id="modalHuyHoaDon" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow">
@@ -174,19 +174,19 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.MaHoaDon" />
                     <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Hủy Hóa Đơn</h5>
+                        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Hủy Đơn Hàng</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body py-3">
                         <p class="small text-muted mb-3">
-                            Khi hủy hóa đơn <strong>@Model.SoHoaDon</strong>, hệ thống sẽ tự động <strong>hoàn trả toàn bộ số lượng sản phẩm đúng Size/Màu về kho</strong> và trừ lại điểm tích lũy đã cộng.
+                            Khi hủy đơn <strong>@Model.SoHoaDon</strong>, hệ thống sẽ tự động <strong>hoàn trả toàn bộ tồn kho đúng Size/Màu</strong> và gửi thông báo ngay tới chuông tài khoản của khách hàng.
                         </p>
-                        <label class="form-label small fw-semibold text-secondary">Lý do hủy hóa đơn</label>
-                        <input type="text" name="lyDo" required class="form-control" placeholder="VD: Khách đổi ý / Nhập nhầm size tại quầy..." />
+                        <label class="form-label small fw-semibold text-secondary">Lý do hủy đơn <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                        <input type="text" name="lyDo" class="form-control" placeholder="Có thể bỏ trống hoặc nhập lý do (VD: Hết size, khách nhờ hủy...)" />
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-danger px-4 fw-semibold">Xác Nhận Hủy &amp; Hoàn Kho</button>
+                        <button type="submit" class="btn btn-danger px-4 fw-semibold">Xác Nhận Hủy Đơn</button>
                     </div>
                 </form>
             </div>

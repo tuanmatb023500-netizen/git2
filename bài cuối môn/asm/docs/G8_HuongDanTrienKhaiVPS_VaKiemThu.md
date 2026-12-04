@@ -174,7 +174,7 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Họ và tên | Chức năng chính |
 |:---|:---|:---|:---|:---|
-| **Chủ shop / Admin** | `admin` | `admin123` | Trần Hoàng Nam | Toàn quyền quản trị nhân sự, danh mục, 140 sản phẩm, doanh thu, đơn hàng & POS |
-| **Thu ngân / Nhân viên** | `nhanvien` | `123456` | Lê Thu Trang | Duyệt đơn Online, bán hàng POS, in hóa đơn, quản lý hồ sơ khách hàng |
-| **Quản lý kho** | `kho_anh` | `123456` | Nguyễn Hoàng Anh | Quản lý 140 sản phẩm, danh mục, nhập kho biến thể, cảnh báo tồn kho |
-| **Khách hàng Online** | `khach_nam` | `123456` | Nguyễn Văn Nam | Mua sắm quần áo tại `/Shop`, giỏ hàng Voucher, đặt đơn COD/VietQR, theo dõi đơn |
+| **Chủ shop / Admin** | `admin` | `admin123` | Mai Anh Tuấn | Toàn quyền quản trị nhân sự, danh mục, 140 sản phẩm, doanh thu, đơn hàng & POS |
+| **Thu ngân / Nhân viên** | `nhanvien` | `123456` | Bùi Kiến Quốc | Duyệt đơn Online, bán hàng POS, in hóa đơn, quản lý hồ sơ khách hàng |
+| **Quản lý kho (Thủ kho)** | `kho_anh` | `123456` | Nguyễn Bá Hoàng Tân | Quản lý 140 sản phẩm, danh mục, nhập kho biến thể, cảnh báo tồn kho |
+| **Khách hàng Online** | `khach_nam` | `123456` | Nguyễn Hữu Dương | Mua sắm quần áo tại `/Shop`, giỏ hàng Voucher, đặt đơn COD/VietQR, theo dõi đơn |

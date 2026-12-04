@@ -12,7 +12,16 @@
 
     var bienThes = Model.BienTheSanPhams?.OrderBy(b => b.KichThuoc).ToList() ?? new List<BienTheSanPham>();
     var firstAvailable = bienThes.FirstOrDefault(b => b.SoLuongTon > 0) ?? bienThes.FirstOrDefault();
-    var fakeOriginal = Math.Round(Model.GiaBan * 1.2m / 1000m) * 1000m;
+    int discPct = ((Model.MaSanPham * 7 + 3) % 10) switch
+    {
+        0 => 10,
+        2 => 15,
+        5 => 20,
+        7 => 12,
+        9 => 25,
+        _ => 0
+    };
+    var fakeOriginal = discPct > 0 ? Math.Round(Model.GiaBan / (1m - discPct / 100m) / 1000m) * 1000m : Model.GiaBan;
     int fakeSold = 25 + (Model.MaSanPham * 9) % 160;
 }
 
@@ -90,10 +99,22 @@
                 <!-- GIÁ BÁN NỀN KEM NHẠT THANH LỊCH -->
                 <div class="p-3 rounded-3 mb-3 border" style="background: #F5F0E8;">
                     <div class="d-flex flex-wrap align-items-baseline gap-3">
-                        <span class="text-muted text-decoration-line-through fs-6">@fakeOriginal.ToString("N0")đ</span>
-                        <span class="fs-3 fw-bold" style="color: var(--sv-primary);">@Model.GiaBan.ToString("N0")đ</span>
-                        <span class="badge bg-primary rounded-1">GIẢM 17%</span>
+                        @if (discPct > 0)
+                        {
+                            <span class="text-muted text-decoration-line-through fs-6">@fakeOriginal.ToString("N0")đ</span>
+                            <span class="fs-3 fw-bold" style="color: var(--sv-primary);">@Model.GiaBan.ToString("N0")đ</span>
+                            <span class="badge bg-primary rounded-2">GIẢM @discPct%</span>
+                        }
+                        else
+                        {
+                            <span class="fs-3 fw-bold" style="color: var(--sv-primary);">@Model.GiaBan.ToString("N0")đ</span>
+                            <span class="badge rounded-2" style="background: #E8E0D5; color: #594638;">GIÁ NIÊM YẾT</span>
+                        }
                     </div>
+                    @if (discPct > 0)
+                    {
+                        <div class="small text-muted mt-1"><i class="bi bi-clock me-1 text-primary"></i>Chương trình ưu đãi áp dụng đến hết 23:59 hôm nay (@DateTime.Now.ToString("dd/MM/yyyy"))</div>
+                    }
                 </div>
 
                 <!-- MÃ GIẢM GIÁ & VẬN CHUYỂN -->

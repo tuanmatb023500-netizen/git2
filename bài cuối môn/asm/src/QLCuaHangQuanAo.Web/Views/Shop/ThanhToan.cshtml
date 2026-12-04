@@ -5,6 +5,10 @@
     ViewData["Title"] = "Thanh Toán Đơn Hàng";
     var cart = ViewBag.Cart as List<CartItemViewModel> ?? new List<CartItemViewModel>();
     decimal tongTienHang = ViewBag.TongTienHang != null ? (decimal)ViewBag.TongTienHang : cart.Sum(c => c.ThanhTien);
+    string vipTenHang = ViewBag.VipTenHang as string ?? "Thành viên";
+    int vipPhanTram = ViewBag.VipPhanTram != null ? (int)ViewBag.VipPhanTram : 0;
+    decimal giamGiaVip = ViewBag.GiamGiaVip != null ? (decimal)ViewBag.GiamGiaVip : 0;
+    decimal giamGiaVoucher = ViewBag.GiamGiaVoucher != null ? (decimal)ViewBag.GiamGiaVoucher : 0;
     decimal giamGia = ViewBag.GiamGia != null ? (decimal)ViewBag.GiamGia : 0;
     decimal tongThanhToan = ViewBag.TongThanhToan != null ? (decimal)ViewBag.TongThanhToan : (tongTienHang - giamGia);
 }
@@ -99,16 +103,35 @@
                             <span class="text-muted">Tổng tiền hàng:</span>
                             <span class="fw-semibold">@tongTienHang.ToString("N0") đ</span>
                         </div>
-                        @if (giamGia > 0)
+                        @if (giamGiaVip > 0)
+                        {
+                            <div class="d-flex justify-content-between text-success">
+                                <span>Đặc quyền <strong>@vipTenHang (-@vipPhanTram%)</strong>:</span>
+                                <span class="fw-bold">-@giamGiaVip.ToString("N0") đ</span>
+                            </div>
+                        }
+                        @if (giamGiaVoucher > 0)
                         {
                             <div class="d-flex justify-content-between text-success">
                                 <span>Voucher (<code>@Model.MaVoucher</code>):</span>
-                                <span class="fw-bold">-@giamGia.ToString("N0") đ</span>
+                                <span class="fw-bold">-@giamGiaVoucher.ToString("N0") đ</span>
                             </div>
                         }
                         <div class="d-flex justify-content-between">
                             <span class="text-muted">Phí vận chuyển:</span>
                             <span class="text-success fw-semibold">Miễn phí</span>
+                        </div>
+                        @{
+                            int diemDonNay = tongThanhToan >= 3000000 ? 160
+                                           : tongThanhToan >= 2000000 ? 100
+                                           : tongThanhToan >= 1000000 ? 50
+                                           : tongThanhToan >= 500000 ? 20 : 0;
+                        }
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Điểm VIP cộng thêm:</span>
+                            <span class="fw-bold" style="color: #8A6D4F;">
+                                @(diemDonNay > 0 ? $"+{diemDonNay} điểm VIP" : "0 điểm (đơn từ 500K +20đ)")
+                            </span>
                         </div>
                         <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mt-1">
                             <span class="fw-bold fs-6">Tổng thanh toán:</span>
@@ -120,7 +143,7 @@
                         <i class="bi bi-check2-circle me-1"></i> Xác Nhận Đặt Hàng
                     </button>
                     <div class="text-center text-muted mt-2" style="font-size: 0.74rem;">
-                        Đơn hàng sẽ tự động giữ hàng trong kho và tích điểm thành viên VIP.
+                        Đơn hàng sẽ tự động giữ hàng trong kho và cập nhật ngay vào mục Đơn Mua.
                     </div>
                 </div>
             </div>

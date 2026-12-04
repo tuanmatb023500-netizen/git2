@@ -25,7 +25,7 @@
 Trong hoạt động kinh doanh bán lẻ thời trang, mỗi mẫu quần áo thường có nhiều biến thể về **kích thước (Size S, M, L, XL, 29–32)** và **màu sắc**, dẫn đến việc quản lý thủ công bằng sổ sách hoặc Excel dễ gây sai lệch tồn kho, chậm trễ khi thanh toán giờ cao điểm và khó theo dõi doanh thu thực tế.
 
 Hệ thống **ShopViet** được xây dựng nhằm giải quyết triệt để các bài toán trên với các mục tiêu:
-- Vận hành song song **Trang bán hàng Online TMĐT (`/Shop`)** chuẩn Shopee (giao diện 2 tông màu hài hòa Xanh Sapphire & Trắng), **Kênh Người Bán (Seller Centre)** và **Bán hàng tại quầy (POS)** hỗ trợ **COD, Tiền mặt & VietQR**.
+- Vận hành song song **Trang bán hàng Online TMĐT (`/Shop`)** phong cách **Elegant Minimalist (Be – Nâu – Trắng)** kết hợp **Kênh Người Bán (Seller Centre)** và **Bán hàng tại quầy (POS)** hỗ trợ **COD, Tiền mặt & VietQR**.
 - Kiểm soát chính xác tồn kho **140 sản phẩm (7 danh mục &times; 20 SP, 140 ảnh thật 100% không trùng SHA256)** đến từng biến thể **Size / Màu / Barcode**, tự động trừ kho an toàn bằng **Database Transaction**.
 - Phân quyền chặt chẽ cho **4 nhóm người dùng**: **Chủ shop (`Admin`)**, **Nhân viên bán hàng (`NhanVien`)**, **Quản lý kho (`QuanLyKho`)** và **Khách hàng Online (`KhachHang`)**.
 - Cung cấp hệ thống báo cáo doanh thu, top hàng bán chạy, cảnh báo sắp hết hàng và xuất file Excel (`.CSV`).
@@ -33,7 +33,7 @@ Hệ thống **ShopViet** được xây dựng nhằm giải quyết triệt đ�
 ### 1.2. Đặc tả các phân hệ chức năng chính
 | STT | Phân hệ chức năng | Mô tả nghiệp vụ chi tiết |
 |:---:|:---|:---|
-| 1 | **Trang bán hàng Online (`/Shop`)** | Đầy đủ tính năng TMĐT chuẩn Shopee trên hệ màu 2 tông hài hòa (**Xanh Sapphire `#1a56db` & Trắng `#ffffff`**): **Header đồng nhất**, **Slider 3 banner ghép ảnh thật**, **Thanh 5 tiện ích nhanh**, **Danh mục 7 cột ảnh thật**, **Flash Sale 6 cột đếm ngược**, **Thương Hiệu Chính Hãng (6 hãng)**, **Tìm Kiếm Hàng Đầu**, **Lưới 6 cột Gợi Ý Hôm Nay (140 sản phẩm — mỗi danh mục 20 SP)**, **Chi tiết SP kèm Bảng quy đổi Size & Đánh giá 5 sao**, **Giỏ hàng tích chọn từng món + Voucher**, **Thanh toán COD / VietQR**, **Hồ sơ VIP (`/Shop/HoSo`)** và **Đơn mua 5 trạng thái**. |
+| 1 | **Trang bán hàng Online (`/Shop`)** | Giao diện **Elegant Minimalist (Be `#F5F0E8` – Nâu `#594638` – Trắng `#FFFFFF`)**: **Header đồng nhất**, **Slider 3 banner chuyển cảnh mượt**, **Danh mục 7 cột ảnh thật**, **Flash Sale theo 3 khung giờ (09:00–12:00, 12:00–18:00, 18:00–23:59)**, **Thương Hiệu Chính Hãng (6 hãng)**, **Lưới 6 cột Gợi Ý Hôm Nay phân trang gọn (18 SP/trang, 140 sản phẩm)**, **Chi tiết SP kèm Bảng quy đổi Size & Đánh giá 5 sao**, **Giỏ hàng tích chọn + Voucher**, **Thanh toán COD / VietQR**, **Tài khoản cá nhân (`/Shop/HoSo` có Số đo & Size)** và **Đơn mua (Mua lại & Đổi Size 7 ngày)**. |
 | 2 | **Xác thực & Phân quyền** | Đăng nhập/Đăng ký thành viên bằng Cookie Authentication (`SameAsRequest`), có sẵn 4 nhóm tài khoản mẫu (`admin`, `nhanvien`, `kho_anh`, `khach_nam`), phân quyền rõ **Admin**, **Nhân viên đơn hàng**, **Quản lý kho** và **Khách hàng**. |
 | 3 | **Kênh Người Bán & Đơn hàng** | Menu trái phân cấp đóng/mở chuẩn **Shopee Seller Centre** (*Trang Chủ, Quản Lý Đơn Hàng, Quản Lý Sản Phẩm, Chăm Sóc Khách Hàng, Dữ Liệu, Thiết Lập Shop*) phân tách đúng từng vai trò; duyệt đơn online (`Chờ xác nhận` &rarr; `Đang giao` &rarr; `Hoàn thành`) và in phiếu. |
 | 4 | **Quản lý 140 Sản phẩm & Kho** | CRUD **140 sản phẩm thời trang (7 danh mục &times; 20 SP/danh mục)**, ảnh thật đầy đủ, biến thể Size/Màu/Barcode, xuất Excel kho hàng (`.CSV`), cảnh báo tồn kho & nhập nhanh `+20`. |
@@ -324,10 +324,10 @@ erDiagram
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Họ và tên | Màn hình mặc định |
 |:---|:---|:---|:---|:---|
-| **Chủ shop (Admin)** | `admin` | `admin123` | Trần Hoàng Nam | Tổng quan (`/Home`) |
-| **Thu ngân / Nhân viên** | `nhanvien` | `123456` | Lê Thu Trang | Bán hàng POS (`/BanHang`) |
-| **Quản lý kho** | `kho_anh` | `123456` | Nguyễn Hoàng Anh | Quản lý Sản phẩm (`/SanPham`) |
-| **Khách hàng Online** | `khach_nam` | `123456` | Nguyễn Văn Nam | Cửa hàng Online (`/Shop`) |
+| **Chủ shop (Admin)** | `admin` | `admin123` | Mai Anh Tuấn | Tổng quan (`/Home`) |
+| **Thu ngân / Nhân viên** | `nhanvien` | `123456` | Bùi Kiến Quốc | Bán hàng POS (`/BanHang`) |
+| **Quản lý kho (Thủ kho)** | `kho_anh` | `123456` | Nguyễn Bá Hoàng Tân | Quản lý Sản phẩm (`/SanPham`) |
+| **Khách hàng Online** | `khach_nam` | `123456` | Nguyễn Hữu Dương | Cửa hàng Online (`/Shop`) |
 
 ---
 
@@ -428,7 +428,7 @@ sequenceDiagram
 
 ### 8.2. Kết quả Kiểm thử Trực tiếp trên Trình duyệt (Live E2E QA — 11/11 Passed)
 - **Môi trường:** `https://localhost:7156` (**0 lỗi Console**, **0 lỗi Network**, **140/140 ảnh thật không trùng lặp hiển thị hoàn chỉnh**).
-- **Đã xác thực PASS toàn bộ:** Trang bán hàng Online `/Shop` (2 tông màu Xanh Sapphire & Trắng, đủ 4 vai trò mẫu, 140 sản phẩm với 140 ảnh riêng biệt SHA256, Giỏ hàng tích chọn + Voucher, Thanh toán COD/VietQR, Đánh giá 5 sao), Kênh Người Bán chuẩn Shopee Seller Centre, Dashboard Tổng quan & Chart.js@4.4.4, POS Quét Barcode (`89300101` + phím tắt `F2`/`F9`), Thanh toán trừ tồn kho & In hóa đơn `SHOPVIET`, Cảnh báo tồn kho + Nhập nhanh `+20`, và Phân quyền 4 vai trò.
+- **Đã xác thực PASS toàn bộ:** Trang bán hàng Online `/Shop` (phong cách Elegant Minimalist Be – Nâu – Trắng, đủ 4 vai trò mẫu, 140 sản phẩm phân trang 18 SP/trang với 140 ảnh riêng biệt SHA256, lịch Flash Sale 3 khung giờ, Giỏ hàng tích chọn + Voucher, Thanh toán COD/VietQR, Đánh giá 5 sao), Kênh Người Bán chuẩn Shopee Seller Centre, Dashboard Tổng quan & Chart.js@4.4.4, POS Quét Barcode (`89300101` + phím tắt `F2`/`F9`), Thanh toán trừ tồn kho & In hóa đơn `SHOPVIET`, Cảnh báo tồn kho + Nhập nhanh `+20`, và Phân quyền 4 vai trò.
 
 ### 8.3. Hướng dẫn triển khai lên VPS (Docker / Linux + Nginx)
 1. **Docker Compose:** Chạy `docker compose up -d --build` trong `asm/src` để khởi chạy SQL Server và ASP.NET Core 8 Web.

@@ -31,14 +31,14 @@
 <div class="row g-4 mb-4">
     <!-- THÔNG TIN KHÁCH HÀNG & THẺ THÀNH VIÊN VIP -->
     <div class="col-12 col-lg-5">
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #0b2545 0%, #0058c4 55%, #0070f4 100%); color: #fff;">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #594638 0%, #735B49 100%); color: #fff;">
             <div class="d-flex justify-content-between align-items-start mb-4">
                 <div>
-                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill small fw-bold">SHOPVIET VIP CARD</span>
+                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill small fw-bold">SHOPVIET MEMBER CARD</span>
                     <h4 class="fw-bold mt-2 mb-0 text-white">@Model.HoTen</h4>
                 </div>
-                <div class="text-warning fs-2">
-                    <i class="bi bi-stars"></i>
+                <div style="color: #F5F0E8;" class="fs-2">
+                    <i class="bi bi-award-fill"></i>
                 </div>
             </div>
 
@@ -49,13 +49,13 @@
                 </div>
                 <div class="text-end">
                     <div class="small text-white-50">ĐIỂM TÍCH LŨY</div>
-                    <div class="fw-bold fs-4 text-warning">@Model.DiemTichLuy <span class="fs-6 fw-normal">pts</span></div>
+                    <div class="fw-bold fs-4" style="color: #F5F0E8;">@Model.DiemTichLuy <span class="fs-6 fw-normal">điểm</span></div>
                 </div>
             </div>
         </div>
 
         <div class="card border-0 shadow-sm rounded-4 p-4">
-            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Thông Tin Chi Tiết</h6>
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Thông Tin &amp; Đặc Quyền Hạng Thẻ</h6>
             <div class="mb-3">
                 <span class="text-muted small d-block">Địa chỉ Email:</span>
                 <span class="fw-semibold text-dark">@(string.IsNullOrWhiteSpace(Model.Email) ? "Chưa cập nhật" : Model.Email)</span>
@@ -69,22 +69,26 @@
                 <span class="text-dark">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
             </div>
             <div>
-                <span class="text-muted small d-block">Hạng thẻ hiện tại:</span>
+                <span class="text-muted small d-block mb-1">Hạng thẻ &amp; Đặc quyền hiện tại:</span>
                 @if (Model.DiemTichLuy >= 400)
                 {
-                    <span class="badge bg-danger px-3 py-2 rounded-pill fw-bold">VIP KIM CƯƠNG (Ưu đãi 15%)</span>
+                    <span class="badge px-3 py-2 rounded-pill fw-bold" style="background:#8C3B32; color:#fff;">VIP KIM CƯƠNG (Giảm tự động 10%)</span>
+                    <div class="small text-muted mt-2">Đặc quyền: Tự động giảm 10% mọi đơn hàng Online, mở khóa mã <code>VIP100</code> (-100K), ưu tiên giao nhanh &amp; đổi Size 7 ngày.</div>
                 }
                 else if (Model.DiemTichLuy >= 200)
                 {
-                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">VIP VÀNG (Ưu đãi 10%)</span>
+                    <span class="badge px-3 py-2 rounded-pill fw-bold" style="background:#594638; color:#fff;">VIP VÀNG (Giảm tự động 5%)</span>
+                    <div class="small text-muted mt-2">Đặc quyền: Tự động giảm 5% mọi đơn hàng Online, mở khóa mã <code>VIP100</code> (-100K) và Freeship đơn từ 500K.</div>
                 }
                 else if (Model.DiemTichLuy >= 100)
                 {
-                    <span class="badge bg-info text-dark px-3 py-2 rounded-pill fw-bold">VIP BẠC (Ưu đãi 5%)</span>
+                    <span class="badge px-3 py-2 rounded-pill fw-bold" style="background:#B69B7D; color:#fff;">VIP BẠC (Giảm tự động 3%)</span>
+                    <div class="small text-muted mt-2">Đặc quyền: Tự động giảm 3% mọi đơn hàng Online và hỗ trợ đổi Size ưu tiên trong 7 ngày.</div>
                 }
                 else
                 {
                     <span class="badge bg-secondary px-3 py-2 rounded-pill">Thành Viên Thân Thiết</span>
+                    <div class="small text-muted mt-2">Đặc quyền: Tích điểm theo mốc đơn hàng (&ge;500K +20đ, &ge;1Tr +50đ, &ge;2Tr +100đ, &ge;3Tr +160đ); đủ 100 điểm lên VIP Bạc (-3%).</div>
                 }
             </div>
         </div>
@@ -211,8 +215,17 @@
                         <input type="text" name="DiaChi" value="@Model.DiaChi" class="form-control rounded-3 py-2" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold text-secondary">Điểm Tích Lũy</label>
-                        <input type="number" name="DiemTichLuy" value="@Model.DiemTichLuy" min="0" class="form-control rounded-3 py-2" />
+                        <label class="form-label small fw-semibold text-secondary">Chọn Nhanh Hạng VIP</label>
+                        <select class="form-select rounded-3 py-2" onchange="document.getElementById('detailDiemVip').value = this.value">
+                            <option value="0" selected="@(Model.DiemTichLuy < 100)">Thành viên thường (0 điểm — 0%)</option>
+                            <option value="100" selected="@(Model.DiemTichLuy >= 100 && Model.DiemTichLuy < 200)">VIP Bạc (100 điểm — Giảm 3%)</option>
+                            <option value="200" selected="@(Model.DiemTichLuy >= 200 && Model.DiemTichLuy < 400)">VIP Vàng (200 điểm — Giảm 5% + VIP100)</option>
+                            <option value="400" selected="@(Model.DiemTichLuy >= 400)">VIP Kim Cương (400 điểm — Giảm 10% + VIP100)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Điểm Tích Lũy Cụ Thể</label>
+                        <input type="number" id="detailDiemVip" name="DiemTichLuy" value="@Model.DiemTichLuy" min="0" class="form-control rounded-3 py-2" />
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">

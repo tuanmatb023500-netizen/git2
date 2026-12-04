@@ -132,11 +132,10 @@
                             }
                             @if (hd.TrangThai == "Chờ xác nhận")
                             {
-                                <form asp-action="HuyDonMua" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng @hd.SoHoaDon?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@hd.MaHoaDon" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Hủy đơn</button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                        onclick="openBuyerCancelModal(@hd.MaHoaDon, '@hd.SoHoaDon')">
+                                    Hủy đơn
+                                </button>
                             }
                         </div>
                     </div>
@@ -181,8 +180,38 @@
     </div>
 </div>
 
+<!-- MODAL KHÁCH HÀNG HỦY ĐƠN (LÝ DO KHÔNG BẮT BUỘC) -->
+<div class="modal fade" id="modalHuyDonKhach" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3 border-0 shadow">
+            <form asp-action="HuyDonMua" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="buyerCancelId" />
+                <div class="modal-header border-bottom py-3">
+                    <h6 class="modal-title fw-bold text-danger mb-0"><i class="bi bi-x-octagon me-2"></i>Xác Nhận Hủy Đơn <span id="buyerCancelCode"></span></h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body small">
+                    <p class="text-muted mb-3">Bạn có chắc muốn hủy đơn hàng này không? Bạn có thể bỏ trống phần lý do bên dưới.</p>
+                    <label class="form-label fw-semibold">Lý do hủy đơn <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                    <input type="text" name="lyDo" class="form-control form-control-sm rounded-2" placeholder="Có thể bỏ trống hoặc nhập lý do..." />
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-sm btn-danger px-4">Xác Nhận Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
+    function openBuyerCancelModal(id, soHoaDon) {
+        document.getElementById('buyerCancelId').value = id;
+        document.getElementById('buyerCancelCode').textContent = '#' + soHoaDon;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalHuyDonKhach')).show();
+    }
     function openExchangeModal(soHoaDon) {
         document.getElementById('exOrderCode').textContent = soHoaDon;
         document.getElementById('exReason').value = '';

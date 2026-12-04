@@ -176,6 +176,9 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            HttpContext.Session.Remove("SHOPVIET_ONLINE_CART");
+            HttpContext.Session.Remove("SHOPVIET_SELECTED_IDS");
+            await HttpContext.Session.CommitAsync();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Shop");
         }

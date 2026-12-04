@@ -79,6 +79,30 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CapNhatVip(int maKhachHang, int diemTichLuy)
+        {
+            if (diemTichLuy < 0) diemTichLuy = 0;
+            var kh = await _khachHangDAL.LayTheoIdAsync(maKhachHang);
+            if (kh == null)
+            {
+                TempData["Error"] = "Không tìm thấy khách hàng!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            kh.DiemTichLuy = diemTichLuy;
+            await _khachHangDAL.CapNhatAsync(kh);
+
+            string hangVip = diemTichLuy >= 400 ? "VIP Kim Cương (-10%)"
+                           : diemTichLuy >= 200 ? "VIP Vàng (-5%)"
+                           : diemTichLuy >= 100 ? "VIP Bạc (-3%)"
+                           : "Thành viên";
+            TempData["Success"] = $"Đã cập nhật hạng '{hangVip}' ({diemTichLuy} điểm) cho khách hàng {kh.HoTen}!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Xoa(int id)
         {
             var success = await _khachHangDAL.XoaAsync(id);

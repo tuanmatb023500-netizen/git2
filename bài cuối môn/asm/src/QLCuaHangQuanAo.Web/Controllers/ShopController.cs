@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -65,16 +68,42 @@ namespace QLCuaHangQuanAo.Web.Controllers
             HttpContext.Session.SetString(SHOP_CART_KEY, JsonSerializer.Serialize(cart));
         }
 
-        private decimal TinhGiamGiaVoucher(string? maVoucher, decimal tongTienHang)
+        private decimal TinhGiamGiaVoucher(string? maVoucher, decimal tongTienHang, int diemVip = 0)
         {
             if (string.IsNullOrWhiteSpace(maVoucher)) return 0;
             return maVoucher.Trim().ToUpperInvariant() switch
             {
                 "SHOPVIET20" => tongTienHang >= 200000 ? 20000 : 0,
                 "FREESHIP50" => tongTienHang >= 500000 ? 50000 : 0,
-                "VIP100" => tongTienHang >= 1000000 ? 100000 : 0,
+                "VIP100" => (tongTienHang >= 1000000 && diemVip >= 200) ? 100000 : 0,
                 _ => 0
             };
+        }
+
+        private async Task<(int Diem, string TenHang, int PhanTramGiam, KhachHang? Khach)> LayVipHienTaiAsync()
+        {
+            KhachHang? kh = null;
+            if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                if (int.TryParse(User.FindFirstValue("MaKhachHang"), out int maKh) && maKh > 0)
+                {
+                    kh = await _khachHangDAL.LayTheoIdAsync(maKh);
+                }
+                else if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int uid) && uid > 0)
+                {
+                    var u = await _nguoiDungDAL.LayTheoIdAsync(uid);
+                    if (u?.MaKhachHang != null)
+                    {
+                        kh = await _khachHangDAL.LayTheoIdAsync(u.MaKhachHang.Value);
+                    }
+                }
+            }
+
+            int diem = kh?.DiemTichLuy ?? 0;
+            if (diem >= 400) return (diem, "VIP Kim Cương", 10, kh);
+            if (diem >= 200) return (diem, "VIP Vàng", 5, kh);
+            if (diem >= 100) return (diem, "VIP Bạc", 3, kh);
+            return (diem, "Thành viên", 0, kh);
         }
 
         private string GetReviewsFilePath()
@@ -141,7 +170,8 @@ namespace QLCuaHangQuanAo.Web.Controllers
             int? maDanhMuc,
             int? maThuongHieu,
             string? khoangGia,
-            string? sapXep)
+            string? sapXep,
+            int trang = 1)
         {
             var allActive = (await _sanPhamDAL.LayDanhSachSanPhamAsync())
                 .Where(s => s.TrangThai)
@@ -213,6 +243,13 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 _ => dsSanPham.OrderByDescending(s => s.TongSoLuongTon).ToList()
             };
 
+            const int pageSize = 18; // 3 hàng x 6 cột gọn gàng, chuyên nghiệp
+            int totalItems = dsSanPham.Count;
+            int totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+            if (trang < 1) trang = 1;
+            if (trang > totalPages) trang = totalPages;
+            var pagedSanPham = dsSanPham.Skip((trang - 1) * pageSize).Take(pageSize).ToList();
+
             var stats = await _thongKeDAL.LayThongKeTongQuanAsync();
 
             ViewBag.DanhMucs = await _danhMucDAL.LayTatCaDanhMucAsync();
@@ -222,13 +259,18 @@ namespace QLCuaHangQuanAo.Web.Controllers
             ViewBag.BannerShowcase = bannerShowcase;
             ViewBag.FlashSale = flashSaleItems;
             ViewBag.TopSelling = stats.TopSellingProducts;
+            ViewBag.AllActive = allActive;
             ViewBag.TuKhoa = tuKhoa;
             ViewBag.MaDanhMuc = maDanhMuc;
             ViewBag.MaThuongHieu = maThuongHieu;
             ViewBag.KhoangGia = khoangGia;
             ViewBag.SapXep = sapXep;
+            ViewBag.TrangHienTai = trang;
+            ViewBag.TongTrang = totalPages;
+            ViewBag.TongSanPham = totalItems;
+            ViewBag.PageSize = pageSize;
 
-            return View(dsSanPham);
+            return View(pagedSanPham);
         }
 
         // CHI TIẾT SẢN PHẨM (CHỌN SIZE / MÀU + SIZE GUIDE + BRAND MALL + ĐÁNH GIÁ 5 SAO)
@@ -376,6 +418,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         }
 
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult LaySoLuongGio()
         {
             var cart = LayGioHangSession();
@@ -383,6 +426,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         }
 
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult LayMiniCart()
         {
             var cart = LayGioHangSession();
@@ -457,9 +501,14 @@ namespace QLCuaHangQuanAo.Web.Controllers
             });
         }
 
-        public IActionResult GioHang()
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> GioHang()
         {
             var cart = LayGioHangSession();
+            var vip = await LayVipHienTaiAsync();
+            ViewBag.VipDiem = vip.Diem;
+            ViewBag.VipTenHang = vip.TenHang;
+            ViewBag.VipPhanTram = vip.PhanTramGiam;
             return View(cart);
         }
 
@@ -500,12 +549,23 @@ namespace QLCuaHangQuanAo.Web.Controllers
         {
             var cart = LayGioHangSession();
             cart.RemoveAll(c => c.MaBienThe == maBienThe);
-            LuuGioHangSession(cart);
+            if (cart.Any()) LuuGioHangSession(cart);
+            else HttpContext.Session.Remove(SHOP_CART_KEY);
+            return RedirectToAction(nameof(GioHang));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult XoaTatCaGio()
+        {
+            HttpContext.Session.Remove(SHOP_CART_KEY);
+            HttpContext.Session.Remove("SHOPVIET_SELECTED_IDS");
             return RedirectToAction(nameof(GioHang));
         }
 
         // TRANG THANH TOÁN (HỖ TRỢ CHỌN SẢN PHẨM TICK CHECKBOX TỪ GIỎ HÀNG NHƯ SHOPEE)
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> ThanhToan(string? voucher, string? selectedIds)
         {
             var fullCart = LayGioHangSession();
@@ -531,29 +591,32 @@ namespace QLCuaHangQuanAo.Web.Controllers
             HttpContext.Session.SetString("SHOPVIET_SELECTED_IDS", string.Join(",", cart.Select(c => c.MaBienThe)));
 
             var model = new OnlineCheckoutViewModel { MaVoucher = voucher };
+            var vip = await LayVipHienTaiAsync();
 
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
                 model.HoTenNguoiNhan = User.Identity.Name ?? "";
-                var maKhStr = User.FindFirstValue("MaKhachHang");
-                if (int.TryParse(maKhStr, out int maKh) && maKh > 0)
+                if (vip.Khach != null)
                 {
-                    var kh = await _khachHangDAL.LayTheoIdAsync(maKh);
-                    if (kh != null)
-                    {
-                        model.HoTenNguoiNhan = kh.HoTen;
-                        model.SoDienThoai = kh.SoDienThoai;
-                        model.DiaChiGiaoHang = kh.DiaChi ?? "";
-                    }
+                    model.HoTenNguoiNhan = vip.Khach.HoTen;
+                    model.SoDienThoai = vip.Khach.SoDienThoai;
+                    model.DiaChiGiaoHang = vip.Khach.DiaChi ?? "";
                 }
             }
 
             decimal tongTienHang = cart.Sum(c => c.ThanhTien);
-            decimal giamGia = TinhGiamGiaVoucher(voucher, tongTienHang);
+            decimal giamGiaVip = Math.Round(tongTienHang * vip.PhanTramGiam / 100m, 0);
+            decimal giamGiaVoucher = TinhGiamGiaVoucher(voucher, tongTienHang, vip.Diem);
+            decimal giamGia = giamGiaVip + giamGiaVoucher;
+
             ViewBag.Cart = cart;
             ViewBag.TongTienHang = tongTienHang;
+            ViewBag.VipTenHang = vip.TenHang;
+            ViewBag.VipPhanTram = vip.PhanTramGiam;
+            ViewBag.GiamGiaVip = giamGiaVip;
+            ViewBag.GiamGiaVoucher = giamGiaVoucher;
             ViewBag.GiamGia = giamGia;
-            ViewBag.TongThanhToan = tongTienHang - giamGia;
+            ViewBag.TongThanhToan = Math.Max(0, tongTienHang - giamGia);
 
             return View(model);
         }
@@ -583,15 +646,22 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            var vip = await LayVipHienTaiAsync();
             decimal tongTienHang = cart.Sum(c => c.ThanhTien);
-            decimal giamGia = TinhGiamGiaVoucher(model.MaVoucher, tongTienHang);
+            decimal giamGiaVip = Math.Round(tongTienHang * vip.PhanTramGiam / 100m, 0);
+            decimal giamGiaVoucher = TinhGiamGiaVoucher(model.MaVoucher, tongTienHang, vip.Diem);
+            decimal giamGia = giamGiaVip + giamGiaVoucher;
 
             if (!ModelState.IsValid)
             {
                 ViewBag.Cart = cart;
                 ViewBag.TongTienHang = tongTienHang;
+                ViewBag.VipTenHang = vip.TenHang;
+                ViewBag.VipPhanTram = vip.PhanTramGiam;
+                ViewBag.GiamGiaVip = giamGiaVip;
+                ViewBag.GiamGiaVoucher = giamGiaVoucher;
                 ViewBag.GiamGia = giamGia;
-                ViewBag.TongThanhToan = tongTienHang - giamGia;
+                ViewBag.TongThanhToan = Math.Max(0, tongTienHang - giamGia);
                 return View(model);
             }
 
@@ -601,10 +671,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentUserId))
             {
                 maNguoiDung = currentUserId;
-                if (int.TryParse(User.FindFirstValue("MaKhachHang"), out int khId) && khId > 0)
-                {
-                    maKhachHang = khId;
-                }
+                maKhachHang = vip.Khach?.MaKhachHang;
             }
             else
             {
@@ -627,17 +694,39 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 TempData["Error"] = message;
                 ViewBag.Cart = cart;
                 ViewBag.TongTienHang = tongTienHang;
+                ViewBag.VipTenHang = vip.TenHang;
+                ViewBag.VipPhanTram = vip.PhanTramGiam;
+                ViewBag.GiamGiaVip = giamGiaVip;
+                ViewBag.GiamGiaVoucher = giamGiaVoucher;
                 ViewBag.GiamGia = giamGia;
-                ViewBag.TongThanhToan = tongTienHang - giamGia;
+                ViewBag.TongThanhToan = Math.Max(0, tongTienHang - giamGia);
                 return View(model);
             }
 
             HttpContext.Session.SetString("LAST_ORDER_PHONE", model.SoDienThoai.Trim());
-            // Chỉ xóa những món đã tick thanh toán khỏi giỏ hàng (giống hệt Shopee!)
-            var remainingCart = fullCart.Where(c => !cart.Any(paid => paid.MaBienThe == c.MaBienThe)).ToList();
-            if (remainingCart.Any()) LuuGioHangSession(remainingCart);
-            else HttpContext.Session.Remove(SHOP_CART_KEY);
+
+            // Gửi thông báo tức thì cho Admin, Nhân viên & Thủ kho biết có đơn hàng mới
+            StaffNotificationHub.Push(
+                _env.ContentRootPath,
+                "DON_MOI",
+                $"Đơn hàng mới #{invoice.SoHoaDon}",
+                $"Khách {model.HoTenNguoiNhan} ({model.SoDienThoai}) vừa đặt {cart.Sum(c => c.SoLuong)} sản phẩm ({invoice.TongThanhToan:N0} đ). Kho đã tạm giữ hàng, chờ duyệt & xuất kho!",
+                invoice.MaHoaDon,
+                invoice.SoHoaDon);
+
+            // Xóa sạch những món đã đặt mua khỏi giỏ hàng và commit Session ngay lập tức
+            var paidIds = cart.Select(paid => paid.MaBienThe).ToHashSet();
+            var remainingCart = fullCart.Where(c => !paidIds.Contains(c.MaBienThe)).ToList();
+            if (remainingCart.Any())
+            {
+                LuuGioHangSession(remainingCart);
+            }
+            else
+            {
+                HttpContext.Session.Remove(SHOP_CART_KEY);
+            }
             HttpContext.Session.Remove("SHOPVIET_SELECTED_IDS");
+            await HttpContext.Session.CommitAsync();
 
             return RedirectToAction(nameof(DatHangThanhCong), new { id = invoice.MaHoaDon });
         }
@@ -691,11 +780,326 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return RedirectToAction(nameof(DonMua));
             }
 
-            var (success, message) = await _banHangDAL.HuyHoaDonAsync(id, string.IsNullOrWhiteSpace(lyDo) ? "Khách hàng tự hủy đơn" : lyDo);
-            if (success) TempData["Success"] = message;
+            bool coLyDo = !string.IsNullOrWhiteSpace(lyDo);
+            string lyDoLuu = coLyDo ? lyDo!.Trim() : "Khách hàng tự hủy đơn";
+            var (success, message) = await _banHangDAL.HuyHoaDonAsync(id, lyDoLuu);
+            if (success)
+            {
+                string phanLyDo = coLyDo ? $" — Lý do: \"{lyDo!.Trim()}\"." : ".";
+                StaffNotificationHub.PushToStaff(
+                    _env.ContentRootPath,
+                    "HUY_DON",
+                    $"Khách hủy đơn #{hd.SoHoaDon}",
+                    $"Khách {hd.KhachHang?.HoTen ?? "mua Online"} vừa hủy đơn #{hd.SoHoaDon} ({hd.TongThanhToan:N0} đ){phanLyDo} Tồn kho đã được hoàn lại!",
+                    hd.MaHoaDon,
+                    hd.SoHoaDon);
+                TempData["Success"] = message;
+            }
             else TempData["Error"] = message;
 
             return RedirectToAction(nameof(DonMua));
+        }
+
+        // TRỢ LÝ CHAT THÔNG MINH: TƯ VẤN MUA ĐỒ TỪ CSDL + TÍNH SIZE + LỌC TỪ NGỮ KHÔNG HỢP LỆ
+        private static string RemoveDiacritics(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return "";
+            var normalized = text.Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder();
+            foreach (var ch in normalized)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+                {
+                    sb.Append(ch);
+                }
+            }
+            return sb.ToString().Normalize(NormalizationForm.FormC).Replace('đ', 'd').Replace('Đ', 'D');
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> TroLyChat([FromForm] string message)
+        {
+            string raw = (message ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return Json(new { blocked = false, reply = "Bạn hãy nhập điều muốn hỏi, mình luôn sẵn sàng hỗ trợ nhé!" });
+            }
+
+            // 1. BỘ LỌC TỪ NGỮ KHÔNG HỢP LỆ / TỤC TĨU (KIỂM TRA CẢ CÓ DẤU & KHÔNG DẤU THEO RANH GIỚI TỪ)
+            string lowerRaw = raw.ToLowerInvariant();
+            string noAccent = RemoveDiacritics(lowerRaw);
+
+            string[] badPhrases =
+            {
+                "oc cho", "me may", "bo may", "con cho", "do cho", "suc vat", "khon nan",
+                "mat day", "chet di", "thang ngu", "con ngu", "dit me", "du ma", "du me",
+                "cai lon", "con cac", "cai buoi", "vkl", "vcl", "dcm", "dmm", "dm", "vl",
+                "fuck", "shit", "bitch", "asshole", "wtf", "stfu", "idiot", "stupid"
+            };
+            string[] badSingleWords =
+            {
+                "ngu", "cac", "lon", "buoi", "dit", "deo", "djt", "cc", "cl", "cho"
+            };
+
+            bool hasBadWord = false;
+            string masked = raw;
+
+            foreach (var phrase in badPhrases)
+            {
+                if (Regex.IsMatch(noAccent, $@"(^|[\s,.!?""'()-]){Regex.Escape(phrase)}($|[\s,.!?""'()-])", RegexOptions.IgnoreCase))
+                {
+                    hasBadWord = true;
+                    break;
+                }
+            }
+
+            if (!hasBadWord)
+            {
+                var tokens = Regex.Split(noAccent, @"[^\p{L}\p{N}]+").Where(t => t.Length > 0);
+                foreach (var t in tokens)
+                {
+                    if (badSingleWords.Contains(t))
+                    {
+                        // Tránh chặn nhầm chữ "chợ", "chờ", "chở", "chỗ", "ngủ", "ngũ", "lớn", "lộn" khi người dùng gõ có dấu chuẩn
+                        bool isSafeVietnameseWord =
+                            (t == "cho" && !Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(chó|cho)($|[^\p{L}])")) ||
+                            (t == "ngu" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(ngủ|ngũ|ngụ)($|[^\p{L}])")) ||
+                            (t == "lon" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(lớn|lộn|lơn)($|[^\p{L}])")) ||
+                            (t == "deo" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(đeo|dẻo|đèo)($|[^\p{L}])")) ||
+                            (t == "cac" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(các)($|[^\p{L}])"));
+                        if (!isSafeVietnameseWord)
+                        {
+                            hasBadWord = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (hasBadWord)
+            {
+                masked = "*** (Tin nhắn đã bị ẩn do chứa từ ngữ không phù hợp)";
+                return Json(new
+                {
+                    blocked = true,
+                    maskedInput = masked,
+                    reply = "Tin nhắn của bạn có chứa từ ngữ chưa phù hợp. Vui lòng sử dụng ngôn từ lịch sự để Trợ lý ShopViet hỗ trợ bạn tìm đồ và tư vấn tốt nhất nhé!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Gợi ý đồ bán chạy", "Tìm áo sơ mi nam", "Tư vấn chọn Size" }
+                });
+            }
+
+            string customerName = (User.Identity != null && User.Identity.IsAuthenticated && !string.IsNullOrWhiteSpace(User.Identity.Name))
+                ? User.Identity.Name!
+                : "bạn";
+
+            // 2. TƯ VẤN SIZE TỰ ĐỘNG KHI KHÁCH NHẬP CÂN NẶNG / CHIỀU CAO (VD: "65kg mặc size gì", "1m70 60kg")
+            var kgMatch = Regex.Match(noAccent, @"(\d{2,3})\s*(kg|ky|ki|can)");
+            if (kgMatch.Success && int.TryParse(kgMatch.Groups[1].Value, out int kg) && kg >= 35 && kg <= 120)
+            {
+                string topSize = kg < 53 ? "S" : kg <= 62 ? "M" : kg <= 72 ? "L" : "XL";
+                string pantSize = kg < 55 ? "29" : kg <= 63 ? "30" : kg <= 72 ? "31" : "32";
+                return Json(new
+                {
+                    blocked = false,
+                    reply = $"Với cân nặng khoảng {kg}kg, {customerName} nên chọn Áo/Váy Size {topSize} và Quần Size {pantSize} để mặc vừa vặn nhất nhé! Nếu thích mặc rộng rãi (Oversize) bạn có thể nhích lên 1 size, ShopViet hỗ trợ đổi Size miễn phí trong 7 ngày.",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Tìm áo sơ mi đẹp", "Tìm quần jean nam", "Xem mã giảm giá" }
+                });
+            }
+
+            // 3. Ý ĐỊNH TÌM / MUA SẢN PHẨM THẬT TỪ CSDL (140 SẢN PHẨM)
+            bool wantsProduct =
+                noAccent.Contains("mua") || noAccent.Contains("tim") || noAccent.Contains("goi y") ||
+                noAccent.Contains("tu van do") || noAccent.Contains("ban chay") || noAccent.Contains("mau dep") ||
+                noAccent.Contains("so mi") || noAccent.Contains("somi") || noAccent.Contains("ao thun") ||
+                noAccent.Contains("polo") || noAccent.Contains("jean") || noAccent.Contains("quan tay") ||
+                noAccent.Contains("quan au") || noAccent.Contains("kaki") || noAccent.Contains("vay") ||
+                noAccent.Contains("dam") || noAccent.Contains("ao khoac") || noAccent.Contains("blazer") ||
+                noAccent.Contains("hoodie") || noAccent.Contains("ao len") || noAccent.Contains("cardigan") ||
+                noAccent.Contains("di lam") || noAccent.Contains("cong so") || noAccent.Contains("di tiec") ||
+                noAccent.Contains("di choi") || noAccent.Contains("mua dong") || noAccent.Contains("ao ") ||
+                noAccent.Contains("quan ") || noAccent.EndsWith(" ao") || noAccent.EndsWith(" quan") ||
+                noAccent.Contains("do nam") || noAccent.Contains("do nu") || noAccent.Contains("duoi ");
+
+            if (wantsProduct && !noAccent.Contains("huy don") && !noAccent.Contains("don mua") && !noAccent.Contains("lich su"))
+            {
+                var allProducts = (await _sanPhamDAL.LayDanhSachSanPhamAsync()).Where(s => s.TrangThai).ToList();
+                var query = allProducts.AsEnumerable();
+
+                // Lọc theo danh mục/ngữ cảnh
+                int? catFilter = null;
+                string catLabel = "thời trang nổi bật";
+                if (noAccent.Contains("so mi") || noAccent.Contains("somi") || noAccent.Contains("cong so") || noAccent.Contains("di lam"))
+                { catFilter = 1; catLabel = "Áo sơ mi công sở"; }
+                else if (noAccent.Contains("thun") || noAccent.Contains("polo") || noAccent.Contains("phong") || noAccent.Contains("di choi"))
+                { catFilter = 2; catLabel = "Áo thun & Polo"; }
+                else if (noAccent.Contains("jean") || noAccent.Contains("denim"))
+                { catFilter = 3; catLabel = "Quần Jean / Denim"; }
+                else if (noAccent.Contains("quan tay") || noAccent.Contains("quan au") || noAccent.Contains("kaki"))
+                { catFilter = 4; catLabel = "Quần Tây & Kaki"; }
+                else if (noAccent.Contains("vay") || noAccent.Contains("dam") || noAccent.Contains("di tiec"))
+                { catFilter = 5; catLabel = "Váy & Đầm Nữ"; }
+                else if (noAccent.Contains("khoac") || noAccent.Contains("blazer") || noAccent.Contains("bomber") || noAccent.Contains("hoodie"))
+                { catFilter = 6; catLabel = "Áo Khoác & Blazer"; }
+                else if (noAccent.Contains("len") || noAccent.Contains("cardigan") || noAccent.Contains("mua dong") || noAccent.Contains("lanh"))
+                { catFilter = 7; catLabel = "Áo Len & Cardigan"; }
+
+                if (catFilter.HasValue)
+                {
+                    query = query.Where(s => s.MaDanhMuc == catFilter.Value);
+                }
+
+                // Lọc theo giới tính nếu có
+                if (noAccent.Contains(" nu") || noAccent.EndsWith("nu"))
+                {
+                    var femaleMatch = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains("nu") || s.MaDanhMuc == 5).ToList();
+                    if (femaleMatch.Any()) query = femaleMatch;
+                }
+                else if (noAccent.Contains(" nam") || noAccent.EndsWith("nam"))
+                {
+                    var maleMatch = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains("nam")).ToList();
+                    if (maleMatch.Any()) query = maleMatch;
+                }
+
+                // Lọc theo ngân sách (dưới 300k, dưới 500k, trên 500k...)
+                string priceNote = "";
+                var underMatch = Regex.Match(noAccent, @"(duoi|re hon|<)\s*(\d+)\s*k");
+                if (underMatch.Success && int.TryParse(underMatch.Groups[2].Value, out int maxK))
+                {
+                    decimal maxPrice = maxK * 1000m;
+                    query = query.Where(s => s.GiaBan <= maxPrice);
+                    priceNote = $" tầm giá dưới {maxPrice:N0}đ";
+                }
+                else if (noAccent.Contains("re") || noAccent.Contains("gia tot"))
+                {
+                    query = query.OrderBy(s => s.GiaBan);
+                    priceNote = " giá tốt nhất";
+                }
+
+                // Ưu tiên khớp màu sắc / từ khóa cụ thể trong tên SP
+                string[] colorKeys = { "trang", "den", "xanh", "be", "kem", "nau", "hong", "xam", "caro", "ke soc", "oxford", "linen" };
+                foreach (var ck in colorKeys)
+                {
+                    if (noAccent.Contains(ck))
+                    {
+                        var matchedColor = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains(ck)).ToList();
+                        if (matchedColor.Any()) query = matchedColor;
+                    }
+                }
+
+                var picks = query.Take(3).ToList();
+                if (!picks.Any())
+                {
+                    picks = allProducts.OrderBy(s => s.GiaBan).Take(3).ToList();
+                    return Json(new
+                    {
+                        blocked = false,
+                        reply = $"Mình chưa thấy mẫu nào khớp chính xác 100% yêu cầu đó, nhưng dưới đây là 3 mẫu {catLabel} giá tốt tại ShopViet để {customerName} tham khảo nhé:",
+                        products = picks.Select(p => new { id = p.MaSanPham, ten = p.TenSanPham, gia = p.GiaBan, anh = p.HinhAnh, url = $"/Shop/ChiTiet/{p.MaSanPham}" }),
+                        suggestions = new[] { "Áo sơ mi nam", "Váy đầm dưới 500k", "Tư vấn chọn Size" }
+                    });
+                }
+
+                return Json(new
+                {
+                    blocked = false,
+                    reply = $"Dạ, ShopViet gợi ý cho {customerName} 3 mẫu {catLabel}{priceNote} đang có sẵn đủ Size nhé! Bạn bấm trực tiếp vào sản phẩm bên dưới để chọn Size & đặt mua:",
+                    products = picks.Select(p => new { id = p.MaSanPham, ten = p.TenSanPham, gia = p.GiaBan, anh = p.HinhAnh, url = $"/Shop/ChiTiet/{p.MaSanPham}" }),
+                    suggestions = new[] { "60kg mặc size gì?", "Cho mình xin Voucher", "Phí ship bao nhiêu?" }
+                });
+            }
+
+            // 4. CHÀO HỎI TỰ NHIÊN
+            if (Regex.IsMatch(noAccent, @"(^|\s)(chao|hi|hello|alo|shop oi|co ai khong|hey)(\s|$)"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = $"Chào {customerName}! Mình là Trợ lý mua sắm ShopViet. Bạn đang muốn tìm áo sơ mi, quần jean, váy đầm hay cần tư vấn chọn Size theo cân nặng cứ nhắn tự nhiên cho mình nhé!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Tôi muốn mua áo sơ mi", "Tìm váy đầm dưới 500k", "60kg mặc size gì?" }
+                });
+            }
+
+            // 5. HỎI VỀ SIZE CHUNG
+            if (noAccent.Contains("size") || noAccent.Contains("kich co") || noAccent.Contains("mac vua"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = "Bảng Size chuẩn ShopViet: S (45–52kg), M (53–62kg), L (63–72kg), XL (73–82kg). Bạn nhắn cho mình cân nặng (VD: \"65kg mặc size gì\") để mình tính chính xác cả Size Áo lẫn Size Quần nhé!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "55kg mặc size gì?", "68kg mặc size gì?", "Chính sách đổi Size" }
+                });
+            }
+
+            // 6. HỎI VỀ VIP / TÍCH ĐIỂM / MÃ GIẢM GIÁ / FLASH SALE
+            if (noAccent.Contains("vip") || noAccent.Contains("tich diem") || noAccent.Contains("diem thuong"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = "Chính sách VIP ShopViet: Đơn ≥ 500K (+20 điểm), ≥ 1 Triệu (+50 điểm), ≥ 2 Triệu (+100 điểm), ≥ 3 Triệu (+160 điểm). Đạt 100 điểm lên VIP Bạc (giảm tự động 3%), 200 điểm lên VIP Vàng (giảm 5% + mở mã VIP100), 400 điểm lên VIP Kim Cương (giảm 10%)!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Cho mình xin Voucher", "Gợi ý đồ bán chạy" }
+                });
+            }
+
+            if (noAccent.Contains("voucher") || noAccent.Contains("ma giam") || noAccent.Contains("khuyen mai") || noAccent.Contains("sale"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = "Hiện ShopViet có 3 mã giảm giá nhập tại Giỏ hàng: SHOPVIET20 (-20K đơn từ 200K), FREESHIP50 (-50K đơn từ 500K), và VIP100 (-100K đơn từ 1 Triệu dành cho VIP Vàng/Kim Cương). Ngoài ra còn có Flash Sale 3 khung giờ 09:00, 12:00 và 18:00 mỗi ngày!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Chính sách VIP thế nào?", "Tôi muốn mua đồ" }
+                });
+            }
+
+            // 7. ĐỔI TRẢ / HỦY ĐƠN / GIAO HÀNG / THANH TOÁN
+            if (noAccent.Contains("doi tra") || noAccent.Contains("doi size") || noAccent.Contains("huy don"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = "ShopViet hỗ trợ Đổi Size miễn phí trong 7 ngày tại mục Đơn Mua. Với đơn đang ở trạng thái Chờ xác nhận, bạn có thể bấm Hủy đơn bất cứ lúc nào mà không bắt buộc nhập lý do nhé!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Thời gian giao hàng", "Gợi ý đồ bán chạy" }
+                });
+            }
+
+            if (noAccent.Contains("giao hang") || noAccent.Contains("ship") || noAccent.Contains("bao lau") || noAccent.Contains("thanh toan") || noAccent.Contains("vietqr") || noAccent.Contains("cod"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = "ShopViet giao nhanh 24H nội thành và 2–3 ngày toàn quốc (Freeship đơn từ 500K). Bạn có thể chọn thanh toán khi nhận hàng (COD) hoặc quét mã chuyển khoản VietQR MB Bank cực tiện!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Tôi muốn mua đồ", "Cho mình xin Voucher" }
+                });
+            }
+
+            // 8. CẢM ƠN / TẠM BIỆT
+            if (noAccent.Contains("cam on") || noAccent.Contains("thank") || noAccent.Contains("tuyet voi") || noAccent.Contains("ok") || noAccent.Contains("bye") || noAccent.Contains("tam biet"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    reply = $"Không có gì ạ! Chúc {customerName} chọn được những bộ đồ thật ưng ý tại ShopViet. Cần tìm mẫu nào cứ nhắn mình tiếp nhé!",
+                    products = Array.Empty<object>(),
+                    suggestions = new[] { "Gợi ý đồ bán chạy", "Xem mã giảm giá" }
+                });
+            }
+
+            // 9. PHẢN HỒI THÔNG MINH CHO CÂU HỎI TỰ DO (KHÔNG LẶP CỨNG NHẮC)
+            return Json(new
+            {
+                blocked = false,
+                reply = $"Mình đã nhận câu hỏi của {customerName}! Bạn có thể nhắn rõ hơn món đồ bạn muốn tìm (VD: \"mua áo sơ mi trắng\", \"quần jean dưới 500k\", \"váy đầm đi tiệc\") hoặc cân nặng để mình chọn Size giúp nhé!",
+                products = Array.Empty<object>(),
+                suggestions = new[] { "Mua áo sơ mi nam", "Tìm váy đầm nữ", "60kg mặc size gì?", "Chính sách VIP" }
+            });
         }
     }
 }

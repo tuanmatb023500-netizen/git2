@@ -501,25 +501,6 @@
                 </div>
 
                 <div class="d-flex align-items-center">
-                    <!-- THÔNG BÁO -->
-                    <div class="dropdown d-inline">
-                        <button class="sv-top-btn" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-bell me-1"></i>Thông Báo
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-end shadow border rounded-2 p-3 mt-1" style="width: 300px; font-size: 0.8rem;">
-                            <div class="fw-bold text-muted mb-2 pb-1 border-bottom">Thông báo mới nhận</div>
-                            <div class="mb-2 pb-2 border-bottom">
-                                <div class="fw-semibold text-dark">Ưu đãi Freeship 50.000đ</div>
-                                <div class="text-muted">Nhập mã FREESHIP50 cho đơn từ 500.000đ</div>
-                            </div>
-                            <div class="mb-2">
-                                <div class="fw-semibold text-dark">Đặc quyền khách hàng VIP</div>
-                                <div class="text-muted">Nhập mã VIP100 giảm 100.000đ cho đơn từ 1 Triệu</div>
-                            </div>
-                            <a asp-controller="Shop" asp-action="DonMua" class="btn btn-sm btn-sv-primary w-100 mt-1 text-white">Xem đơn mua</a>
-                        </div>
-                    </div>
-                    <span class="sv-sep">|</span>
                     <button type="button" class="sv-top-btn" data-bs-toggle="modal" data-bs-target="#modalHoTro">
                         <i class="bi bi-question-circle me-1"></i>Hỗ Trợ
                     </button>
@@ -583,6 +564,25 @@
                 </div>
 
                 <div class="sv-header-actions">
+                    <!-- ICON CHUÔNG THÔNG BÁO CÓ MẶT Ở TẤT CẢ CÁC TRANG -->
+                    <div class="dropdown">
+                        <button type="button" class="sv-hdr-icon bg-transparent border-0" id="svBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" title="Thông báo của bạn">
+                            <i class="bi bi-bell"></i>
+                            <span id="svBellBadge" class="sv-hdr-badge d-none" style="background: #8C3B32;">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow border rounded-3 p-0 mt-2" style="width: 350px; max-width: 92vw;">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="background: #FAF7F2;">
+                                <span class="fw-bold small" style="color: #594638;"><i class="bi bi-bell-fill me-1"></i>Thông Báo Đơn Hàng</span>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small" style="color: #594638;" onclick="markShopBellRead('all')">
+                                    Đánh dấu đã đọc
+                                </button>
+                            </div>
+                            <div id="svBellList" style="max-height: 340px; overflow-y: auto;">
+                                <div class="text-center text-muted small py-4">Chưa có thông báo mới</div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="sv-minicart-wrap">
                         <a asp-controller="Shop" asp-action="GioHang" class="sv-hdr-icon" title="Giỏ hàng">
                             <i class="bi bi-cart3"></i>
@@ -611,6 +611,9 @@
             </div>
         </div>
     </div>
+
+    <!-- POPUP THÔNG BÁO ĐƠN HÀNG TỨC THÌ GÓC PHẢI -->
+    <div id="svBellLiveToastWrap" class="position-fixed top-0 end-0 p-3" style="z-index: 1085; margin-top: 90px;"></div>
 
     <!-- NỘI DUNG CHÍNH -->
     <main class="flex-grow-1">
@@ -661,18 +664,18 @@
                 <span class="fw-bold small"><i class="bi bi-chat-dots me-1"></i> Chat với ShopViet</span>
                 <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChatBox()"></button>
             </div>
-            <div id="svChatMessages" class="p-3 small d-flex flex-column gap-2" style="height: 220px; overflow-y: auto; background: #F5F0E8;">
-                <div class="bg-white border rounded-2 p-2 align-self-start" style="max-width: 85%;">
-                    Xin chào! ShopViet sẵn sàng hỗ trợ bạn chọn Size, lấy mã giảm giá hoặc kiểm tra đơn hàng.
+            <div id="svChatMessages" class="p-3 small d-flex flex-column gap-2" style="height: 270px; overflow-y: auto; background: #F5F0E8;">
+                <div class="bg-white border rounded-2 p-2 align-self-start" style="max-width: 88%;">
+                    Xin chào! Mình là <strong>Trợ lý ShopViet</strong>. Bạn muốn tìm mua áo quần gì, cần tính Size theo cân nặng hay hỏi mã giảm giá cứ nhắn tự nhiên nhé!
                 </div>
             </div>
-            <div class="px-2 py-1 bg-white border-top d-flex flex-wrap gap-1">
-                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Tư vấn chọn Size')">Chọn Size</button>
-                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Cho mình xin Voucher')">Mã giảm giá</button>
-                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Thời gian giao hàng')">Giao hàng</button>
+            <div id="svChatQuickBar" class="px-2 py-1 bg-white border-top d-flex flex-wrap gap-1">
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Tôi muốn mua áo sơ mi')">Mua áo sơ mi</button>
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('60kg mặc size gì?')">Tính Size</button>
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Chính sách VIP')">Đặc quyền VIP</button>
             </div>
             <div class="p-2 bg-white border-top d-flex gap-1">
-                <input type="text" id="svChatInput" class="form-control form-control-sm rounded-1" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+                <input type="text" id="svChatInput" class="form-control form-control-sm rounded-1" placeholder="VD: Mua áo khoác dưới 500k..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
                 <button type="button" class="btn btn-sm btn-sv-primary px-3" onclick="sendChatMsg()">Gửi</button>
             </div>
         </div>
@@ -795,23 +798,81 @@
             document.getElementById('svChatInput').value = txt;
             sendChatMsg();
         }
+        function escapeChatHtml(s) {
+            return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
         function sendChatMsg() {
             const input = document.getElementById('svChatInput');
             const msg = (input.value || '').trim();
             if (!msg) return;
             const box = document.getElementById('svChatMessages');
-            box.innerHTML += `<div class="text-white rounded-2 p-2 align-self-end" style="background:var(--sv-primary);max-width:85%;">${msg}</div>`;
+            const userBubble = document.createElement('div');
+            userBubble.className = 'text-white rounded-2 p-2 align-self-end';
+            userBubble.style.cssText = 'background:var(--sv-primary);max-width:85%;word-break:break-word;';
+            userBubble.textContent = msg;
+            box.appendChild(userBubble);
             input.value = '';
-            const lower = msg.toLowerCase();
-            let reply = 'Nhân viên tư vấn ShopViet đã nhận tin nhắn và phản hồi ngay. Hotline hỗ trợ nhanh: 1900 6868.';
-            if (lower.includes('size')) reply = 'Bảng Size chuẩn: S (45-53kg), M (54-62kg), L (63-71kg), XL (72-82kg). Hỗ trợ đổi Size miễn phí 7 ngày.';
-            else if (lower.includes('voucher') || lower.includes('giảm')) reply = 'Bạn áp mã tại Giỏ hàng: SHOPVIET20 (-20K), FREESHIP50 (-50K đơn từ 500K), VIP100 (-100K đơn từ 1 Triệu).';
-            else if (lower.includes('giao') || lower.includes('ship')) reply = 'Nội thành nhận hàng trong 24H, toàn quốc 2-3 ngày. Đơn từ 500K miễn phí vận chuyển.';
-            setTimeout(() => {
-                box.innerHTML += `<div class="bg-white border rounded-2 p-2 align-self-start" style="max-width:85%;">${reply}</div>`;
-                box.scrollTop = box.scrollHeight;
-            }, 300);
             box.scrollTop = box.scrollHeight;
+
+            const typing = document.createElement('div');
+            typing.className = 'bg-white border rounded-2 p-2 align-self-start text-muted fst-italic';
+            typing.style.fontSize = '0.75rem';
+            typing.textContent = 'Trợ lý đang tìm gợi ý...';
+            box.appendChild(typing);
+            box.scrollTop = box.scrollHeight;
+
+            fetch('/Shop/TroLyChat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'message=' + encodeURIComponent(msg)
+            })
+            .then(r => r.json())
+            .then(data => {
+                typing.remove();
+                if (data.blocked && data.maskedInput) {
+                    userBubble.textContent = data.maskedInput;
+                    userBubble.style.background = '#8C3B32';
+                }
+
+                const botBubble = document.createElement('div');
+                botBubble.className = 'rounded-2 p-2 align-self-start';
+                botBubble.style.cssText = data.blocked
+                    ? 'background:#FDF3F2; border:1px solid #E5B8B3; color:#8C3B32; max-width:90%;'
+                    : 'background:#FFFFFF; border:1px solid #E8E0D5; color:#292521; max-width:90%;';
+
+                let html = `<div>${escapeChatHtml(data.reply)}</div>`;
+                if (data.products && data.products.length > 0) {
+                    html += '<div class="d-flex flex-column gap-2 mt-2">';
+                    data.products.forEach(p => {
+                        html += `
+                            <a href="${p.url}" class="d-flex align-items-center gap-2 p-1 rounded-2 text-decoration-none border" style="background:#FAF7F2; color:#292521;">
+                                <img src="${p.anh}" style="width:42px;height:48px;object-fit:cover;border-radius:6px;" />
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-semibold text-truncate" style="font-size:0.74rem;">${escapeChatHtml(p.ten)}</div>
+                                    <div class="fw-bold" style="font-size:0.74rem; color:#594638;">${Number(p.gia).toLocaleString('vi-VN')} đ &bull; <span class="text-decoration-underline">Xem &amp; Mua</span></div>
+                                </div>
+                            </a>`;
+                    });
+                    html += '</div>';
+                }
+                botBubble.innerHTML = html;
+                box.appendChild(botBubble);
+
+                if (data.suggestions && data.suggestions.length > 0) {
+                    const bar = document.getElementById('svChatQuickBar');
+                    if (bar) {
+                        bar.innerHTML = data.suggestions.map(s =>
+                            `<button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('${s.replace(/'/g, "\\'")}')">${escapeChatHtml(s)}</button>`
+                        ).join('');
+                    }
+                }
+                box.scrollTop = box.scrollHeight;
+            })
+            .catch(() => {
+                typing.remove();
+                box.innerHTML += `<div class="bg-white border rounded-2 p-2 align-self-start" style="max-width:85%;">Kết nối tạm gián đoạn, bạn thử nhắn lại giúp mình nhé!</div>`;
+                box.scrollTop = box.scrollHeight;
+            });
         }
 
         function showShopToast(msg, isError) {
@@ -823,9 +884,108 @@
             bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2400 }).show();
         }
 
+        const shopBellSeenKey = 'sv_bell_toasted_@(User.FindFirst("Username")?.Value ?? User.Identity?.Name ?? "guest")';
+        function getShopBellToasted() {
+            try { return JSON.parse(sessionStorage.getItem(shopBellSeenKey) || '[]'); }
+            catch { return []; }
+        }
+        function addShopBellToasted(id) {
+            const arr = getShopBellToasted();
+            if (!arr.includes(id)) {
+                arr.push(id);
+                sessionStorage.setItem(shopBellSeenKey, JSON.stringify(arr.slice(-40)));
+            }
+        }
+        function showShopBellPopup(item) {
+            const wrap = document.getElementById('svBellLiveToastWrap');
+            if (!wrap) return;
+            const isCancel = item.loai === 'HUY_DON';
+            const borderCol = isCancel ? '#8C3B32' : '#594638';
+            const iconHtml = isCancel
+                ? '<i class="bi bi-exclamation-triangle-fill me-1" style="color:#8C3B32;"></i>'
+                : '<i class="bi bi-bell-fill me-1" style="color:#594638;"></i>';
+
+            const box = document.createElement('div');
+            box.className = 'bg-white shadow rounded-3 p-3 mb-2';
+            box.style.cssText = `width: 330px; border: 1px solid #E8E0D5; border-left: 4px solid ${borderCol}; cursor: pointer;`;
+            box.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="fw-bold small text-dark">${iconHtml}${item.tieuDe}</div>
+                    <button type="button" class="btn-close" style="font-size:0.65rem;" onclick="event.stopPropagation(); this.closest('.bg-white').remove();"></button>
+                </div>
+                <div class="text-muted mt-1" style="font-size:0.78rem; line-height:1.4;">${item.noiDung}</div>
+                <div class="text-end mt-1" style="font-size:0.7rem; color:#8A6D4F;">Vừa xong &bull; Bấm để xem</div>
+            `;
+            box.onclick = () => openShopBellNoti(item.id, item.link);
+            wrap.appendChild(box);
+            setTimeout(() => { if (box.parentNode) box.remove(); }, 8000);
+        }
+        function openShopBellNoti(id, link) {
+            fetch('/ThongBao/DanhDauDaDoc?id=' + encodeURIComponent(id), { method: 'POST' })
+                .finally(() => { window.location.href = link; });
+        }
+        function markShopBellRead(id) {
+            fetch('/ThongBao/DanhDauDaDoc?id=' + encodeURIComponent(id || 'all'), { method: 'POST' })
+                .then(() => loadShopBellNotifications(false));
+        }
+        function loadShopBellNotifications(allowPopup) {
+            fetch('/ThongBao/DanhSach', { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data) return;
+                    const badge = document.getElementById('svBellBadge');
+                    const listEl = document.getElementById('svBellList');
+                    if (badge) {
+                        if (data.unreadCount > 0) {
+                            badge.textContent = data.unreadCount > 99 ? '99+' : data.unreadCount;
+                            badge.classList.remove('d-none');
+                        } else {
+                            badge.classList.add('d-none');
+                        }
+                    }
+                    if (listEl) {
+                        if (!data.isAuthenticated) {
+                            listEl.innerHTML = '<div class="text-center text-muted small py-4 px-3">Đăng nhập tài khoản để nhận thông báo trạng thái đơn hàng của bạn.</div>';
+                        } else if (!data.items || data.items.length === 0) {
+                            listEl.innerHTML = '<div class="text-center text-muted small py-4">Chưa có thông báo mới</div>';
+                        } else {
+                            listEl.innerHTML = data.items.map(item => {
+                                const isCancel = item.loai === 'HUY_DON';
+                                const bg = item.daDoc ? '#FFFFFF' : '#F5F0E8';
+                                const ico = isCancel
+                                    ? '<span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;background:#FDF3F2;color:#8C3B32;"><i class="bi bi-x-octagon-fill"></i></span>'
+                                    : '<span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;background:#EFE8DC;color:#594638;"><i class="bi bi-bag-check-fill"></i></span>';
+                                return `
+                                    <div onclick="openShopBellNoti('${item.id}','${item.link}')" class="px-3 py-2 border-bottom d-flex gap-2 align-items-start" style="background:${bg}; cursor:pointer;">
+                                        ${ico}
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-center gap-1">
+                                                <span class="fw-bold text-dark" style="font-size:0.8rem;">${item.tieuDe}</span>
+                                                ${!item.daDoc ? '<span class="rounded-circle" style="width:7px;height:7px;background:#8C3B32;display:inline-block;"></span>' : ''}
+                                            </div>
+                                            <div class="text-muted mt-1" style="font-size:0.75rem; line-height:1.35;">${item.noiDung}</div>
+                                            <div class="text-muted mt-1" style="font-size:0.68rem;">${item.thoiGian}</div>
+                                        </div>
+                                    </div>`;
+                            }).join('');
+                        }
+                    }
+                    if (allowPopup && data.items) {
+                        const toasted = getShopBellToasted();
+                        data.items.filter(x => !x.daDoc && !toasted.includes(x.id)).slice(0, 2).forEach(item => {
+                            addShopBellToasted(item.id);
+                            showShopBellPopup(item);
+                        });
+                    }
+                })
+                .catch(() => {});
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             refreshCartBadge();
             updateWishUI();
+            loadShopBellNotifications(true);
+            setInterval(() => loadShopBellNotifications(true), 6000);
         });
     </script>
     @await RenderSectionAsync("Scripts", required: false)

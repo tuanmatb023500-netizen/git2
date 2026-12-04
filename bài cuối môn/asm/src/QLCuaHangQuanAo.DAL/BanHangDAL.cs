@@ -20,6 +20,19 @@ namespace QLCuaHangQuanAo.DAL
         /// Tạo hóa đơn bán hàng và trừ số lượng tồn kho trong Database Transaction
         /// Đáp ứng tiêu chí G5: Quản lý bán hàng an toàn dữ liệu
         /// </summary>
+        /// <summary>
+        /// Tính điểm thưởng VIP theo mốc giá trị thanh toán của đơn hàng:
+        /// &lt; 500K: 0 điểm | &gt;= 500K: +20 điểm | &gt;= 1 Triệu: +50 điểm | &gt;= 2 Triệu: +100 điểm | &gt;= 3 Triệu: +160 điểm
+        /// </summary>
+        public static int TinhDiemThuongTheoDon(decimal tongThanhToan)
+        {
+            if (tongThanhToan >= 3000000m) return 160;
+            if (tongThanhToan >= 2000000m) return 100;
+            if (tongThanhToan >= 1000000m) return 50;
+            if (tongThanhToan >= 500000m) return 20;
+            return 0;
+        }
+
         public async Task<(bool Success, string Message, HoaDon? Invoice)> TaoHoaDonAsync(
             int maNguoiDung,
             int? maKhachHang,
@@ -112,15 +125,13 @@ namespace QLCuaHangQuanAo.DAL
                     _context.ChiTietHoaDons.Add(cthd);
                 }
 
-                // 4. Cộng điểm tích lũy cho khách nếu có
+                // 4. Cộng điểm tích lũy VIP theo mốc giá trị đơn hàng (>=500K, >=1Tr, >=2Tr, >=3Tr)
                 if (maKhachHang.HasValue && maKhachHang.Value > 0)
                 {
                     var khach = await _context.KhachHangs.FindAsync(maKhachHang.Value);
                     if (khach != null)
                     {
-                        // 100.000 VNĐ = 1 điểm tích lũy
-                        int diemCong = (int)(tongThanhToan / 100000);
-                        khach.DiemTichLuy += diemCong;
+                        khach.DiemTichLuy += TinhDiemThuongTheoDon(tongThanhToan);
                     }
                 }
 
@@ -216,13 +227,13 @@ namespace QLCuaHangQuanAo.DAL
                     }
                 }
 
-                // 2. Trừ lại điểm tích lũy đã cộng cho khách (nếu có)
+                // 2. Trừ lại điểm tích lũy đã cộng theo mốc đơn hàng (nếu có)
                 if (hoaDon.MaKhachHang.HasValue && hoaDon.MaKhachHang.Value > 0)
                 {
                     var kh = await _context.KhachHangs.FindAsync(hoaDon.MaKhachHang.Value);
                     if (kh != null)
                     {
-                        int diemTru = (int)(hoaDon.TongThanhToan / 100000);
+                        int diemTru = TinhDiemThuongTheoDon(hoaDon.TongThanhToan);
                         kh.DiemTichLuy = Math.Max(0, kh.DiemTichLuy - diemTru);
                     }
                 }
@@ -377,8 +388,8 @@ namespace QLCuaHangQuanAo.DAL
                     });
                 }
 
-                // Cộng điểm tích lũy (100.000 VNĐ = 1 điểm)
-                khach.DiemTichLuy += (int)(tongThanhToan / 100000);
+                // Cộng điểm tích lũy VIP theo mốc giá trị đơn hàng (>=500K: +20đ, >=1Tr: +50đ, >=2Tr: +100đ, >=3Tr: +160đ)
+                khach.DiemTichLuy += TinhDiemThuongTheoDon(tongThanhToan);
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();

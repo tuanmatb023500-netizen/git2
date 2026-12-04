@@ -2,6 +2,9 @@
 @{
     Layout = "~/Views/Shared/_ShopLayout.cshtml";
     ViewData["Title"] = "Giỏ Hàng Của Bạn";
+    int vipDiem = ViewBag.VipDiem != null ? (int)ViewBag.VipDiem : 0;
+    string vipTenHang = ViewBag.VipTenHang as string ?? "Thành viên";
+    int vipPhanTram = ViewBag.VipPhanTram != null ? (int)ViewBag.VipPhanTram : 0;
 }
 
 <div class="sv-container py-3">
@@ -105,11 +108,19 @@
                     </div>
 
                     <!-- THANH CHỌN TẤT CẢ DƯỚI BẢNG GIỎ HÀNG -->
-                    <div class="bg-light border-top px-3 py-2 d-flex justify-content-between align-items-center small">
-                        <label class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
-                            <input type="checkbox" id="chkAllBottom" class="form-check-input mt-0" checked onchange="toggleAllItems(this.checked)" />
-                            <span class="fw-semibold">Chọn Tất Cả (@Model.Count phân loại)</span>
-                        </label>
+                    <div class="bg-light border-top px-3 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                        <div class="d-flex align-items-center gap-3">
+                            <label class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                                <input type="checkbox" id="chkAllBottom" class="form-check-input mt-0" checked onchange="toggleAllItems(this.checked)" />
+                                <span class="fw-semibold">Chọn Tất Cả (@Model.Count phân loại)</span>
+                            </label>
+                            <form asp-action="XoaTatCaGio" method="post" class="d-inline" onsubmit="return confirm('Xóa toàn bộ sản phẩm trong giỏ hàng?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold">
+                                    <i class="bi bi-trash3 me-1"></i>Xóa tất cả
+                                </button>
+                            </form>
+                        </div>
                         <span class="text-success"><i class="bi bi-truck me-1"></i>Đơn từ 500K được áp mã Freeship 50K</span>
                     </div>
                 </div>
@@ -137,12 +148,16 @@
                                 <span class="fw-semibold" id="lblSubTotal">0 đ</span>
                             </div>
                             <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-muted">Đặc quyền <strong>@vipTenHang</strong> (@(vipPhanTram > 0 ? $"-{vipPhanTram}%" : "0%")):</span>
+                                <span class="fw-semibold text-success" id="lblVipDisc">-0 đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2">
                                 <span class="text-muted">Giảm giá Voucher:</span>
                                 <span class="fw-semibold text-success" id="lblVoucherDisc">-0 đ</span>
                             </div>
                             <div class="d-flex justify-content-between small mb-2">
-                                <span class="text-muted">Điểm VIP nhận được:</span>
-                                <span class="text-warning fw-bold" id="lblPoints">+0 điểm</span>
+                                <span class="text-muted">Điểm tích lũy nhận thêm:</span>
+                                <span class="fw-bold" style="color: #8A6D4F;" id="lblPoints">+0 điểm</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mt-2">
                                 <span class="fw-bold">Tổng thanh toán:</span>
@@ -191,22 +206,41 @@
             qty += parseInt(c.dataset.qty) || 0;
         });
 
+        const vipPercent = @vipPhanTram;
+        const vipPoints = @vipDiem;
+        const vipDisc = Math.round(sub * vipPercent / 100);
+
         const code = (document.getElementById('txtVoucher')?.value || '').trim().toUpperCase();
         let disc = 0;
         if (code === 'SHOPVIET20' && sub >= 200000) disc = 20000;
         else if (code === 'FREESHIP50' && sub >= 500000) disc = 50000;
-        else if (code === 'VIP100' && sub >= 1000000) disc = 100000;
+        else if (code === 'VIP100') {
+            if (vipPoints < 200) {
+                if (notifyVoucher) showShopToast('Mã VIP100 chỉ dành riêng cho khách VIP Vàng (từ 200 điểm) & VIP Kim Cương!', true);
+            } else if (sub >= 1000000) {
+                disc = 100000;
+            } else if (notifyVoucher) {
+                showShopToast('Mã VIP100 áp dụng cho đơn từ 1.000.000 đ!', true);
+            }
+        }
         else if (notifyVoucher && code) showShopToast('Đơn hàng đã chọn chưa đủ điều kiện áp mã ' + code + '!', true);
 
-        const grand = Math.max(0, sub - disc);
-        const pts = Math.floor(grand / 100000);
+        const grand = Math.max(0, sub - vipDisc - disc);
+        let pts = 0;
+        if (grand >= 3000000) pts = 160;
+        else if (grand >= 2000000) pts = 100;
+        else if (grand >= 1000000) pts = 50;
+        else if (grand >= 500000) pts = 20;
 
         document.getElementById('lblSelectedQty').textContent = qty;
         document.getElementById('lblBtnCount').textContent = qty;
         document.getElementById('lblSubTotal').textContent = sub.toLocaleString('vi-VN') + ' đ';
+        document.getElementById('lblVipDisc').textContent = '-' + vipDisc.toLocaleString('vi-VN') + ' đ';
         document.getElementById('lblVoucherDisc').textContent = '-' + disc.toLocaleString('vi-VN') + ' đ';
         document.getElementById('lblGrandTotal').textContent = grand.toLocaleString('vi-VN') + ' đ';
-        document.getElementById('lblPoints').textContent = '+' + pts + ' điểm';
+        document.getElementById('lblPoints').textContent = pts > 0
+            ? ('+' + pts + ' điểm VIP')
+            : (grand > 0 ? '0 điểm (đơn từ 500K +20đ)' : '+0 điểm');
         document.getElementById('txtSelectedIds').value = selected.map(c => c.value).join(',');
 
         if (notifyVoucher && disc > 0) showShopToast('Đã áp dụng mã ' + code + ' giảm ' + disc.toLocaleString('vi-VN') + ' đ!');

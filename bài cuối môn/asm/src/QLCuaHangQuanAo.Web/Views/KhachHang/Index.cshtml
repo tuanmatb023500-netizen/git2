@@ -25,14 +25,61 @@
     </div>
     <div class="col-12 col-sm-4">
         <div class="kv-kpi-card">
-            <span class="text-muted small">Thành Viên VIP (&ge;200 điểm)</span>
-            <div class="fs-4 fw-bold text-primary mt-1">@khachVip</div>
+            <span class="text-muted small">Thành Viên VIP (&ge;100 điểm)</span>
+            <div class="fs-4 fw-bold text-primary mt-1">@(Model?.Count(k => k.DiemTichLuy >= 100) ?? 0)</div>
         </div>
     </div>
     <div class="col-12 col-sm-4">
         <div class="kv-kpi-card">
             <span class="text-muted small">Tổng Điểm Tích Lũy</span>
             <div class="fs-4 fw-bold text-dark mt-1">@tongDiem.ToString("N0") điểm</div>
+        </div>
+    </div>
+</div>
+
+<!-- BẢNG CHÍNH SÁCH ĐẶC QUYỀN HẠNG VIP (TỰ ĐỘNG ÁP DỤNG KHI KHÁCH MUA HÀNG) -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-3" style="background: #FAF7F2; border: 1px solid #E8E0D5 !important;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="fw-bold small text-uppercase" style="color: #594638;">
+            <i class="bi bi-award-fill me-1"></i> Chính Sách Hạng Thành Viên &amp; Mốc Tích Điểm Theo Đơn Hàng
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <span class="small text-muted">Admin có thể bấm nút <strong>"Sửa VIP"</strong> ở từng dòng để nâng/hạ hạng ngay</span>
+        }
+    </div>
+    <div class="small mb-2 px-2 py-1 rounded-2 bg-white border" style="color: #594638;">
+        <strong>Quy tắc cộng điểm tự động mỗi đơn:</strong>
+        Đơn &lt; 500K: <strong>0 điểm</strong> &bull;
+        Đơn &ge; 500.000đ: <strong>+20 điểm</strong> &bull;
+        Đơn &ge; 1.000.000đ: <strong>+50 điểm</strong> &bull;
+        Đơn &ge; 2.000.000đ: <strong>+100 điểm</strong> &bull;
+        Đơn &ge; 3.000.000đ: <strong>+160 điểm</strong>
+    </div>
+    <div class="row g-2 small">
+        <div class="col-12 col-md-3">
+            <div class="bg-white rounded-3 p-2 border h-100">
+                <div class="fw-bold text-secondary">Thành Viên (0 – 99 điểm)</div>
+                <div class="text-muted mt-1">Tích điểm đơn hàng, Freeship đơn từ 500K, đổi Size 7 ngày.</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="bg-white rounded-3 p-2 border h-100">
+                <div class="fw-bold" style="color: #594638;"><i class="bi bi-star-fill me-1"></i>VIP Bạc (100 – 199 điểm)</div>
+                <div class="text-muted mt-1"><strong>Giảm tự động 3%</strong> mọi đơn hàng + Ưu tiên đổi Size.</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="bg-white rounded-3 p-2 border h-100">
+                <div class="fw-bold" style="color: #8A6D4F;"><i class="bi bi-award-fill me-1"></i>VIP Vàng (200 – 399 điểm)</div>
+                <div class="text-muted mt-1"><strong>Giảm tự động 5%</strong> mọi đơn + Mở khóa mã riêng <code>VIP100</code> (-100K).</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="bg-white rounded-3 p-2 border h-100">
+                <div class="fw-bold" style="color: #8C3B32;"><i class="bi bi-gem me-1"></i>VIP Kim Cương (&ge;400 điểm)</div>
+                <div class="text-muted mt-1"><strong>Giảm tự động 10%</strong> mọi đơn + Mã <code>VIP100</code> + Ưu tiên giao nhanh.</div>
+            </div>
         </div>
     </div>
 </div>
@@ -81,7 +128,7 @@
                             <td class="ps-4 py-3">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
-                                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); font-size: 1.1rem;">
+                                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #594638 0%, #735B49 100%); font-size: 1.1rem;">
                                         @(string.IsNullOrWhiteSpace(kh.HoTen) ? "K" : kh.HoTen.Substring(0, 1).ToUpper())
                                     </div>
                                     <div>
@@ -103,20 +150,20 @@
                             <td class="py-3">
                                 @if (kh.DiemTichLuy >= 400)
                                 {
-                                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 fw-bold">
-                                        <i class="bi bi-gem me-1"></i> VIP Kim Cương
+                                    <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#FDF3F2; color:#8C3B32; border:1px solid #E5B8B3;">
+                                        <i class="bi bi-gem me-1"></i> VIP Kim Cương (-10%)
                                     </span>
                                 }
                                 else if (kh.DiemTichLuy >= 200)
                                 {
-                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1 fw-bold">
-                                        <i class="bi bi-award-fill me-1"></i> VIP Vàng
+                                    <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#F5F0E8; color:#594638; border:1px solid #B69B7D;">
+                                        <i class="bi bi-award-fill me-1"></i> VIP Vàng (-5%)
                                     </span>
                                 }
                                 else if (kh.DiemTichLuy >= 100)
                                 {
-                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-1 fw-semibold">
-                                        <i class="bi bi-star-fill me-1"></i> VIP Bạc
+                                    <span class="badge rounded-pill px-3 py-1 fw-semibold" style="background:#FAF7F2; color:#735B49; border:1px solid #D5C7B8;">
+                                        <i class="bi bi-star-fill me-1"></i> VIP Bạc (-3%)
                                     </span>
                                 }
                                 else
@@ -128,7 +175,7 @@
                             </td>
                             <td class="text-center py-3">
                                 <span class="fw-bold fs-6 text-dark">@kh.DiemTichLuy</span>
-                                <span class="text-muted small">đ</span>
+                                <span class="text-muted small">điểm</span>
                             </td>
                             <td class="text-center py-3">
                                 <span class="badge bg-secondary-subtle text-secondary px-2 py-1">
@@ -140,6 +187,14 @@
                                     <a asp-action="ChiTiet" asp-route-id="@kh.MaKhachHang" class="btn btn-outline-primary" title="Xem hồ sơ & Lịch sử mua hàng">
                                         <i class="bi bi-eye-fill me-1"></i> Hồ sơ
                                     </a>
+                                    @if (User.IsInRole("Admin") && kh.SoDienThoai != "0000000000")
+                                    {
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                title="Chỉnh hạng VIP & điểm tích lũy"
+                                                onclick="openVipModal(@kh.MaKhachHang, '@Html.Raw(kh.HoTen.Replace("'", "\\'"))', @kh.DiemTichLuy)">
+                                            <i class="bi bi-award me-1"></i> Sửa VIP
+                                        </button>
+                                    }
                                     @if (User.IsInRole("Admin"))
                                     {
                                         if (kh.SoDienThoai == "0000000000")
@@ -225,3 +280,67 @@
         </div>
     </div>
 </div>
+
+<!-- MODAL CHỈNH HẠNG VIP & ĐIỂM THƯỞNG NHANH (CHỈ ADMIN) -->
+<div class="modal fade" id="modalCapNhatVip" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="CapNhatVip" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maKhachHang" id="vipMaKh" />
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark">
+                        <i class="bi bi-award-fill text-primary me-2"></i>Cập Nhật Hạng VIP Khách Hàng
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <div class="p-2 px-3 rounded-3 mb-3 small" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
+                        Khách hàng: <strong id="vipTenKh" class="text-dark"></strong>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Chọn Nhanh Hạng Thành Viên VIP</label>
+                        <select id="vipTierSelect" class="form-select rounded-3 py-2" onchange="onSelectVipTier(this.value)">
+                            <option value="0">Thành viên thường (0 điểm — Ưu đãi 0%)</option>
+                            <option value="100">VIP Bạc (100 điểm — Tự động giảm 3%)</option>
+                            <option value="200">VIP Vàng (200 điểm — Tự động giảm 5% + Mã VIP100)</option>
+                            <option value="400">VIP Kim Cương (400 điểm — Tự động giảm 10% + Mã VIP100)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold text-secondary">Hoặc Nhập Điểm Tích Lũy Cụ Thể</label>
+                        <input type="number" name="diemTichLuy" id="vipDiemInput" min="0" required class="form-control rounded-3 py-2" oninput="syncTierDropdown(this.value)" />
+                        <div class="form-text small">Mốc xét hạng tự động: &lt;100 (Thành viên), 100–199 (VIP Bạc), 200–399 (VIP Vàng), &ge;400 (VIP Kim Cương).</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4 fw-semibold">Lưu Hạng VIP</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function syncTierDropdown(val) {
+        const d = parseInt(val) || 0;
+        const sel = document.getElementById('vipTierSelect');
+        if (d >= 400) sel.value = '400';
+        else if (d >= 200) sel.value = '200';
+        else if (d >= 100) sel.value = '100';
+        else sel.value = '0';
+    }
+    function onSelectVipTier(points) {
+        document.getElementById('vipDiemInput').value = points;
+    }
+    function openVipModal(id, name, points) {
+        document.getElementById('vipMaKh').value = id;
+        document.getElementById('vipTenKh').textContent = name;
+        document.getElementById('vipDiemInput').value = points;
+        syncTierDropdown(points);
+        new bootstrap.Modal(document.getElementById('modalCapNhatVip')).show();
+    }
+</script>
+}

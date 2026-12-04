@@ -157,17 +157,17 @@ INSERT INTO VaiTro (TenVaiTro, MoTa) VALUES
 
 INSERT INTO KhachHang (HoTen, SoDienThoai, Email, DiaChi, DiemTichLuy) VALUES
 (N'Khách vãng lai', '0000000000', NULL, N'Tại quầy', 0),
-(N'Trần Văn Nam', '0988776655', 'nam.tran@gmail.com', N'Số 18 Hoàng Quốc Việt, Cầu Giấy, Hà Nội', 250),
+(N'Nguyễn Hữu Dương', '0988776655', 'duong.nguyen@gmail.com', N'Số 18 Hoàng Quốc Việt, Cầu Giấy, Hà Nội', 250),
 (N'Lê Thị Hương', '0977112233', 'huong.le@gmail.com', N'45 Lê Duẩn, Q. Hải Châu, Đà Nẵng', 420),
 (N'Phạm Minh Tuấn', '0911223344', 'tuan.pm@gmail.com', N'120 Nguyễn Trãi, Phường Bến Thành, Quận 1, TP.HCM', 180),
 (N'Vũ Thị Mai Anh', '0934567890', 'maianh.vu@gmail.com', N'72 Thái Hà, Đống Đa, Hà Nội', 310),
 (N'Đặng Quốc Huy', '0966554433', 'huy.dang@gmail.com', N'254 Phan Xích Long, Phú Nhuận, TP.HCM', 95);
 
 INSERT INTO NguoiDung (TenDangNhap, MatKhau, HoTen, Email, SoDienThoai, MaVaiTro, MaKhachHang, TrangThai) VALUES
-('admin', 'admin123', N'Trần Hoàng Nam', 'nam.tran@fashionstore2026.vn', '0908889999', 1, NULL, 1),
-('nhanvien', '123456', N'Lê Thu Trang', 'trang.le@fashionstore2026.vn', '0912345678', 2, NULL, 1),
+('admin', 'admin123', N'Mai Anh Tuấn', 'tuan.mai@fashionstore2026.vn', '0908889999', 1, NULL, 1),
+('nhanvien', '123456', N'Bùi Kiến Quốc', 'quoc.bui@fashionstore2026.vn', '0912345678', 2, NULL, 1),
 ('thungan_thu', '123456', N'Phạm Minh Thư', 'minhthu.pos@fashionstore2026.vn', '0912345679', 2, NULL, 1),
-('kho_anh', '123456', N'Nguyễn Hoàng Anh', 'anh.nguyen@fashionstore2026.vn', '0933445566', 3, NULL, 1);
+('kho_anh', '123456', N'Nguyễn Bá Hoàng Tân', 'tan.nguyen@fashionstore2026.vn', '0933445566', 3, NULL, 1);
 
 -- 7 DANH MỤC SẢN PHẨM THỜI TRANG
 INSERT INTO DanhMuc (TenDanhMuc, MoTa) VALUES

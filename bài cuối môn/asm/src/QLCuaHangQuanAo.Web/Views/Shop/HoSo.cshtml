@@ -113,7 +113,14 @@
                 <div class="d-flex align-items-center gap-3">
                     <div class="sv-acc-avatar">@initials</div>
                     <div class="overflow-hidden">
-                        <div class="small text-uppercase" style="color: #E8E0D5; letter-spacing: 0.05em; font-size: 0.72rem;">Tài khoản người mua</div>
+                        @{
+                            int myPoints = kh?.DiemTichLuy ?? 0;
+                            string myTier = myPoints >= 400 ? "VIP Kim Cương (-10%)"
+                                          : myPoints >= 200 ? "VIP Vàng (-5%)"
+                                          : myPoints >= 100 ? "VIP Bạc (-3%)"
+                                          : "Thành Viên";
+                        }
+                        <div class="small text-uppercase" style="color: #E8E0D5; letter-spacing: 0.05em; font-size: 0.72rem;">@myTier &bull; @myPoints điểm</div>
                         <h5 class="fw-bold mb-1 text-white text-truncate">@Model.HoTen</h5>
                         <div class="small" style="color: #F5F0E8;">
                             Tài khoản: <strong style="color: #FFFFFF;">@Model.TenDangNhap</strong>
@@ -317,10 +324,45 @@
                 <div class="tab-pane fade" id="tab-voucher" role="tabpanel">
                     <div class="sv-acc-panel">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h5 class="fw-bold mb-0">Kho Voucher &amp; Ưu Đãi</h5>
+                            <h5 class="fw-bold mb-0">Kho Voucher &amp; Đặc Quyền Hạng Thành Viên</h5>
                             <a asp-action="GioHang" class="small text-decoration-none fw-semibold text-primary">Tới Giỏ Hàng &rsaquo;</a>
                         </div>
-                        <p class="text-muted small mb-4">Sao chép mã bên dưới và nhập tại trang Giỏ hàng để được giảm giá trực tiếp</p>
+                        <p class="text-muted small mb-2">Đặc quyền giảm giá theo hạng VIP được trừ tự động ngay tại Giỏ hàng &amp; Thanh toán</p>
+                        <div class="small mb-3 p-2 px-3 rounded-3 border" style="background: #F5F0E8; color: #594638;">
+                            <strong>Tích điểm VIP theo giá trị đơn hàng:</strong>
+                            Đơn &ge; 500K: <strong>+20 điểm</strong> &bull;
+                            Đơn &ge; 1 Triệu: <strong>+50 điểm</strong> &bull;
+                            Đơn &ge; 2 Triệu: <strong>+100 điểm</strong> &bull;
+                            Đơn &ge; 3 Triệu: <strong>+160 điểm</strong>
+                        </div>
+
+                        <!-- BẢNG 4 MỐC ĐẶC QUYỀN VIP RÕ RÀNG CHO KHÁCH HÀNG -->
+                        <div class="row g-2 mb-4 small">
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3 h-100 border" style="background: #FAF7F2;">
+                                    <div class="fw-bold text-secondary">Thành Viên</div>
+                                    <div class="text-muted" style="font-size:0.76rem;">0–99 điểm: Tích điểm, Freeship đơn 500K</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3 h-100 border" style="background: #FAF7F2;">
+                                    <div class="fw-bold" style="color:#594638;">VIP Bạc (-3%)</div>
+                                    <div class="text-muted" style="font-size:0.76rem;">100–199 điểm: Tự động giảm 3% mọi đơn</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3 h-100 border" style="background: #FAF7F2;">
+                                    <div class="fw-bold" style="color:#8A6D4F;">VIP Vàng (-5%)</div>
+                                    <div class="text-muted" style="font-size:0.76rem;">200–399 điểm: Giảm 5% + mở mã VIP100</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3 h-100 border" style="background: #FAF7F2;">
+                                    <div class="fw-bold" style="color:#8C3B32;">VIP Kim Cương (-10%)</div>
+                                    <div class="text-muted" style="font-size:0.76rem;">&ge;400 điểm: Giảm 10% + mã VIP100</div>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="d-flex flex-column gap-3">
                             <div class="sv-voucher-card">

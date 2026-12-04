@@ -150,12 +150,14 @@
                 </div>
                 <div class="row g-2 mt-1">
                     <div class="col-8">
-                        <select id="selectKhachHang" class="form-select form-select-sm rounded-3">
-                            <option value="">-- Khách vãng lai tại quầy --</option>
+                        <select id="selectKhachHang" class="form-select form-select-sm rounded-3" onchange="applyPosVipDiscount()">
+                            <option value="" data-vip="0" data-tier="">-- Khách vãng lai tại quầy --</option>
                             @foreach (var kh in khachHangs)
                             {
-                                <option value="@kh.MaKhachHang">
-                                    @kh.HoTen - @kh.SoDienThoai (@kh.DiemTichLuy điểm)
+                                int pct = kh.DiemTichLuy >= 400 ? 10 : kh.DiemTichLuy >= 200 ? 5 : kh.DiemTichLuy >= 100 ? 3 : 0;
+                                string tier = kh.DiemTichLuy >= 400 ? "VIP Kim Cương -10%" : kh.DiemTichLuy >= 200 ? "VIP Vàng -5%" : kh.DiemTichLuy >= 100 ? "VIP Bạc -3%" : "Thành viên";
+                                <option value="@kh.MaKhachHang" data-vip="@pct" data-tier="@tier">
+                                    @kh.HoTen - @kh.SoDienThoai [@tier]
                                 </option>
                             }
                         </select>
@@ -166,6 +168,7 @@
                         </button>
                     </div>
                 </div>
+                <div id="posVipBadge" class="small text-success fw-semibold mt-2 d-none"></div>
 
                 <div class="collapse mt-2" id="newCustomerForm">
                     <div class="card card-body p-2 bg-white border-0 shadow-sm rounded-3">
@@ -380,6 +383,26 @@
         calculateFinalTotal();
     }
 
+    function applyPosVipDiscount() {
+        const sel = document.getElementById("selectKhachHang");
+        const opt = sel?.options[sel.selectedIndex];
+        const pct = parseInt(opt?.dataset.vip || "0") || 0;
+        const tier = opt?.dataset.tier || "";
+        const badge = document.getElementById("posVipBadge");
+        if (pct > 0) {
+            const disc = Math.round(subTotalAmount * pct / 100);
+            document.getElementById("txtDiscount").value = disc;
+            if (badge) {
+                badge.classList.remove("d-none");
+                badge.innerHTML = `<i class="bi bi-award-fill me-1"></i>Đặc quyền ${tier}: Đã tự động chiết khấu -${disc.toLocaleString('vi-VN')} đ`;
+            }
+        } else {
+            document.getElementById("txtDiscount").value = 0;
+            if (badge) badge.classList.add("d-none");
+        }
+        calculateFinalTotal();
+    }
+
     function renderCartUI() {
         const tbody = document.getElementById("cartTableBody");
         if (currentCart.length === 0) {
@@ -415,7 +438,7 @@
         }
 
         document.getElementById("lblSubTotal").innerText = subTotalAmount.toLocaleString('vi-VN') + " đ";
-        calculateFinalTotal();
+        applyPosVipDiscount();
     }
 
     let currentFinalTotal = 0;

@@ -254,7 +254,7 @@
         bool isOrderStaff = User.IsInRole("NhanVien");
         bool isWarehouse = User.IsInRole("QuanLyKho");
 
-        string roleText = isAdmin ? "Quản trị viên" : isWarehouse ? "Quản lý kho" : "Nhân viên đơn hàng";
+        string roleText = isAdmin ? "Quản trị viên" : isWarehouse ? "Thủ kho" : isOrderStaff ? "Nhân viên đơn hàng" : "Khách hàng";
 
         bool grpOrderActive = ctrl == "HoaDon" || ctrl == "BanHang";
         bool grpProdActive = ctrl == "SanPham" || ctrl == "DanhMuc" || (ctrl == "ThongKe" && act == "CanhBaoTonKho");
@@ -276,10 +276,33 @@
             </a>
         </div>
 
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 gap-md-3">
             <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-light border text-primary fw-semibold d-none d-sm-inline-flex align-items-center gap-1">
                 <i class="bi bi-shop"></i> Xem Trang Bán Hàng
             </a>
+
+            <!-- CHUÔNG THÔNG BÁO ĐƠN MỚI & HỦY ĐƠN CHO ADMIN, NHÂN VIÊN, THỦ KHO -->
+            @if (isAdmin || isOrderStaff || isWarehouse)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-light border position-relative px-2 py-1" type="button" id="staffNotiBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" title="Thông báo đơn hàng & kho">
+                        <i class="bi bi-bell-fill text-primary"></i>
+                        <span id="staffNotiBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill d-none"
+                              style="background: #8C3B32; color: #fff; font-size: 0.66rem;">0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow border rounded-3 p-0 mt-1" style="width: 350px; max-width: 92vw;">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="background: #FAF7F2;">
+                            <span class="fw-bold small" style="color: #594638;"><i class="bi bi-bell me-1"></i>Thông Báo Đơn Hàng &amp; Kho</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small" style="color: #594638;" onclick="markStaffNotiRead('all')">
+                                Đánh dấu đã đọc
+                            </button>
+                        </div>
+                        <div id="staffNotiList" style="max-height: 340px; overflow-y: auto;">
+                            <div class="text-center text-muted small py-4">Chưa có thông báo mới</div>
+                        </div>
+                    </div>
+                </div>
+            }
 
             <div class="dropdown">
                 <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 px-2" type="button" data-bs-toggle="dropdown">
@@ -324,8 +347,8 @@
                 <span>Trang Chủ</span>
             </a>
 
-            <!-- 2. QUẢN LÝ ĐƠN HÀNG (Chỉ Admin & Nhân viên đơn hàng) -->
-            @if (isAdmin || isOrderStaff)
+            <!-- 2. QUẢN LÝ ĐƠN HÀNG (Admin, Nhân viên & Thủ kho) -->
+            @if (isAdmin || isOrderStaff || isWarehouse)
             {
                 <div>
                     <button class="sc-group-toggle @(grpOrderActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuDonHang" aria-expanded="true">
@@ -351,10 +374,13 @@
                                 <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Đã hủy" ? "active" : "")"
                                    asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Đã hủy">Đơn Hủy</a>
                             </li>
-                            <li>
-                                <a class="sc-sub-link @(ctrl == "BanHang" ? "active" : "")"
-                                   asp-controller="BanHang" asp-action="Index">Tạo Đơn Mới</a>
-                            </li>
+                            @if (isAdmin || isOrderStaff)
+                            {
+                                <li>
+                                    <a class="sc-sub-link @(ctrl == "BanHang" ? "active" : "")"
+                                       asp-controller="BanHang" asp-action="Index">Tạo Đơn Mới</a>
+                                </li>
+                            }
                         </ul>
                     </div>
                 </div>
@@ -464,9 +490,12 @@
             </div>
             <div class="offcanvas-body p-0 py-2">
                 <a class="sc-single-link @(ctrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i><span>Trang Chủ</span></a>
-                @if (isAdmin || isOrderStaff)
+                @if (isAdmin || isOrderStaff || isWarehouse)
                 {
                     <a class="sc-single-link @(ctrl == "HoaDon" ? "active" : "")" asp-controller="HoaDon" asp-action="Index"><i class="bi bi-clipboard-check"></i><span>Quản Lý Đơn Hàng</span></a>
+                }
+                @if (isAdmin || isOrderStaff)
+                {
                     <a class="sc-single-link @(ctrl == "BanHang" ? "active" : "")" asp-controller="BanHang" asp-action="Index"><i class="bi bi-cart-plus"></i><span>Tạo Đơn Mới</span></a>
                 }
                 <a class="sc-single-link @(ctrl == "SanPham" ? "active" : "")" asp-controller="SanPham" asp-action="Index"><i class="bi bi-bag"></i><span>Tất Cả Sản Phẩm</span></a>
@@ -543,7 +572,121 @@
         </div>
     </div>
 
+    <!-- TOAST POPUP THÔNG BÁO TỨC THÌ KHI KHÁCH ĐẶT HOẶC HỦY ĐƠN -->
+    <div id="staffLiveToastWrap" class="position-fixed top-0 end-0 p-3" style="z-index: 1085; margin-top: 52px;"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" onerror="var s=document.createElement('script');s.src='/lib/bootstrap/dist/js/bootstrap.bundle.min.js';document.head.appendChild(s);"></script>
+    @if (isAdmin || isOrderStaff || isWarehouse)
+    {
+        <script>
+            const staffSeenKey = 'sv_staff_toasted_@(User.FindFirst("Username")?.Value ?? User.Identity?.Name ?? "staff")';
+
+            function getToastedIds() {
+                try { return JSON.parse(sessionStorage.getItem(staffSeenKey) || '[]'); }
+                catch { return []; }
+            }
+            function addToastedId(id) {
+                const arr = getToastedIds();
+                if (!arr.includes(id)) {
+                    arr.push(id);
+                    sessionStorage.setItem(staffSeenKey, JSON.stringify(arr.slice(-40)));
+                }
+            }
+
+            function showStaffLivePopup(item) {
+                const wrap = document.getElementById('staffLiveToastWrap');
+                if (!wrap) return;
+                const isCancel = item.loai === 'HUY_DON';
+                const borderCol = isCancel ? '#8C3B32' : '#594638';
+                const iconHtml = isCancel
+                    ? '<i class="bi bi-exclamation-triangle-fill me-1" style="color:#8C3B32;"></i>'
+                    : '<i class="bi bi-bag-check-fill me-1" style="color:#594638;"></i>';
+
+                const box = document.createElement('div');
+                box.className = 'bg-white shadow rounded-3 p-3 mb-2';
+                box.style.cssText = `width: 330px; border: 1px solid #E8E0D5; border-left: 4px solid ${borderCol}; cursor: pointer;`;
+                box.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div class="fw-bold small text-dark">${iconHtml}${item.tieuDe}</div>
+                        <button type="button" class="btn-close" style="font-size:0.65rem;" onclick="event.stopPropagation(); this.closest('.bg-white').remove();"></button>
+                    </div>
+                    <div class="text-muted mt-1" style="font-size:0.78rem; line-height:1.4;">${item.noiDung}</div>
+                    <div class="text-end mt-1" style="font-size:0.7rem; color:#8A6D4F;">Vừa xong &bull; Bấm để xem</div>
+                `;
+                box.onclick = () => openStaffNoti(item.id, item.link);
+                wrap.appendChild(box);
+                setTimeout(() => { if (box.parentNode) box.remove(); }, 8000);
+            }
+
+            function openStaffNoti(id, link) {
+                fetch('/ThongBao/DanhDauDaDoc?id=' + encodeURIComponent(id), { method: 'POST' })
+                    .finally(() => { window.location.href = link; });
+            }
+
+            function markStaffNotiRead(id) {
+                fetch('/ThongBao/DanhDauDaDoc?id=' + encodeURIComponent(id || 'all'), { method: 'POST' })
+                    .then(() => loadStaffNotifications(false));
+            }
+
+            function loadStaffNotifications(allowPopup) {
+                fetch('/ThongBao/DanhSach', { cache: 'no-store' })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data) return;
+                        const badge = document.getElementById('staffNotiBadge');
+                        const listEl = document.getElementById('staffNotiList');
+                        if (badge) {
+                            if (data.unreadCount > 0) {
+                                badge.textContent = data.unreadCount > 99 ? '99+' : data.unreadCount;
+                                badge.classList.remove('d-none');
+                            } else {
+                                badge.classList.add('d-none');
+                            }
+                        }
+
+                        if (listEl) {
+                            if (!data.items || data.items.length === 0) {
+                                listEl.innerHTML = '<div class="text-center text-muted small py-4">Chưa có thông báo đơn hàng nào</div>';
+                            } else {
+                                listEl.innerHTML = data.items.map(item => {
+                                    const isCancel = item.loai === 'HUY_DON';
+                                    const bg = item.daDoc ? '#FFFFFF' : '#F5F0E8';
+                                    const ico = isCancel
+                                        ? '<span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;background:#FDF3F2;color:#8C3B32;"><i class="bi bi-x-octagon-fill"></i></span>'
+                                        : '<span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;background:#EFE8DC;color:#594638;"><i class="bi bi-bag-plus-fill"></i></span>';
+                                    return `
+                                        <div onclick="openStaffNoti('${item.id}','${item.link}')" class="px-3 py-2 border-bottom d-flex gap-2 align-items-start" style="background:${bg}; cursor:pointer;">
+                                            ${ico}
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-center gap-1">
+                                                    <span class="fw-bold text-dark" style="font-size:0.8rem;">${item.tieuDe}</span>
+                                                    ${!item.daDoc ? '<span class=" rounded-circle" style="width:7px;height:7px;background:#8C3B32;display:inline-block;"></span>' : ''}
+                                                </div>
+                                                <div class="text-muted mt-1" style="font-size:0.75rem; line-height:1.35;">${item.noiDung}</div>
+                                                <div class="text-muted mt-1" style="font-size:0.68rem;">${item.thoiGian}</div>
+                                            </div>
+                                        </div>`;
+                                }).join('');
+                            }
+                        }
+
+                        if (allowPopup && data.items) {
+                            const toasted = getToastedIds();
+                            data.items.filter(x => !x.daDoc && !toasted.includes(x.id)).slice(0, 2).forEach(item => {
+                                addToastedId(item.id);
+                                showStaffLivePopup(item);
+                            });
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                loadStaffNotifications(true);
+                setInterval(() => loadStaffNotifications(true), 6000);
+            });
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -162,6 +162,13 @@
                                         </form>
                                     }
                                     <a asp-action="ChiTiet" asp-route-id="@item.MaHoaDon" class="btn btn-sm btn-light border">Chi tiết</a>
+                                    @if (item.TrangThai != "Đã hủy")
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                onclick="openQuickCancelModal(@item.MaHoaDon, '@item.SoHoaDon')">
+                                            Hủy đơn
+                                        </button>
+                                    }
                                     <a asp-action="InHoaDon" asp-route-id="@item.MaHoaDon" target="_blank" class="btn btn-sm btn-light border" title="In phiếu"><i class="bi bi-printer"></i></a>
                                 </div>
                             </td>
@@ -178,3 +185,40 @@
         </table>
     </div>
 </div>
+
+<!-- MODAL HỦY ĐƠN NHANH TỪ DANH SÁCH (LÝ DO KHÔNG BẮT BUỘC) -->
+<div class="modal fade" id="modalHuyNhanh" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="HuyHoaDon" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="cancelOrderId" />
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Hủy Đơn Hàng <span id="cancelOrderCode"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="small text-muted mb-3">
+                        Hệ thống sẽ hoàn trả tồn kho tự động và gửi thông báo hủy đơn đến chuông của khách hàng.
+                    </p>
+                    <label class="form-label small fw-semibold text-secondary">Lý do hủy đơn <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                    <input type="text" name="lyDo" class="form-control" placeholder="Bỏ trống hoặc nhập lý do nếu cần..." />
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger px-4 fw-semibold">Xác Nhận Hủy Đơn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openQuickCancelModal(id, code) {
+        document.getElementById('cancelOrderId').value = id;
+        document.getElementById('cancelOrderCode').textContent = '#' + code;
+        new bootstrap.Modal(document.getElementById('modalHuyNhanh')).show();
+    }
+</script>
+}
