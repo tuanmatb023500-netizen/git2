@@ -1,0 +1,29 @@
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Sản Phẩm Không Tồn Tại";
+}
+
+<div class="sv-container py-5">
+    <div class="row justify-content-center my-4">
+        <div class="col-12 col-md-7 col-lg-5 text-center">
+            <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 84px; height: 84px; background: #FDF3F2; color: #8C3B32; border: 1px solid #E5B8B3;">
+                    <i class="bi bi-bag-x-fill" style="font-size: 2.6rem;"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">Sản phẩm không tồn tại</h4>
+                <p class="text-muted small mb-4">
+                    Sản phẩm này đã bị xóa hoặc ngừng kinh doanh tại ShopViet. Bạn có thể khám phá thêm nhiều mẫu quần áo mới đang có sẵn nhé!
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-controller="Shop" asp-action="DonMua" class="btn btn-outline-secondary rounded-3 px-4">
+                        Quay lại Đơn mua
+                    </a>
+                    <a asp-controller="Shop" asp-action="Index" class="btn btn-sv-primary rounded-3 px-4">
+                        <i class="bi bi-shop me-1"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

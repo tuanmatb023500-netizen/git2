@@ -68,9 +68,9 @@ namespace QLCuaHangQuanAo.Web.Controllers
         public async Task<IActionResult> ThemVaoGioHang(int maBienThe, int soLuong = 1)
         {
             var bienThe = await _sanPhamDAL.LayBienTheTheoIdAsync(maBienThe);
-            if (bienThe == null || bienThe.SanPham == null)
+            if (bienThe == null || bienThe.SanPham == null || !bienThe.SanPham.TrangThai)
             {
-                return Json(new { success = false, message = "Biến thể sản phẩm không tồn tại!" });
+                return Json(new { success = false, message = "Sản phẩm hoặc phân loại này không còn kinh doanh!" });
             }
 
             var cart = GetCartFromSession();

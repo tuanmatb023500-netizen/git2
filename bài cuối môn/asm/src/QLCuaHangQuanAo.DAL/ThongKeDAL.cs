@@ -38,13 +38,13 @@ namespace QLCuaHangQuanAo.DAL
             stats.TongDonHangThang = await _context.HoaDons
                 .CountAsync(h => h.NgayTao.Month == currentMonth && h.NgayTao.Year == currentYear && h.TrangThai != "Đã hủy");
 
-            // 4. Tổng số loại sản phẩm & khách hàng
-            stats.TongSanPham = await _context.SanPhams.CountAsync();
+            // 4. Tổng số loại sản phẩm đang bán & khách hàng
+            stats.TongSanPham = await _context.SanPhams.CountAsync(s => s.TrangThai);
             stats.TongKhachHang = await _context.KhachHangs.CountAsync();
 
-            // 5. Số sản phẩm biến thể sắp hết hàng (tồn kho <= 10)
+            // 5. Số sản phẩm biến thể sắp hết hàng (chỉ tính sản phẩm đang kinh doanh)
             stats.SanPhamSapHetHang = await _context.BienTheSanPhams
-                .CountAsync(b => b.SoLuongTon <= 10);
+                .CountAsync(b => b.SoLuongTon <= 10 && b.SanPham != null && b.SanPham.TrangThai);
 
             // 6. Đơn hàng gần đây
             stats.DonHangGanDay = await _context.HoaDons
@@ -101,7 +101,7 @@ namespace QLCuaHangQuanAo.DAL
         {
             return await _context.BienTheSanPhams
                 .Include(b => b.SanPham)
-                .Where(b => b.SoLuongTon <= nguongCanhBao)
+                .Where(b => b.SoLuongTon <= nguongCanhBao && b.SanPham != null && b.SanPham.TrangThai)
                 .OrderBy(b => b.SoLuongTon)
                 .ToListAsync();
         }

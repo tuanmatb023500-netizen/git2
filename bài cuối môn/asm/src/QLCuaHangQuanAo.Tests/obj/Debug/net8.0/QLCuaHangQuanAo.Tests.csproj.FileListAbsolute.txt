@@ -303,3 +303,22 @@ C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHang
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Tests\obj\Debug\net8.0\QLCuaHangQuanAo.Tests.pdb
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Tests\obj\Debug\net8.0\QLCuaHangQuanAo.Tests.genruntimeconfig.cache
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Tests\obj\Debug\net8.0\ref\QLCuaHangQuanAo.Tests.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\CoverletSourceRootsMapping_QLCuaHangQuanAo.Tests
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.deps.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.runtimeconfig.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\appsettings.Development.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\appsettings.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\App_Data\size_exchange_requests.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\App_Data\staff_notifications.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.staticwebassets.runtime.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.staticwebassets.endpoints.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.exe
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\testhost.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\testhost.exe
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\xunit.runner.visualstudio.dotnetcore.testadapter.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\xunit.runner.reporters.netcoreapp10.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\xunit.runner.utility.netcoreapp10.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Tests.deps.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Tests.runtimeconfig.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Tests.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Tests.pdb

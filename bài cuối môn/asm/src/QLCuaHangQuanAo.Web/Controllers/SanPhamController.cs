@@ -168,14 +168,16 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Xoa(int id)
         {
-            var success = await _sanPhamDAL.XoaSanPhamAsync(id);
+            var (success, softDeleted) = await _sanPhamDAL.XoaHoacNgungBanAsync(id);
             if (success)
             {
-                TempData["Success"] = "Xóa sản phẩm thành công!";
+                TempData["Success"] = softDeleted
+                    ? "Đã xóa sản phẩm khỏi danh sách bán hàng (lịch sử hóa đơn cũ vẫn được bảo toàn)!"
+                    : "Xóa sản phẩm thành công!";
             }
             else
             {
-                TempData["Error"] = "Không thể xóa sản phẩm do đã có đơn hàng phát sinh!";
+                TempData["Error"] = "Không tìm thấy sản phẩm cần xóa!";
             }
             return RedirectToAction(nameof(Index));
         }

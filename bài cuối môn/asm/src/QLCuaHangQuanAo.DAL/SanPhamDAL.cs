@@ -21,6 +21,7 @@ namespace QLCuaHangQuanAo.DAL
                 .Include(s => s.DanhMuc)
                 .Include(s => s.ThuongHieu)
                 .Include(s => s.BienTheSanPhams)
+                .Where(s => s.TrangThai)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
@@ -120,25 +121,42 @@ namespace QLCuaHangQuanAo.DAL
 
         public async Task<bool> XoaSanPhamAsync(int id)
         {
+            var (success, _) = await XoaHoacNgungBanAsync(id);
+            return success;
+        }
+
+        /// <summary>
+        /// Xóa cứng nếu sản phẩm chưa từng có hóa đơn; tự động Xóa mềm (TrangThai = false) nếu đã có hóa đơn để không lỗi khóa ngoại và bảo toàn lịch sử bán hàng.
+        /// </summary>
+        public async Task<(bool Success, bool SoftDeleted)> XoaHoacNgungBanAsync(int id)
+        {
             var sp = await _context.SanPhams
                 .Include(s => s.BienTheSanPhams)
                 .FirstOrDefaultAsync(s => s.MaSanPham == id);
-            if (sp == null) return false;
+            if (sp == null) return (false, false);
 
             var variantIds = sp.BienTheSanPhams.Select(b => b.MaBienThe).ToList();
-            if (variantIds.Any() && await _context.ChiTietHoaDons.AnyAsync(c => variantIds.Contains(c.MaBienThe)))
+            bool daCoHoaDon = variantIds.Any() && await _context.ChiTietHoaDons.AnyAsync(c => variantIds.Contains(c.MaBienThe));
+
+            if (daCoHoaDon)
             {
-                return false;
+                sp.TrangThai = false;
+                await _context.SaveChangesAsync();
+                return (true, true);
             }
 
             try
             {
                 _context.SanPhams.Remove(sp);
-                return await _context.SaveChangesAsync() > 0;
+                bool ok = await _context.SaveChangesAsync() > 0;
+                return (ok, false);
             }
             catch
             {
-                return false;
+                // Dự phòng: nếu vướng ràng buộc khác thì chuyển sang Xóa mềm an toàn
+                sp.TrangThai = false;
+                await _context.SaveChangesAsync();
+                return (true, true);
             }
         }
 

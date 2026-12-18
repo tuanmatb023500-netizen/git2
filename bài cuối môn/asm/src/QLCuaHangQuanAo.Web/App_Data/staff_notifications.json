@@ -1,5 +1,373 @@
 [
   {
+    "Id": "30ca39e080044d61ab21bd322e3c06cf",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "HUY_DON",
+    "TieuDe": "\u0110\u00E3 h\u1EE7y \u0111\u01A1n #DH20261207-0004",
+    "NoiDung": "Qu\u1EA3n tr\u1ECB vi\u00EAn Mai Anh Tu\u1EA5n \u0111\u00E3 h\u1EE7y \u0111\u01A1n #DH20261207-0004 (299,000 \u0111). T\u1ED3n kho \u0111\u00E3 \u0111\u01B0\u1EE3c ho\u00E0n l\u1EA1i!",
+    "MaHoaDon": 15,
+    "SoHoaDon": "DH20261207-0004",
+    "ThoiGian": "2026-12-07T13:16:12.9224336+07:00",
+    "ReadByUsers": [
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "868567c42b2146cebfb1b57f2dccdd74",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "HUY_DON",
+    "TieuDe": "\u0110\u01A1n h\u00E0ng #DH20261207-0004 \u0111\u00E3 b\u1ECB h\u1EE7y",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0004 (299,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 b\u1ECB h\u1EE7y b\u1EDFi Qu\u1EA3n tr\u1ECB vi\u00EAn.",
+    "MaHoaDon": 15,
+    "SoHoaDon": "DH20261207-0004",
+    "ThoiGian": "2026-12-07T13:16:12.9120202+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "8015f1b2095945fab3a3560107e8ea4e",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DON_MOI",
+    "TieuDe": "\u0110\u01A1n h\u00E0ng m\u1EDBi #DH20261207-0004",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng (0988776655) v\u1EEBa \u0111\u1EB7t 1 s\u1EA3n ph\u1EA9m (299,000 \u0111). Kho \u0111\u00E3 t\u1EA1m gi\u1EEF h\u00E0ng, ch\u1EDD duy\u1EC7t \u0026 xu\u1EA5t kho!",
+    "MaHoaDon": 15,
+    "SoHoaDon": "DH20261207-0004",
+    "ThoiGian": "2026-12-07T13:15:54.653154+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "7931edbad30548d7abd122ca17cea38d",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "HUY_DON",
+    "TieuDe": "\u0110\u00E3 h\u1EE7y \u0111\u01A1n #DH20261207-0003",
+    "NoiDung": "Qu\u1EA3n tr\u1ECB vi\u00EAn Mai Anh Tu\u1EA5n \u0111\u00E3 h\u1EE7y \u0111\u01A1n #DH20261207-0003 (400,000 \u0111). T\u1ED3n kho \u0111\u00E3 \u0111\u01B0\u1EE3c ho\u00E0n l\u1EA1i!",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:15:33.3352547+07:00",
+    "ReadByUsers": [
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "116e1d350045422190667b2e9b9fa47d",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "HUY_DON",
+    "TieuDe": "\u0110\u01A1n h\u00E0ng #DH20261207-0003 \u0111\u00E3 b\u1ECB h\u1EE7y",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0003 (400,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 b\u1ECB h\u1EE7y b\u1EDFi Qu\u1EA3n tr\u1ECB vi\u00EAn.",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:15:33.3253892+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "2b69bcbbb278496cafdc1ac7310a10b9",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "\u0110\u00E3 x\u00E1c nh\u1EADn \u0111\u1ED5i Size/M\u00E0u #DH20261207-0003",
+    "NoiDung": "Qu\u1EA3n tr\u1ECB vi\u00EAn \u0111\u00E3 x\u00E1c nh\u1EADn v\u00E0 c\u1EADp nh\u1EADt \u0022\u00C1o Hoodie\u0022 sang Size S - M\u00E0u Be tr\u00EAn \u0111\u01A1n h\u00E0ng c\u1EE7a b\u1EA1n!",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:10:44.2307427+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "b662fd9bd1c244a8b8a043d4b00caf8d",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DOI_SIZE",
+    "TieuDe": "Y\u00EAu c\u1EA7u \u0111\u1ED5i Size/M\u00E0u #DH20261207-0003",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng mu\u1ED1n \u0111\u1ED5i \u0022\u00C1o Hoodie\u0022 t\u1EEB Size S (\u0110en) sang Size S (Be). B\u1EA5m \u0111\u1EC3 X\u00E1c nh\u1EADn ho\u1EB7c H\u1EE7y!",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:10:25.1028137+07:00",
+    "ReadByUsers": [
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "fdbb14cd525a470abc24b3c15a997185",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261207-0003",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0003 (400,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022Ho\u00E0n th\u00E0nh\u0022.",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:10:00.8740235+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "425f487fc5974ba0ac8f39d39adc18a7",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261207-0003",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0003 (400,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022\u0110ang giao\u0022.",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:09:56.9676453+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "b1e005fbc43640b3a5481eb914c6179f",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DON_MOI",
+    "TieuDe": "\u0110\u01A1n h\u00E0ng m\u1EDBi #DH20261207-0003",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng (0988776655) v\u1EEBa \u0111\u1EB7t 1 s\u1EA3n ph\u1EA9m (400,000 \u0111). Kho \u0111\u00E3 t\u1EA1m gi\u1EEF h\u00E0ng, ch\u1EDD duy\u1EC7t \u0026 xu\u1EA5t kho!",
+    "MaHoaDon": 14,
+    "SoHoaDon": "DH20261207-0003",
+    "ThoiGian": "2026-12-07T13:09:37.8878147+07:00",
+    "ReadByUsers": [
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "8cab68f1a0bf4d7aa6ba66baffbdf01a",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DOI_SIZE",
+    "TieuDe": "Y\u00EAu c\u1EA7u \u0111\u1ED5i Size #DH20261207-0002",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng mu\u1ED1n \u0111\u1ED5i \u0022\u00C1o Hoodie\u0022 t\u1EEB Size L sang Size M. B\u1EA5m \u0111\u1EC3 X\u00E1c nh\u1EADn ho\u1EB7c H\u1EE7y!",
+    "MaHoaDon": 13,
+    "SoHoaDon": "DH20261207-0002",
+    "ThoiGian": "2026-12-07T12:48:18.936404+07:00",
+    "ReadByUsers": [
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "f4cba7396628462787fd0e10f540e3ac",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261207-0002",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0002 (400,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022Ho\u00E0n th\u00E0nh\u0022.",
+    "MaHoaDon": 13,
+    "SoHoaDon": "DH20261207-0002",
+    "ThoiGian": "2026-12-07T12:47:21.2712827+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "ccc9207eabdf44b1a6627d2c14249393",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261207-0002",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0002 (400,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022\u0110ang giao\u0022.",
+    "MaHoaDon": 13,
+    "SoHoaDon": "DH20261207-0002",
+    "ThoiGian": "2026-12-07T12:47:20.4078788+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "5f0a3d8f49f5460297c45c0bc3c5580a",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DON_MOI",
+    "TieuDe": "\u0110\u01A1n h\u00E0ng m\u1EDBi #DH20261207-0002",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng (0988776655) v\u1EEBa \u0111\u1EB7t 1 s\u1EA3n ph\u1EA9m (400,000 \u0111). Kho \u0111\u00E3 t\u1EA1m gi\u1EEF h\u00E0ng, ch\u1EDD duy\u1EC7t \u0026 xu\u1EA5t kho!",
+    "MaHoaDon": 13,
+    "SoHoaDon": "DH20261207-0002",
+    "ThoiGian": "2026-12-07T12:46:47.7716949+07:00",
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "a65f0bb7be014773bfe2e77041c62498",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261207-0001",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0001 (350,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022Ho\u00E0n th\u00E0nh\u0022.",
+    "MaHoaDon": 12,
+    "SoHoaDon": "DH20261207-0001",
+    "ThoiGian": "2026-12-07T12:43:51.2027128+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam",
+      "guest_0988776655"
+    ]
+  },
+  {
+    "Id": "8506b4735d074bfca3d73180aeb28d15",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261207-0001",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261207-0001 (350,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022\u0110ang giao\u0022.",
+    "MaHoaDon": 12,
+    "SoHoaDon": "DH20261207-0001",
+    "ThoiGian": "2026-12-07T12:43:48.8620882+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam",
+      "guest_0988776655"
+    ]
+  },
+  {
+    "Id": "ac8184e68ad3452abf9a6d56b33a5b22",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DON_MOI",
+    "TieuDe": "\u0110\u01A1n h\u00E0ng m\u1EDBi #DH20261207-0001",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng (0988776655) v\u1EEBa \u0111\u1EB7t 1 s\u1EA3n ph\u1EA9m (350,000 \u0111). Kho \u0111\u00E3 t\u1EA1m gi\u1EEF h\u00E0ng, ch\u1EDD duy\u1EC7t \u0026 xu\u1EA5t kho!",
+    "MaHoaDon": 12,
+    "SoHoaDon": "DH20261207-0001",
+    "ThoiGian": "2026-12-07T12:42:52.2927247+07:00",
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "bd41dca314ba492e8b9a5812799a242c",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "\u0110\u00E3 x\u00E1c nh\u1EADn \u0111\u1ED5i Size #DH20261204-0004",
+    "NoiDung": "Qu\u1EA3n tr\u1ECB vi\u00EAn \u0111\u00E3 x\u00E1c nh\u1EADn \u0111\u1ED5i \u0022\u00C1o Kho\u00E1c D\u1EA1 Tweed N\u1EEF Vi\u1EC1n Ch\u1EC9 Sang Tr\u1ECDng\u0022 t\u1EEB Size L sang Size S cho b\u1EA1n!",
+    "MaHoaDon": 11,
+    "SoHoaDon": "DH20261204-0004",
+    "ThoiGian": "2026-12-07T12:39:22.6059975+07:00",
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "ffd2d43b84864b8e9a32b56b72c65a47",
+    "Audience": "STAFF",
+    "MaKhachHang": null,
+    "SoDienThoai": null,
+    "Loai": "DOI_SIZE",
+    "TieuDe": "Y\u00EAu c\u1EA7u \u0111\u1ED5i Size #DH20261204-0004",
+    "NoiDung": "Kh\u00E1ch Nguy\u1EC5n H\u1EEFu D\u01B0\u01A1ng mu\u1ED1n \u0111\u1ED5i \u0022\u00C1o Kho\u00E1c D\u1EA1 Tweed N\u1EEF Vi\u1EC1n Ch\u1EC9 Sang Tr\u1ECDng\u0022 t\u1EEB Size L sang Size S. B\u1EA5m \u0111\u1EC3 X\u00E1c nh\u1EADn ho\u1EB7c H\u1EE7y!",
+    "MaHoaDon": 11,
+    "SoHoaDon": "DH20261204-0004",
+    "ThoiGian": "2026-12-07T12:37:53.9193118+07:00",
+    "ReadByUsers": [
+      "staff_admin",
+      "guest_0988776655",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "6f32221ffbad4ec4a4b3a5a6f61b3146",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261204-0001",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261204-0001 (1,347,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022Ho\u00E0n th\u00E0nh\u0022.",
+    "MaHoaDon": 8,
+    "SoHoaDon": "DH20261204-0001",
+    "ThoiGian": "2026-12-07T12:30:38.221992+07:00",
+    "ReadByUsers": [
+      "cust_khach_nam",
+      "guest_0988776655",
+      "staff_admin"
+    ]
+  },
+  {
+    "Id": "8f0fb28fded44230a1e4e84c4100f8c1",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261204-0001",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261204-0001 (1,347,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022\u0110ang giao\u0022.",
+    "MaHoaDon": 8,
+    "SoHoaDon": "DH20261204-0001",
+    "ThoiGian": "2026-12-07T12:30:36.7525038+07:00",
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "f83c5e0b168e44aa9c5bfb7a2de149a4",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261204-0004",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261204-0004 (2,451,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022Ho\u00E0n th\u00E0nh\u0022.",
+    "MaHoaDon": 11,
+    "SoHoaDon": "DH20261204-0004",
+    "ThoiGian": "2026-12-07T12:30:29.2331572+07:00",
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
+    "Id": "913c527f99d546b49ae519f1b59f1a3d",
+    "Audience": "CUSTOMER",
+    "MaKhachHang": 2,
+    "SoDienThoai": "0988776655",
+    "Loai": "CAP_NHAT_DON",
+    "TieuDe": "C\u1EADp nh\u1EADt \u0111\u01A1n h\u00E0ng #DH20261204-0004",
+    "NoiDung": "\u0110\u01A1n h\u00E0ng #DH20261204-0004 (2,451,000 \u0111) c\u1EE7a b\u1EA1n \u0111\u00E3 chuy\u1EC3n sang tr\u1EA1ng th\u00E1i: \u0022\u0110ang giao\u0022.",
+    "MaHoaDon": 11,
+    "SoHoaDon": "DH20261204-0004",
+    "ThoiGian": "2026-12-07T12:30:26.4945805+07:00",
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
+  },
+  {
     "Id": "8cbeb12ac35243d1a810eeaf3c4256fd",
     "Audience": "STAFF",
     "MaKhachHang": null,
@@ -11,7 +379,9 @@
     "SoHoaDon": "DH20261204-0004",
     "ThoiGian": "2026-12-04T13:56:21.9433305+07:00",
     "ReadByUsers": [
-      "staff_admin"
+      "staff_admin",
+      "guest_0988776655",
+      "cust_khach_nam"
     ]
   },
   {
@@ -25,7 +395,11 @@
     "MaHoaDon": 10,
     "SoHoaDon": "DH20261204-0003",
     "ThoiGian": "2026-12-04T13:27:47.5952852+07:00",
-    "ReadByUsers": []
+    "ReadByUsers": [
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
+    ]
   },
   {
     "Id": "fbb5cdca45374701a133e4555b977895",
@@ -38,7 +412,11 @@
     "MaHoaDon": 10,
     "SoHoaDon": "DH20261204-0003",
     "ThoiGian": "2026-12-04T13:27:34.3051594+07:00",
-    "ReadByUsers": []
+    "ReadByUsers": [
+      "staff_admin",
+      "guest_0988776655",
+      "cust_khach_nam"
+    ]
   },
   {
     "Id": "eea47e59a8f44f4c845a16e29d0a48b7",
@@ -52,7 +430,9 @@
     "SoHoaDon": "DH20261204-0002",
     "ThoiGian": "2026-12-04T13:26:19.822503+07:00",
     "ReadByUsers": [
-      "staff_admin"
+      "staff_admin",
+      "guest_0988776655",
+      "cust_khach_nam"
     ]
   },
   {
@@ -67,7 +447,10 @@
     "SoHoaDon": "DH20261204-0002",
     "ThoiGian": "2026-12-04T13:24:50.3412626+07:00",
     "ReadByUsers": [
-      "admin"
+      "admin",
+      "guest_0988776655",
+      "staff_admin",
+      "cust_khach_nam"
     ]
   }
 ]

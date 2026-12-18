@@ -286,5 +286,28 @@ C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHang
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\QLCuaHangQuanAo.Web.pdb
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\QLCuaHangQuanAo.Web.genruntimeconfig.cache
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\ref\QLCuaHangQuanAo.Web.dll
-C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\bin\Debug\net8.0\App_Data\staff_notifications.json
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\bin\Debug\net8.0\App_Data\size_exchange_requests.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\appsettings.Development.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\appsettings.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\App_Data\size_exchange_requests.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\App_Data\staff_notifications.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.staticwebassets.runtime.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.staticwebassets.endpoints.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.exe
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.deps.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.runtimeconfig.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_build\QLCuaHangQuanAo.Web.pdb
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\appsettings.Development.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\appsettings.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\App_Data\size_exchange_requests.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\App_Data\staff_notifications.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.staticwebassets.runtime.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.staticwebassets.endpoints.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.exe
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.deps.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.runtimeconfig.json
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.dll
+C:\Users\Admin\.gemini\antigravity\brain\3ebdaf50-8a8c-47e5-b45f-3387c2a283e5\scratch\verify_test\QLCuaHangQuanAo.Web.pdb
+C:\Users\Admin\OneDrive\Documents\github\git2\bài cuối môn\asm\src\QLCuaHangQuanAo.Web\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

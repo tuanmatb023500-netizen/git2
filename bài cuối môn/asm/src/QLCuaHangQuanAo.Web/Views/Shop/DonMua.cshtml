@@ -1,10 +1,13 @@
 @model List<QLCuaHangQuanAo.Models.HoaDon>
+@using QLCuaHangQuanAo.Web.Controllers
+@using System.Text.Json
 @{
     Layout = "~/Views/Shared/_ShopLayout.cshtml";
     ViewData["Title"] = "Đơn Mua Của Tôi";
     string activeTab = ViewBag.TrangThai as string ?? "TatCa";
     string? sdt = ViewBag.Sdt as string;
     bool daDangNhap = ViewBag.DaDangNhapKhach == true;
+    var allSizeReqs = ViewBag.SizeRequests as List<SizeExchangeRequest> ?? new List<SizeExchangeRequest>();
 
     var tabs = new[]
     {
@@ -115,20 +118,53 @@
                                 <span class="fs-5 sv-price">@hd.TongThanhToan.ToString("N0") đ</span>
                             </div>
                             @{
-                                var firstSpId = hd.ChiTietHoaDons.FirstOrDefault()?.BienTheSanPham?.MaSanPham;
+                                var firstSp = hd.ChiTietHoaDons.FirstOrDefault()?.BienTheSanPham?.SanPham;
+                                bool firstSpActive = firstSp != null && firstSp.TrangThai;
                             }
-                            @if (firstSpId.HasValue)
+                            @if (firstSp != null)
                             {
-                                <a asp-action="ChiTiet" asp-route-id="@firstSpId.Value" class="btn btn-sm btn-sv-primary rounded-pill px-3">
-                                    <i class="bi bi-arrow-repeat me-1"></i>Mua lại
-                                </a>
+                                if (firstSpActive)
+                                {
+                                    <a asp-action="ChiTiet" asp-route-id="@firstSp.MaSanPham" class="btn btn-sm btn-sv-primary rounded-pill px-3">
+                                        <i class="bi bi-arrow-repeat me-1"></i>Mua lại
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-sv-primary rounded-pill px-3" onclick="showProductMissingModal()">
+                                        <i class="bi bi-arrow-repeat me-1"></i>Mua lại
+                                    </button>
+                                }
                             }
                             @if (hd.TrangThai == "Hoàn thành" || hd.TrangThai == "Đã thanh toán")
                             {
-                                <button type="button" class="btn btn-sm btn-sv-outline rounded-pill px-3"
-                                        onclick="openExchangeModal('@hd.SoHoaDon')">
-                                    <i class="bi bi-rulers me-1"></i>Đổi Size
-                                </button>
+                                var orderExchangeItems = hd.ChiTietHoaDons.Select(ct =>
+                                {
+                                    var spObj = ct.BienTheSanPham?.SanPham;
+                                    string ten = spObj?.TenSanPham ?? "Sản phẩm";
+                                    string sz = ct.BienTheSanPham?.KichThuoc ?? "M";
+                                    string mau = ct.BienTheSanPham?.MauSac ?? "Đen";
+                                    int dm = spObj?.MaDanhMuc ?? 0;
+                                    bool active = spObj != null && spObj.TrangThai;
+                                    bool isPants = dm == 3 || dm == 4 || ten.StartsWith("Quần", StringComparison.OrdinalIgnoreCase) || int.TryParse(sz, out _);
+                                    return new { maChiTiet = ct.MaChiTiet, ten, sz, mau, isPants, active };
+                                }).ToList();
+                                bool hasAnyActive = orderExchangeItems.Any(x => x.active);
+                                string itemsJson = JsonSerializer.Serialize(orderExchangeItems);
+                                if (hasAnyActive)
+                                {
+                                    <button type="button" class="btn btn-sm btn-sv-outline rounded-pill px-3"
+                                            data-items='@itemsJson'
+                                            onclick="openExchangeModal(@hd.MaHoaDon, '@hd.SoHoaDon', this)">
+                                        <i class="bi bi-rulers me-1"></i>Đổi Size / Màu
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-sv-outline rounded-pill px-3" onclick="showProductMissingModal()">
+                                        <i class="bi bi-rulers me-1"></i>Đổi Size / Màu
+                                    </button>
+                                }
                             }
                             @if (hd.TrangThai == "Chờ xác nhận")
                             {
@@ -139,43 +175,81 @@
                             }
                         </div>
                     </div>
+
+                    @{
+                        var orderReqs = allSizeReqs.Where(r => r.MaHoaDon == hd.MaHoaDon).ToList();
+                    }
+                    @if (orderReqs.Any())
+                    {
+                        <div class="mt-3 pt-2 border-top d-flex flex-column gap-1 small">
+                            @foreach (var rq in orderReqs)
+                            {
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 rounded-3" style="background: #FAF7F2; border: 1px solid #E8E0D5;">
+                                    <span>
+                                        <i class="bi bi-rulers me-1 text-primary"></i>
+                                        Yêu cầu đổi: <strong>@rq.TenSanPham</strong> (Size @rq.SizeCu @(!string.IsNullOrWhiteSpace(rq.MauCu) ? $"• {rq.MauCu}" : "") &rarr; Size @rq.SizeMoi @(!string.IsNullOrWhiteSpace(rq.MauMoi) ? $"• {rq.MauMoi}" : ""))
+                                    </span>
+                                    @if (rq.TrangThai == "Đã xác nhận")
+                                    {
+                                        <span class="badge bg-success">Đã xác nhận đổi Size</span>
+                                    }
+                                    else if (rq.TrangThai == "Đã hủy")
+                                    {
+                                        <span class="badge bg-danger">Đã hủy yêu cầu</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
                 </div>
             }
         </div>
     }
 </div>
 
-<!-- MODAL YÊU CẦU ĐỔI SIZE 7 NGÀY -->
+<!-- MODAL YÊU CẦU ĐỔI SIZE & MÀU 7 NGÀY (TÁCH RIÊNG SIZE ÁO S-M-L-XL & SIZE QUẦN 29-32) -->
 <div class="modal fade" id="modalDoiSize" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-3 border-0 shadow">
-            <div class="modal-header border-bottom py-3">
-                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-rulers me-2 text-primary"></i>Yêu Cầu Đổi Size Miễn Phí (7 Ngày)</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body small">
-                <div class="mb-3 p-2 rounded-2" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
-                    Đơn hàng: <strong id="exOrderCode" style="color: #594638;"></strong>
+            <form asp-action="YeuCauDoiSize" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maHoaDon" id="exMaHoaDon" />
+                <input type="hidden" name="maChiTiet" id="exMaChiTiet" />
+                <input type="hidden" name="tenSanPham" id="exTenSanPham" />
+                <input type="hidden" name="sizeCu" id="exSizeCu" />
+                <input type="hidden" name="mauCu" id="exMauCu" />
+                <div class="modal-header border-bottom py-3">
+                    <h6 class="modal-title fw-bold mb-0"><i class="bi bi-rulers me-2 text-primary"></i>Yêu Cầu Đổi Size &amp; Màu Miễn Phí (7 Ngày)</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Chọn Size muốn đổi sang</label>
-                    <select id="exNewSize" class="form-select form-select-sm rounded-2">
-                        <option value="Size S">Size S</option>
-                        <option value="Size M" selected>Size M</option>
-                        <option value="Size L">Size L</option>
-                        <option value="Size XL">Size XL</option>
-                        <option value="Size 29 / 30 / 31 / 32">Size quần (29 / 30 / 31 / 32)</option>
-                    </select>
+                <div class="modal-body small">
+                    <div class="mb-3 p-2 rounded-2" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
+                        Đơn hàng: <strong id="exOrderCode" style="color: #594638;"></strong>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Chọn sản phẩm muốn đổi</label>
+                        <select id="exProductSelect" class="form-select form-select-sm rounded-2" onchange="onChangeExchangeProduct()"></select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Size muốn đổi <span id="exSizeTypeHint" class="text-muted fw-normal"></span></label>
+                            <select name="sizeMoi" id="exNewSize" class="form-select form-select-sm rounded-2" required></select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Màu sắc muốn đổi</label>
+                            <select name="mauMoi" id="exNewColor" class="form-select form-select-sm rounded-2" required></select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Lý do đổi <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                        <textarea name="lyDo" id="exReason" rows="2" class="form-control form-control-sm rounded-2" placeholder="Ví dụ: Mặc hơi chật vai, muốn đổi tăng 1 size hoặc đổi màu..."></textarea>
+                    </div>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label fw-semibold">Lý do đổi Size / Ghi chú</label>
-                    <textarea id="exReason" rows="3" class="form-control form-control-sm rounded-2" placeholder="Ví dụ: Mặc hơi chật vai, muốn đổi tăng 1 size..."></textarea>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-sm btn-sv-primary px-4">Gửi</button>
                 </div>
-            </div>
-            <div class="modal-footer border-top py-2">
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Đóng</button>
-                <button type="button" class="btn btn-sm btn-sv-primary px-4" onclick="submitExchangeReq()">Gửi Yêu Cầu</button>
-            </div>
+            </form>
         </div>
     </div>
 </div>
@@ -205,23 +279,90 @@
     </div>
 </div>
 
+<!-- MODAL THÔNG BÁO SẢN PHẨM KHÔNG TỒN TẠI -->
+<div class="modal fade" id="modalSanPhamKhongTonTai" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 390px;">
+        <div class="modal-content rounded-4 border-0 shadow text-center p-4">
+            <div class="d-flex justify-content-end mb-1">
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle mb-3"
+                 style="width: 78px; height: 78px; background: #FDF3F2; color: #8C3B32; border: 1.5px solid #E5B8B3;">
+                <i class="bi bi-bag-x-fill" style="font-size: 2.4rem;"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Sản phẩm không tồn tại</h5>
+            <p class="text-muted small mb-4">
+                Sản phẩm này đã bị xóa hoặc ngừng kinh doanh tại cửa hàng nên không thể mua lại hay đổi Size.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-3 px-4" data-bs-dismiss="modal">Đóng</button>
+                <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-sv-primary rounded-3 px-4">Xem sản phẩm khác</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
+    function showProductMissingModal() {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSanPhamKhongTonTai')).show();
+    }
     function openBuyerCancelModal(id, soHoaDon) {
         document.getElementById('buyerCancelId').value = id;
         document.getElementById('buyerCancelCode').textContent = '#' + soHoaDon;
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalHuyDonKhach')).show();
     }
-    function openExchangeModal(soHoaDon) {
-        document.getElementById('exOrderCode').textContent = soHoaDon;
+    let currentExchangeItems = [];
+    function openExchangeModal(maHoaDon, soHoaDon, btn) {
+        document.getElementById('exMaHoaDon').value = maHoaDon;
+        document.getElementById('exOrderCode').textContent = '#' + soHoaDon;
         document.getElementById('exReason').value = '';
+        try {
+            currentExchangeItems = JSON.parse(btn.getAttribute('data-items') || '[]').filter(x => x.active !== false);
+        } catch {
+            currentExchangeItems = [];
+        }
+        if (currentExchangeItems.length === 0) {
+            showProductMissingModal();
+            return;
+        }
+        const prodSel = document.getElementById('exProductSelect');
+        prodSel.innerHTML = currentExchangeItems.map((it, idx) =>
+            `<option value="${idx}">${it.ten}</option>`
+        ).join('');
+        onChangeExchangeProduct();
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDoiSize')).show();
     }
-    function submitExchangeReq() {
-        const code = document.getElementById('exOrderCode').textContent;
-        const size = document.getElementById('exNewSize').value;
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDoiSize')).hide();
-        showShopToast('Đã tiếp nhận yêu cầu đổi sang ' + size + ' cho đơn ' + code + '! CSKH sẽ liên hệ trong 15 phút.');
+
+    function onChangeExchangeProduct() {
+        const prodSel = document.getElementById('exProductSelect');
+        const idx = parseInt(prodSel.value) || 0;
+        const item = currentExchangeItems[idx] || { maChiTiet: 0, ten: 'Sản phẩm', sz: 'M', mau: 'Đen', isPants: false };
+        document.getElementById('exMaChiTiet').value = item.maChiTiet || 0;
+        document.getElementById('exTenSanPham').value = item.ten;
+        document.getElementById('exSizeCu').value = item.sz;
+        document.getElementById('exMauCu').value = item.mau || 'Đen';
+
+        const sizeSel = document.getElementById('exNewSize');
+        const hint = document.getElementById('exSizeTypeHint');
+        const options = item.isPants ? ['29', '30', '31', '32'] : ['S', 'M', 'L', 'XL'];
+        if (hint) hint.textContent = item.isPants ? '(Size số)' : '(Size chữ)';
+
+        sizeSel.innerHTML = options.map(sz =>
+            `<option value="${sz}">Size ${sz}</option>`
+        ).join('');
+        const diff = options.find(sz => sz !== item.sz);
+        if (diff) sizeSel.value = diff;
+
+        const colorSel = document.getElementById('exNewColor');
+        const baseColors = ['Trắng', 'Đen', 'Be', 'Nâu', 'Xám', 'Xanh Navy'];
+        if (item.mau && !baseColors.includes(item.mau)) {
+            baseColors.unshift(item.mau);
+        }
+        colorSel.innerHTML = baseColors.map(c =>
+            `<option value="${c}">${c}</option>`
+        ).join('');
+        if (item.mau) colorSel.value = item.mau;
     }
 </script>
 }

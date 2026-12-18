@@ -62,10 +62,10 @@ namespace QLCuaHangQuanAo.DAL
                         .Include(b => b.SanPham)
                         .FirstOrDefaultAsync(b => b.MaBienThe == item.MaBienThe);
 
-                    if (bienThe == null)
+                    if (bienThe == null || bienThe.SanPham == null || !bienThe.SanPham.TrangThai)
                     {
                         await transaction.RollbackAsync();
-                        return (false, $"Sản phẩm '{item.TenSanPham}' không còn tồn tại trong hệ thống!", null);
+                        return (false, $"Sản phẩm '{item.TenSanPham}' không còn tồn tại hoặc đã ngừng kinh doanh!", null);
                     }
 
                     if (bienThe.SoLuongTon < item.SoLuong)
@@ -293,10 +293,10 @@ namespace QLCuaHangQuanAo.DAL
                         .Include(b => b.SanPham)
                         .FirstOrDefaultAsync(b => b.MaBienThe == item.MaBienThe);
 
-                    if (bienThe == null)
+                    if (bienThe == null || bienThe.SanPham == null || !bienThe.SanPham.TrangThai)
                     {
                         await transaction.RollbackAsync();
-                        return (false, $"Sản phẩm '{item.TenSanPham}' không còn tồn tại!", null);
+                        return (false, $"Sản phẩm '{item.TenSanPham}' không còn tồn tại hoặc đã ngừng kinh doanh!", null);
                     }
 
                     if (bienThe.SoLuongTon < item.SoLuong)
@@ -456,6 +456,90 @@ namespace QLCuaHangQuanAo.DAL
             }
 
             return await query.OrderByDescending(h => h.NgayTao).ToListAsync();
+        }
+
+        /// <summary>
+        /// Thực hiện đổi Size & Màu sắc trực tiếp trên ChiTietHoaDon (hoàn tồn kho biến thể cũ, trừ tồn kho biến thể mới trong Transaction)
+        /// </summary>
+        public async Task<(bool Success, string Message)> DoiBienTheDonHangAsync(
+            int maHoaDon,
+            int maChiTiet,
+            string tenSanPham,
+            string sizeMoi,
+            string mauMoi)
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var chiTiets = await _context.ChiTietHoaDons
+                    .Include(c => c.BienTheSanPham)
+                        .ThenInclude(b => b!.SanPham)
+                    .Where(c => c.MaHoaDon == maHoaDon)
+                    .ToListAsync();
+
+                var ct = (maChiTiet > 0 ? chiTiets.FirstOrDefault(c => c.MaChiTiet == maChiTiet) : null)
+                    ?? chiTiets.FirstOrDefault(c => c.BienTheSanPham?.SanPham?.TenSanPham == tenSanPham)
+                    ?? chiTiets.FirstOrDefault();
+
+                if (ct == null || ct.BienTheSanPham == null)
+                {
+                    return (false, "Không tìm thấy sản phẩm trong đơn hàng để cập nhật Size/Màu!");
+                }
+
+                if (ct.BienTheSanPham.SanPham == null || !ct.BienTheSanPham.SanPham.TrangThai)
+                {
+                    return (false, "Sản phẩm này đã ngừng kinh doanh nên không thể xác nhận đổi Size/Màu!");
+                }
+
+                var oldVariant = ct.BienTheSanPham;
+                int maSanPham = oldVariant.MaSanPham;
+                string targetSize = string.IsNullOrWhiteSpace(sizeMoi) ? oldVariant.KichThuoc : sizeMoi.Trim();
+                string targetColor = string.IsNullOrWhiteSpace(mauMoi) ? oldVariant.MauSac : mauMoi.Trim();
+
+                if (string.Equals(oldVariant.KichThuoc, targetSize, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(oldVariant.MauSac, targetColor, StringComparison.OrdinalIgnoreCase))
+                {
+                    await transaction.CommitAsync();
+                    return (true, "Đơn hàng đã ở đúng Size và Màu sắc yêu cầu.");
+                }
+
+                // 1. Hoàn trả tồn kho cho biến thể cũ
+                oldVariant.SoLuongTon += ct.SoLuong;
+
+                // 2. Tìm hoặc tạo biến thể mới cùng MaSanPham với Size & Màu mới
+                var newVariant = await _context.BienTheSanPhams
+                    .FirstOrDefaultAsync(b =>
+                        b.MaSanPham == maSanPham &&
+                        b.KichThuoc == targetSize &&
+                        b.MauSac == targetColor);
+
+                if (newVariant == null)
+                {
+                    newVariant = new BienTheSanPham
+                    {
+                        MaSanPham = maSanPham,
+                        KichThuoc = targetSize,
+                        MauSac = targetColor,
+                        SoLuongTon = Math.Max(15, ct.SoLuong + 10),
+                        Barcode = $"EX{maSanPham}{targetSize}{DateTime.Now:HHmmss}"
+                    };
+                    _context.BienTheSanPhams.Add(newVariant);
+                    await _context.SaveChangesAsync();
+                }
+
+                // 3. Trừ tồn kho biến thể mới và cập nhật ChiTietHoaDon sang MaBienThe mới
+                newVariant.SoLuongTon = Math.Max(0, newVariant.SoLuongTon - ct.SoLuong);
+                ct.MaBienThe = newVariant.MaBienThe;
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return (true, $"Đã cập nhật đơn hàng sang Size {targetSize} - Màu {targetColor}!");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return (false, "Lỗi khi cập nhật Size/Màu đơn hàng: " + ex.Message);
+            }
         }
     }
 }

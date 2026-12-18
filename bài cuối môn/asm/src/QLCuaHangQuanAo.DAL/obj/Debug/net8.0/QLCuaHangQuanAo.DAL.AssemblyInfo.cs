@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("QLCuaHangQuanAo.DAL")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fa08383d79336c9a977eb8378c15ee2b7e5afce1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+51cbafd09e57de1efabb23263616a65a406280ef")]
 [assembly: System.Reflection.AssemblyProductAttribute("QLCuaHangQuanAo.DAL")]
 [assembly: System.Reflection.AssemblyTitleAttribute("QLCuaHangQuanAo.DAL")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

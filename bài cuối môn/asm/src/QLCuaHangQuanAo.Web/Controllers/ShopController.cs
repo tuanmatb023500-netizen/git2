@@ -68,42 +68,33 @@ namespace QLCuaHangQuanAo.Web.Controllers
             HttpContext.Session.SetString(SHOP_CART_KEY, JsonSerializer.Serialize(cart));
         }
 
-        private decimal TinhGiamGiaVoucher(string? maVoucher, decimal tongTienHang, int diemVip = 0)
+        private decimal TinhGiamGiaVoucher(string? maVoucher, decimal tongTienHang)
         {
             if (string.IsNullOrWhiteSpace(maVoucher)) return 0;
             return maVoucher.Trim().ToUpperInvariant() switch
             {
                 "SHOPVIET20" => tongTienHang >= 200000 ? 20000 : 0,
                 "FREESHIP50" => tongTienHang >= 500000 ? 50000 : 0,
-                "VIP100" => (tongTienHang >= 1000000 && diemVip >= 200) ? 100000 : 0,
                 _ => 0
             };
         }
 
-        private async Task<(int Diem, string TenHang, int PhanTramGiam, KhachHang? Khach)> LayVipHienTaiAsync()
+        private async Task<KhachHang?> LayKhachHangHienTaiAsync()
         {
-            KhachHang? kh = null;
-            if (User.Identity != null && User.Identity.IsAuthenticated)
+            if (User.Identity == null || !User.Identity.IsAuthenticated) return null;
+            if (int.TryParse(User.FindFirstValue("MaKhachHang"), out int maKh) && maKh > 0)
             {
-                if (int.TryParse(User.FindFirstValue("MaKhachHang"), out int maKh) && maKh > 0)
+                return await _khachHangDAL.LayTheoIdAsync(maKh);
+            }
+            if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int uid) && uid > 0)
+            {
+                var u = await _nguoiDungDAL.LayTheoIdAsync(uid);
+                if (u?.MaKhachHang != null)
                 {
-                    kh = await _khachHangDAL.LayTheoIdAsync(maKh);
-                }
-                else if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int uid) && uid > 0)
-                {
-                    var u = await _nguoiDungDAL.LayTheoIdAsync(uid);
-                    if (u?.MaKhachHang != null)
-                    {
-                        kh = await _khachHangDAL.LayTheoIdAsync(u.MaKhachHang.Value);
-                    }
+                    return await _khachHangDAL.LayTheoIdAsync(u.MaKhachHang.Value);
                 }
             }
-
-            int diem = kh?.DiemTichLuy ?? 0;
-            if (diem >= 400) return (diem, "VIP Kim Cương", 10, kh);
-            if (diem >= 200) return (diem, "VIP Vàng", 5, kh);
-            if (diem >= 100) return (diem, "VIP Bạc", 3, kh);
-            return (diem, "Thành viên", 0, kh);
+            return null;
         }
 
         private string GetReviewsFilePath()
@@ -279,7 +270,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             var sp = await _sanPhamDAL.LayTheoIdAsync(id);
             if (sp == null || !sp.TrangThai)
             {
-                return NotFound();
+                return View("KhongTonTai");
             }
 
             var allSameCat = (await _sanPhamDAL.LayDanhSachSanPhamAsync(null, sp.MaDanhMuc, null))
@@ -501,14 +492,50 @@ namespace QLCuaHangQuanAo.Web.Controllers
             });
         }
 
+        private async Task<List<CartItemViewModel>> DongBoGioHangHopLeAsync()
+        {
+            var cart = LayGioHangSession();
+            if (!cart.Any()) return cart;
+
+            var valid = new List<CartItemViewModel>();
+            var removedNames = new List<string>();
+            bool changed = false;
+
+            foreach (var item in cart)
+            {
+                var bt = await _sanPhamDAL.LayBienTheTheoIdAsync(item.MaBienThe);
+                if (bt == null || bt.SanPham == null || !bt.SanPham.TrangThai || bt.SoLuongTon <= 0)
+                {
+                    removedNames.Add(item.TenSanPham);
+                    changed = true;
+                    continue;
+                }
+                if (item.SoLuong > bt.SoLuongTon)
+                {
+                    item.SoLuong = bt.SoLuongTon;
+                    changed = true;
+                }
+                item.SoLuongTon = bt.SoLuongTon;
+                item.DonGia = bt.SanPham.GiaBan;
+                valid.Add(item);
+            }
+
+            if (changed)
+            {
+                if (valid.Any()) LuuGioHangSession(valid);
+                else HttpContext.Session.Remove(SHOP_CART_KEY);
+                if (removedNames.Any())
+                {
+                    TempData["Error"] = $"Một số sản phẩm đã ngừng kinh doanh hoặc hết hàng ({string.Join(", ", removedNames.Distinct())}) và đã được gỡ khỏi giỏ hàng.";
+                }
+            }
+            return valid;
+        }
+
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GioHang()
         {
-            var cart = LayGioHangSession();
-            var vip = await LayVipHienTaiAsync();
-            ViewBag.VipDiem = vip.Diem;
-            ViewBag.VipTenHang = vip.TenHang;
-            ViewBag.VipPhanTram = vip.PhanTramGiam;
+            var cart = await DongBoGioHangHopLeAsync();
             return View(cart);
         }
 
@@ -568,7 +595,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> ThanhToan(string? voucher, string? selectedIds)
         {
-            var fullCart = LayGioHangSession();
+            var fullCart = await DongBoGioHangHopLeAsync();
             var selectedSet = new HashSet<int>();
             if (!string.IsNullOrWhiteSpace(selectedIds))
             {
@@ -591,30 +618,24 @@ namespace QLCuaHangQuanAo.Web.Controllers
             HttpContext.Session.SetString("SHOPVIET_SELECTED_IDS", string.Join(",", cart.Select(c => c.MaBienThe)));
 
             var model = new OnlineCheckoutViewModel { MaVoucher = voucher };
-            var vip = await LayVipHienTaiAsync();
+            var kh = await LayKhachHangHienTaiAsync();
 
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
                 model.HoTenNguoiNhan = User.Identity.Name ?? "";
-                if (vip.Khach != null)
+                if (kh != null)
                 {
-                    model.HoTenNguoiNhan = vip.Khach.HoTen;
-                    model.SoDienThoai = vip.Khach.SoDienThoai;
-                    model.DiaChiGiaoHang = vip.Khach.DiaChi ?? "";
+                    model.HoTenNguoiNhan = kh.HoTen;
+                    model.SoDienThoai = (kh.SoDienThoai != null && kh.SoDienThoai.StartsWith("GG")) ? "" : (kh.SoDienThoai ?? "");
+                    model.DiaChiGiaoHang = kh.DiaChi ?? "";
                 }
             }
 
             decimal tongTienHang = cart.Sum(c => c.ThanhTien);
-            decimal giamGiaVip = Math.Round(tongTienHang * vip.PhanTramGiam / 100m, 0);
-            decimal giamGiaVoucher = TinhGiamGiaVoucher(voucher, tongTienHang, vip.Diem);
-            decimal giamGia = giamGiaVip + giamGiaVoucher;
+            decimal giamGia = TinhGiamGiaVoucher(voucher, tongTienHang);
 
             ViewBag.Cart = cart;
             ViewBag.TongTienHang = tongTienHang;
-            ViewBag.VipTenHang = vip.TenHang;
-            ViewBag.VipPhanTram = vip.PhanTramGiam;
-            ViewBag.GiamGiaVip = giamGiaVip;
-            ViewBag.GiamGiaVoucher = giamGiaVoucher;
             ViewBag.GiamGia = giamGia;
             ViewBag.TongThanhToan = Math.Max(0, tongTienHang - giamGia);
 
@@ -646,20 +667,14 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var vip = await LayVipHienTaiAsync();
+            var kh = await LayKhachHangHienTaiAsync();
             decimal tongTienHang = cart.Sum(c => c.ThanhTien);
-            decimal giamGiaVip = Math.Round(tongTienHang * vip.PhanTramGiam / 100m, 0);
-            decimal giamGiaVoucher = TinhGiamGiaVoucher(model.MaVoucher, tongTienHang, vip.Diem);
-            decimal giamGia = giamGiaVip + giamGiaVoucher;
+            decimal giamGia = TinhGiamGiaVoucher(model.MaVoucher, tongTienHang);
 
             if (!ModelState.IsValid)
             {
                 ViewBag.Cart = cart;
                 ViewBag.TongTienHang = tongTienHang;
-                ViewBag.VipTenHang = vip.TenHang;
-                ViewBag.VipPhanTram = vip.PhanTramGiam;
-                ViewBag.GiamGiaVip = giamGiaVip;
-                ViewBag.GiamGiaVoucher = giamGiaVoucher;
                 ViewBag.GiamGia = giamGia;
                 ViewBag.TongThanhToan = Math.Max(0, tongTienHang - giamGia);
                 return View(model);
@@ -671,7 +686,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentUserId))
             {
                 maNguoiDung = currentUserId;
-                maKhachHang = vip.Khach?.MaKhachHang;
+                maKhachHang = kh?.MaKhachHang;
             }
             else
             {
@@ -694,10 +709,6 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 TempData["Error"] = message;
                 ViewBag.Cart = cart;
                 ViewBag.TongTienHang = tongTienHang;
-                ViewBag.VipTenHang = vip.TenHang;
-                ViewBag.VipPhanTram = vip.PhanTramGiam;
-                ViewBag.GiamGiaVip = giamGiaVip;
-                ViewBag.GiamGiaVoucher = giamGiaVoucher;
                 ViewBag.GiamGia = giamGia;
                 ViewBag.TongThanhToan = Math.Max(0, tongTienHang - giamGia);
                 return View(model);
@@ -760,7 +771,67 @@ namespace QLCuaHangQuanAo.Web.Controllers
             ViewBag.TrangThai = trangThai ?? "TatCa";
             ViewBag.Sdt = sdt;
             ViewBag.DaDangNhapKhach = maKhachHang.HasValue;
+            ViewBag.SizeRequests = SizeExchangeStore.LoadAll(_env.ContentRootPath);
             return View(dsDon);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> YeuCauDoiSize(int maHoaDon, int maChiTiet, string tenSanPham, string sizeCu, string sizeMoi, string mauCu, string mauMoi, string? lyDo)
+        {
+            var hd = await _banHangDAL.LayChiTietHoaDonAsync(maHoaDon);
+            if (hd == null)
+            {
+                TempData["Error"] = "Không tìm thấy đơn hàng cần đổi Size/Màu!";
+                return RedirectToAction(nameof(DonMua));
+            }
+
+            if (hd.TrangThai != "Hoàn thành" && hd.TrangThai != "Đã thanh toán")
+            {
+                TempData["Error"] = "Chỉ hỗ trợ yêu cầu Đổi Size / Màu cho đơn hàng đã hoàn thành!";
+                return RedirectToAction(nameof(DonMua));
+            }
+
+            var targetCt = (maChiTiet > 0 ? hd.ChiTietHoaDons.FirstOrDefault(c => c.MaChiTiet == maChiTiet) : null)
+                ?? hd.ChiTietHoaDons.FirstOrDefault();
+            if (targetCt?.BienTheSanPham?.SanPham == null || !targetCt.BienTheSanPham.SanPham.TrangThai)
+            {
+                TempData["Error"] = "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!";
+                return RedirectToAction(nameof(DonMua));
+            }
+
+            string tenKhach = hd.KhachHang?.HoTen ?? User.Identity?.Name ?? "Khách hàng";
+            var req = new SizeExchangeRequest
+            {
+                MaHoaDon = hd.MaHoaDon,
+                MaChiTiet = maChiTiet,
+                SoHoaDon = hd.SoHoaDon,
+                MaKhachHang = hd.MaKhachHang,
+                TenKhachHang = tenKhach,
+                SoDienThoai = hd.KhachHang?.SoDienThoai,
+                TenSanPham = string.IsNullOrWhiteSpace(tenSanPham) ? "Sản phẩm trong đơn" : tenSanPham.Trim(),
+                SizeCu = (sizeCu ?? "").Trim(),
+                SizeMoi = (sizeMoi ?? "").Trim(),
+                MauCu = (mauCu ?? "").Trim(),
+                MauMoi = string.IsNullOrWhiteSpace(mauMoi) ? (mauCu ?? "").Trim() : mauMoi.Trim(),
+                LyDo = string.IsNullOrWhiteSpace(lyDo) ? null : lyDo.Trim(),
+                TrangThai = "Chờ xác nhận",
+                NgayGui = DateTime.Now
+            };
+
+            SizeExchangeStore.Add(_env.ContentRootPath, req);
+
+            string phanLyDo = string.IsNullOrWhiteSpace(req.LyDo) ? "" : $" — Lý do: \"{req.LyDo}\".";
+            StaffNotificationHub.PushToStaff(
+                _env.ContentRootPath,
+                "DOI_SIZE",
+                $"Yêu cầu đổi Size/Màu #{hd.SoHoaDon}",
+                $"Khách {tenKhach} muốn đổi \"{req.TenSanPham}\" từ Size {req.SizeCu} ({req.MauCu}) sang Size {req.SizeMoi} ({req.MauMoi}).{phanLyDo} Bấm để Xác nhận hoặc Hủy!",
+                hd.MaHoaDon,
+                hd.SoHoaDon);
+
+            TempData["Success"] = $"Đã gửi yêu cầu đổi sang Size {req.SizeMoi} - Màu {req.MauMoi} cho đơn #{hd.SoHoaDon}!";
+            return RedirectToAction(nameof(DonMua));
         }
 
         [HttpPost]
@@ -1034,26 +1105,15 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 });
             }
 
-            // 6. HỎI VỀ VIP / TÍCH ĐIỂM / MÃ GIẢM GIÁ / FLASH SALE
-            if (noAccent.Contains("vip") || noAccent.Contains("tich diem") || noAccent.Contains("diem thuong"))
-            {
-                return Json(new
-                {
-                    blocked = false,
-                    reply = "Chính sách VIP ShopViet: Đơn ≥ 500K (+20 điểm), ≥ 1 Triệu (+50 điểm), ≥ 2 Triệu (+100 điểm), ≥ 3 Triệu (+160 điểm). Đạt 100 điểm lên VIP Bạc (giảm tự động 3%), 200 điểm lên VIP Vàng (giảm 5% + mở mã VIP100), 400 điểm lên VIP Kim Cương (giảm 10%)!",
-                    products = Array.Empty<object>(),
-                    suggestions = new[] { "Cho mình xin Voucher", "Gợi ý đồ bán chạy" }
-                });
-            }
-
+            // 6. HỎI VỀ MÃ GIẢM GIÁ / FLASH SALE
             if (noAccent.Contains("voucher") || noAccent.Contains("ma giam") || noAccent.Contains("khuyen mai") || noAccent.Contains("sale"))
             {
                 return Json(new
                 {
                     blocked = false,
-                    reply = "Hiện ShopViet có 3 mã giảm giá nhập tại Giỏ hàng: SHOPVIET20 (-20K đơn từ 200K), FREESHIP50 (-50K đơn từ 500K), và VIP100 (-100K đơn từ 1 Triệu dành cho VIP Vàng/Kim Cương). Ngoài ra còn có Flash Sale 3 khung giờ 09:00, 12:00 và 18:00 mỗi ngày!",
+                    reply = "Hiện ShopViet có 2 mã giảm giá nhập tại Giỏ hàng: SHOPVIET20 (-20K đơn từ 200K) và FREESHIP50 (-50K đơn từ 500K). Ngoài ra còn có Flash Sale 3 khung giờ 09:00, 12:00 và 18:00 mỗi ngày!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Chính sách VIP thế nào?", "Tôi muốn mua đồ" }
+                    suggestions = new[] { "Tôi muốn mua đồ", "Thời gian giao hàng" }
                 });
             }
 
@@ -1098,7 +1158,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 blocked = false,
                 reply = $"Mình đã nhận câu hỏi của {customerName}! Bạn có thể nhắn rõ hơn món đồ bạn muốn tìm (VD: \"mua áo sơ mi trắng\", \"quần jean dưới 500k\", \"váy đầm đi tiệc\") hoặc cân nặng để mình chọn Size giúp nhé!",
                 products = Array.Empty<object>(),
-                suggestions = new[] { "Mua áo sơ mi nam", "Tìm váy đầm nữ", "60kg mặc size gì?", "Chính sách VIP" }
+                suggestions = new[] { "Mua áo sơ mi nam", "Tìm váy đầm nữ", "60kg mặc size gì?", "Cho mình xin Voucher" }
             });
         }
     }
