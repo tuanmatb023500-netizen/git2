@@ -77,16 +77,10 @@ flowchart LR
 
 ## 🖼️ Giao diện & Sơ đồ thực tế
 
-| Trang chủ Storefront v2.0 (8 Danh mục & Chat AI) | Lọc sản phẩm theo Màu Sắc (Màu Nâu — 6 màu chuẩn) |
+| Trang chủ Storefront (`/Shop`) | Chi tiết Sản phẩm (`/Shop/ChiTiet`) |
 | :---: | :---: |
-| ![Storefront v2](docs/preview/v2_home_8cat.png) | ![Color Filter](docs/preview/v2_color_nau.png) |
-
-| Chi tiết Sản phẩm (Đổi ảnh theo màu & Khóa khách vãng lai) | Trang báo lỗi 404 chuẩn thương hiệu ShopViet |
-| :---: | :---: |
-| ![Product Detail](docs/preview/v2_detail_color.png) | ![404 Page](docs/preview/v2_404.png) |
-
-| Duyệt Đổi Size/Màu tại Kênh Quản Trị (`/HoaDon/ChiTiet`) | Sơ đồ ERD — 9 Bảng SQL Server |
-| :---: | :---: |
+| ![Storefront v2](docs/preview/v2_home_8cat.png) | ![Product Detail](docs/preview/v2_detail_model.png) |
+| **Quản trị Hóa đơn & Đổi Size (`/HoaDon`)** | **Sơ đồ ERD — 9 Bảng SQL Server** |
 | ![Admin Order](docs/preview/admin_order_exchange.png) | ![ERD](docs/preview/erd_9_tables.png) |
 
 ---
