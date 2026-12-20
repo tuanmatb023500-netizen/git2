@@ -18,6 +18,8 @@ namespace QLCuaHangQuanAo.DAL
         public async Task<List<SanPhamViewModel>> LayDanhSachSanPhamAsync(string? tuKhoa = null, int? maDanhMuc = null, int? maThuongHieu = null, string? mauSac = null)
         {
             var query = _context.SanPhams
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Include(s => s.DanhMuc)
                 .Include(s => s.ThuongHieu)
                 .Include(s => s.BienTheSanPhams)
@@ -73,6 +75,7 @@ namespace QLCuaHangQuanAo.DAL
         public async Task<SanPham?> LayTheoIdAsync(int id)
         {
             return await _context.SanPhams
+                .AsSplitQuery()
                 .Include(s => s.DanhMuc)
                 .Include(s => s.ThuongHieu)
                 .Include(s => s.BienTheSanPhams)

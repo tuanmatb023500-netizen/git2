@@ -125,6 +125,16 @@ namespace QLCuaHangQuanAo.DAL
                 "https://images.unsplash.com/photo-1580331451062-99ff652288d7?auto=format&fit=crop&w=600&q=80",
                 "https://images.unsplash.com/photo-1760127537832-0bae1e09bfbb?auto=format&fit=crop&w=600&q=80",
                 "https://images.unsplash.com/photo-1641642231157-0849081598a2?auto=format&fit=crop&w=600&q=80"
+            },
+            // 8. Quần Nỉ & Jogger
+            [8] = new[]
+            {
+                "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=600&q=80",
+                "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=600&q=80",
+                "https://images.unsplash.com/photo-1584865288642-42078afe6942?auto=format&fit=crop&w=600&q=80",
+                "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=600&q=80",
+                "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80",
+                "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"
             }
         };
 
@@ -288,6 +298,19 @@ namespace QLCuaHangQuanAo.DAL
                     ("Áo Gile Nữ Cổ Tim Viền Màu Học Đường", 170000m, 325000m, "Trẻ trung năng động khi diện cùng chân váy xếp ly hoặc quần jean."),
                     ("Áo Khoác Cardigan Nam Dệt Dày Lịch Lãm", 265000m, 499000m, "Thay thế áo khoác nhẹ nơi công sở, đứng dáng và ấm áp."),
                     ("Áo Len Dệt Kim Mỏng Tay Dài Co Giãn", 205000m, 389000m, "Mềm nhẹ ôm vừa vặn cơ thể, không bai nhão sau thời gian dài sử dụng.")
+                },
+                [8] = new[]
+                {
+                    ("Quần Nỉ Jogger Nam Bo Gấu Thể Thao", 185000m, 349000m, "Chất nỉ chân cua mềm mịn thoáng khí, bo gấu gọn gàng chuẩn phong cách thể thao."),
+                    ("Quần Nỉ Ống Rộng Unisex Nỉ Bông Ấm Áp", 195000m, 369000m, "Form rộng thoải mái, cạp chun phối dây rút chắc chắn, không xù lông khi giặt."),
+                    ("Quần Nỉ Suông Nữ Lưng Cao Hàn Quốc", 190000m, 355000m, "Cạp cao tôn dáng kéo dài chân, dễ phối cùng áo thun baby tee hoặc hoodie."),
+                    ("Quần Nỉ Thể Thao Phối Sọc Sườn Năng Động", 180000m, 339000m, "Đường sọc thể thao khỏe khoắn, hai túi khóa kéo tiện đựng điện thoại khi tập luyện."),
+                    ("Quần Nỉ Nam Basic Túi Hộp Cá Tính", 215000m, 410000m, "Túi hộp hai bên đùi trẻ trung bụi bặm, vải nỉ dày dặn đứng phom."),
+                    ("Quần Nỉ Nữ Ống Đứng Dáng Regular Tối Giản", 175000m, 329000m, "Thiết kế tinh gọn dễ mặc đi học, dạo phố hay ở nhà đều lịch sự."),
+                    ("Quần Nỉ Jogger Phối Khóa Kéo Gấu Nam", 205000m, 389000m, "Điểm nhấn khóa kéo cổ chân thời thượng, co giãn linh hoạt khi vận động."),
+                    ("Quần Nỉ Lót Lông Cừu Thu Đông Siêu Ấm", 230000m, 439000m, "Lớp lót lông mịn giữ nhiệt vượt trội cho những ngày gió lạnh."),
+                    ("Quần Nỉ Short Nam Dây Rút Mặc Nhà & Chạy Bộ", 135000m, 259000m, "Chiều dài trên gối thoáng mát, thấm hút mồ hôi nhanh chóng."),
+                    ("Quần Nỉ Unisex Wash Retro Đường Phố", 210000m, 399000m, "Hiệu ứng wash màu cổ điển cá tính, chất cotton nỉ cao cấp bền màu.")
                 }
             };
 
@@ -357,88 +380,158 @@ namespace QLCuaHangQuanAo.DAL
                 }
             }
 
-            // 3. QUÉT KHỬ TRÙNG LẶP 100% TRÊN TOÀN BỘ 140 SẢN PHẨM (KỂ CẢ TRÙNG ĐƯỜNG DẪN HOẶC TRÙNG FILE BYTES TRÊN ĐĨA)
+            // 3. ĐỒNG BỘ 100% ẢNH NGƯỜI MẪU THẬT ĐÃ KIỂM DUYỆT TRỰC QUAN CHO ĐÚNG TỪNG DANH MỤC (KHÔNG CÒN CUỘN LEN / MŨ LEN / GIÀY / LỆCH TÊN)
+            var verifiedModelPhotos = new Dictionary<int, string[]>
+            {
+                // 1. Áo Sơ Mi (ảnh người mẫu mặc sơ mi chuẩn)
+                [1] = new[]
+                {
+                    "/images/products/somi_10.jpg",
+                    "/images/products/somi_9.jpg",
+                    "/images/products/somi_hanquoc.jpg",
+                    "/images/products/somi_denim.jpg",
+                    "/images/products/somi_7.jpg",
+                    "/images/products/somi_8.jpg",
+                    "/images/products/somi_den.jpg",
+                    "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1602810316693-3667c854239a?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1603252109612-24fa03d145c8?auto=format&fit=crop&w=600&q=80"
+                },
+                // 2. Áo Thun & Polo (ảnh người mẫu mặc áo thun/polo chuẩn)
+                [2] = new[]
+                {
+                    "/images/products/aothun_6.jpg",
+                    "/images/products/aothun_10.jpg",
+                    "/images/products/aolen_7.jpg",
+                    "/images/products/aothun_den.jpg",
+                    "/images/products/aothun_7.jpg",
+                    "/images/products/aothun_8.jpg",
+                    "/images/products/aothun_9.jpg",
+                    "/images/products/polo_navy.jpg",
+                    "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80"
+                },
+                // 3. Quần Jean / Denim (ảnh người mẫu mặc quần jean chuẩn)
+                [3] = new[]
+                {
+                    "/images/products/jean_10.jpg",
+                    "/images/products/jean_8.jpg",
+                    "/images/products/jean_trang.jpg",
+                    "/images/products/jean_7.jpg",
+                    "/images/products/jean_9.jpg",
+                    "/images/products/jean_baggy.jpg",
+                    "/images/products/short_kaki.jpg",
+                    "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1602293589930-45aad59ba3ab?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=600&q=80"
+                },
+                // 4. Quần Tây & Kaki (ảnh người mẫu mặc quần tây/kaki chuẩn)
+                [4] = new[]
+                {
+                    "/images/products/quankaki_be.jpg",
+                    "/images/products/quantay_6.jpg",
+                    "/images/products/quantay_7.jpg",
+                    "/images/products/quantay_xam.jpg",
+                    "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1584865288642-42078afe6942?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=600&q=80"
+                },
+                // 5. Váy & Đầm Nữ (ảnh người mẫu mặc váy/đầm chuẩn)
+                [5] = new[]
+                {
+                    "/images/products/chanvay_chua.jpg",
+                    "/images/products/dam_7.jpg",
+                    "/images/products/dam_8.jpg",
+                    "/images/products/dam_9.jpg",
+                    "/images/products/dam_body_den.jpg",
+                    "/images/products/dam_suong.jpg",
+                    "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1542295669297-4d352b042bca?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1532675432006-329c6fed7045?auto=format&fit=crop&w=600&q=80"
+                },
+                // 6. Áo Khoác & Blazer (ảnh người mẫu mặc áo khoác chuẩn, bỏ mũ len/giày)
+                [6] = new[]
+                {
+                    "/images/products/khoac_10.jpg",
+                    "/images/products/khoac_da.jpg",
+                    "/images/products/khoac_9.jpg",
+                    "/images/products/blazer_hanquoc.jpg",
+                    "/images/products/bomber_nam.jpg",
+                    "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=600&q=80"
+                },
+                // 7. Áo Len & Cardigan (100% áo len thật có người mặc, bỏ hoàn toàn ảnh cuộn len / mảnh vải)
+                [7] = new[]
+                {
+                    "/images/products/aolen_colo.jpg",
+                    "/images/products/aolen_6.jpg",
+                    "/images/products/aolen_8.jpg",
+                    "/images/products/aolen_gile.jpg",
+                    "https://images.unsplash.com/photo-1574201635302-388dd92a4c3f?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1601379327928-bedfaf9da2d0?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1580331451062-99ff652288d7?auto=format&fit=crop&w=600&q=80"
+                },
+                // 8. Quần Nỉ & Jogger (100% người mẫu mặc quần nỉ/jogger)
+                [8] = new[]
+                {
+                    "/images/products/quantay_8.jpg",
+                    "/images/products/quantay_9.jpg",
+                    "/images/products/quankaki_be.jpg",
+                    "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=600&q=80"
+                }
+            };
+
             var allProducts = await context.SanPhams.OrderBy(s => s.MaSanPham).ToListAsync();
-            var usedImageKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var usedPhotoUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var catCursor = new Dictionary<int, int>();
             bool anyImageUpdated = false;
+            var catItemCounter = new Dictionary<int, int>();
 
             foreach (var sp in allProducts)
             {
-                string img = (sp.HinhAnh ?? "").Trim();
-                string dedupeKey = img;
+                int idxInCat = catItemCounter.TryGetValue(sp.MaDanhMuc, out int cnt) ? cnt : 0;
+                catItemCounter[sp.MaDanhMuc] = idxInCat + 1;
 
-                // Nếu là file local trong wwwroot, tính luôn mã băm SHA256 của file để phát hiện 2 file khác tên nhưng trùng nội dung ảnh
-                if (!string.IsNullOrEmpty(webRootPath) && img.StartsWith("/"))
+                // Kiểm tra & sửa nếu tên sản phẩm bị lệch danh mục (VD: Đầm nhưng tên là Quần, hoặc Áo ở Quần Nỉ)
+                bool nameMismatch = sp.MaDanhMuc switch
                 {
-                    string diskPath = Path.Combine(webRootPath, img.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                    if (File.Exists(diskPath))
-                    {
-                        try
-                        {
-                            using var stream = File.OpenRead(diskPath);
-                            byte[] hash = SHA256.HashData(stream);
-                            dedupeKey = "SHA256:" + Convert.ToHexString(hash);
-                        }
-                        catch { }
-                    }
-                    else
-                    {
-                        // File không tồn tại -> bắt buộc thay bằng ảnh thật
-                        dedupeKey = "";
-                    }
+                    1 => !sp.TenSanPham.Contains("Sơ Mi", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Áo", StringComparison.OrdinalIgnoreCase),
+                    2 => !sp.TenSanPham.Contains("Thun", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Polo", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Áo", StringComparison.OrdinalIgnoreCase),
+                    3 => !sp.TenSanPham.Contains("Jean", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Denim", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase),
+                    4 => !sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase),
+                    5 => !sp.TenSanPham.Contains("Váy", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Đầm", StringComparison.OrdinalIgnoreCase),
+                    6 => !sp.TenSanPham.Contains("Khoác", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Blazer", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Hoodie", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Phao", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Bomber", StringComparison.OrdinalIgnoreCase),
+                    7 => !sp.TenSanPham.Contains("Len", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Cardigan", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Gile", StringComparison.OrdinalIgnoreCase),
+                    8 => !sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase),
+                    _ => false
+                };
+
+                if (nameMismatch && catalogTemplates.TryGetValue(sp.MaDanhMuc, out var catTpls) && catTpls.Length > 0)
+                {
+                    var tpl = catTpls[idxInCat % catTpls.Length];
+                    sp.TenSanPham = tpl.Name;
+                    sp.MoTa = tpl.MoTa;
+                    anyImageUpdated = true;
                 }
 
-                if (string.IsNullOrEmpty(dedupeKey) || !usedImageKeys.Add(dedupeKey))
+                var pool = verifiedModelPhotos.TryGetValue(sp.MaDanhMuc, out var p) ? p : verifiedModelPhotos[1];
+                string expectedImg = pool[idxInCat % pool.Length];
+                if (!string.Equals(sp.HinhAnh, expectedImg, StringComparison.OrdinalIgnoreCase))
                 {
-                    // Sản phẩm này bị trùng ảnh (hoặc thiếu ảnh) -> Cấp ngay 1 URL ảnh mới chưa từng dùng trong đúng danh mục
-                    var pool = UniqueCategoryPhotoUrls.ContainsKey(sp.MaDanhMuc)
-                        ? UniqueCategoryPhotoUrls[sp.MaDanhMuc]
-                        : UniqueCategoryPhotoUrls[1];
-
-                    int idx = catCursor.ContainsKey(sp.MaDanhMuc) ? catCursor[sp.MaDanhMuc] : 0;
-                    string? replacement = null;
-
-                    while (idx < pool.Length)
-                    {
-                        string candidate = pool[idx++];
-                        if (!usedPhotoUrls.Contains(candidate) && !usedImageKeys.Contains(candidate))
-                        {
-                            replacement = candidate;
-                            break;
-                        }
-                    }
-
-                    // Nếu danh mục này cần vượt quá 12 ảnh mới, lấy từ kho dự phòng các danh mục khác chưa dùng
-                    if (replacement == null)
-                    {
-                        foreach (var kv in UniqueCategoryPhotoUrls.Values)
-                        {
-                            foreach (var candidate in kv)
-                            {
-                                if (!usedPhotoUrls.Contains(candidate) && !usedImageKeys.Contains(candidate))
-                                {
-                                    replacement = candidate;
-                                    break;
-                                }
-                            }
-                            if (replacement != null) break;
-                        }
-                    }
-
-                    catCursor[sp.MaDanhMuc] = idx;
-                    if (replacement != null)
-                    {
-                        sp.HinhAnh = replacement;
-                        usedPhotoUrls.Add(replacement);
-                        usedImageKeys.Add(replacement);
-                        anyImageUpdated = true;
-                    }
-                }
-                else if (img.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                {
-                    usedPhotoUrls.Add(img);
+                    sp.HinhAnh = expectedImg;
+                    anyImageUpdated = true;
                 }
             }
 
@@ -508,25 +601,102 @@ namespace QLCuaHangQuanAo.DAL
                 }
             }
 
-            // 5. Đảm bảo TOÀN BỘ sản phẩm đều có đủ Size (Áo: S, M, L, XL | Quần: 29, 30, 31, 32) và đủ 6 Màu sắc cơ bản
-            string[] topSizes = new[] { "S", "M", "L", "XL" };
-            string[] pantSizes = new[] { "29", "30", "31", "32" };
-            string[] standardColors = new[] { "Đen", "Trắng", "Be", "Xanh Navy", "Xám", "Nâu" };
+            // 5. CHUẨN HÓA DANH MỤC QUẦN NỈ + SỬA ẢNH LỆCH LOẠI + ĐẢM BẢO 100% ĐỦ 4 SIZE CHUẨN x 6 MÀU CHUẨN
+            var quanNiTemplates = catalogTemplates[8];
+            var quanNiPhotos = UniqueCategoryPhotoUrls[8];
+            var badLocalImageReplacements = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["/images/products/khoac_denim.jpg"] = "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=600&q=80",
+                ["/images/products/khoac_gio.jpg"] = "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80",
+                ["/images/products/khoac_9.jpg"] = "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=600&q=80"
+            };
 
             var allProductsWithVariants = await context.SanPhams
                 .Include(s => s.DanhMuc)
                 .Include(s => s.BienTheSanPhams)
+                .OrderBy(s => s.MaSanPham)
                 .ToListAsync();
 
-            var newVariants = new List<BienTheSanPham>();
+            int qnIdx = 0;
+            bool anyProductFixed = false;
             foreach (var sp in allProductsWithVariants)
             {
-                bool isPants = sp.MaDanhMuc == 3
+                // Sửa các sản phẩm Áo Sơ Mi bị sinh nhầm vào danh mục Quần Nỉ (MaDanhMuc == 8 hoặc TenDanhMuc chứa Quần Nỉ)
+                bool isQuanNiCat = sp.MaDanhMuc == 8 || (sp.DanhMuc?.TenDanhMuc?.Contains("Quần Nỉ", StringComparison.OrdinalIgnoreCase) ?? false);
+                if (isQuanNiCat && !sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase))
+                {
+                    var tpl = quanNiTemplates[qnIdx % quanNiTemplates.Length];
+                    int ver = (qnIdx / quanNiTemplates.Length) + 1;
+                    sp.TenSanPham = ver > 1 ? $"{tpl.Name} (Phiên Bản {ver})" : tpl.Name;
+                    sp.GiaNhap = tpl.GiaNhap;
+                    sp.GiaBan = tpl.GiaBan;
+                    sp.MoTa = tpl.MoTa;
+                    sp.HinhAnh = quanNiPhotos[qnIdx % quanNiPhotos.Length];
+                    qnIdx++;
+                    anyProductFixed = true;
+                }
+
+                // Thay các ảnh local bị lệch sản phẩm (mũ len/giày/áo khoác nữ)
+                if (!string.IsNullOrWhiteSpace(sp.HinhAnh) && badLocalImageReplacements.TryGetValue(sp.HinhAnh.Trim(), out var cleanUrl))
+                {
+                    sp.HinhAnh = cleanUrl;
+                    anyProductFixed = true;
+                }
+            }
+            if (anyProductFixed)
+            {
+                await context.SaveChangesAsync();
+            }
+
+            string[] topSizes = new[] { "S", "M", "L", "XL" };
+            string[] pantSizes = new[] { "29", "30", "31", "32" };
+            string[] standardColors = new[] { "Đen", "Trắng", "Be", "Xanh Navy", "Xám", "Nâu" };
+            var standardColorSet = new HashSet<string>(standardColors, StringComparer.OrdinalIgnoreCase);
+
+            var usedInInvoice = await context.ChiTietHoaDons.Select(c => c.MaBienThe).Distinct().ToListAsync();
+            var protectedVariantIds = new HashSet<int>(usedInInvoice);
+
+            var variantsToRemove = new List<BienTheSanPham>();
+            var newVariants = new List<BienTheSanPham>();
+            bool anyStockRestored = false;
+
+            foreach (var sp in allProductsWithVariants)
+            {
+                bool nameIsTop = sp.TenSanPham.StartsWith("Áo", StringComparison.OrdinalIgnoreCase)
+                    || sp.TenSanPham.StartsWith("Váy", StringComparison.OrdinalIgnoreCase)
+                    || sp.TenSanPham.StartsWith("Đầm", StringComparison.OrdinalIgnoreCase)
+                    || sp.TenSanPham.StartsWith("Chân Váy", StringComparison.OrdinalIgnoreCase);
+
+                bool isPants = !nameIsTop && (
+                    sp.MaDanhMuc == 3
                     || sp.MaDanhMuc == 4
+                    || sp.MaDanhMuc == 8
                     || (sp.DanhMuc?.TenDanhMuc?.Contains("Quần", StringComparison.OrdinalIgnoreCase) ?? false)
-                    || sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase);
+                    || sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase));
 
                 var requiredSizes = isPants ? pantSizes : topSizes;
+                var requiredSizeSet = new HashSet<string>(requiredSizes, StringComparer.OrdinalIgnoreCase);
+
+                // Dọn sạch các biến thể màu rác ("Tiêu chuẩn", "Trắng Kem"...) hoặc size sai loại nếu chưa dính hóa đơn/phiếu nhập
+                foreach (var bt in sp.BienTheSanPhams.ToList())
+                {
+                    bool validColor = standardColorSet.Contains(bt.MauSac.Trim());
+                    bool validSize = requiredSizeSet.Contains(bt.KichThuoc.Trim());
+                    if (!validColor || !validSize)
+                    {
+                        if (!protectedVariantIds.Contains(bt.MaBienThe))
+                        {
+                            variantsToRemove.Add(bt);
+                            sp.BienTheSanPhams.Remove(bt);
+                        }
+                    }
+                    else if (bt.SoLuongTon <= 0)
+                    {
+                        bt.SoLuongTon = 18;
+                        anyStockRestored = true;
+                    }
+                }
+
                 var existingKeys = new HashSet<string>(
                     sp.BienTheSanPhams.Select(b => $"{b.KichThuoc.Trim().ToUpperInvariant()}|{b.MauSac.Trim().ToUpperInvariant()}"),
                     StringComparer.OrdinalIgnoreCase);
@@ -564,9 +734,16 @@ namespace QLCuaHangQuanAo.DAL
                 }
             }
 
+            if (variantsToRemove.Count > 0)
+            {
+                context.BienTheSanPhams.RemoveRange(variantsToRemove);
+            }
             if (newVariants.Count > 0)
             {
                 context.BienTheSanPhams.AddRange(newVariants);
+            }
+            if (variantsToRemove.Count > 0 || newVariants.Count > 0 || anyStockRestored)
+            {
                 await context.SaveChangesAsync();
             }
         }

@@ -27,8 +27,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
             return View("Landing");
         }
 
-        public IActionResult Privacy()
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult NotFoundPage()
         {
+            Response.StatusCode = 404;
             return View();
         }
 

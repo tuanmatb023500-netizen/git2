@@ -67,6 +67,10 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> ThemVaoGioHang(int maBienThe, int soLuong = 1)
         {
+            if (soLuong <= 0)
+            {
+                return Json(new { success = false, message = "Số lượng thêm vào đơn phải lớn hơn 0!" });
+            }
             var bienThe = await _sanPhamDAL.LayBienTheTheoIdAsync(maBienThe);
             if (bienThe == null || bienThe.SanPham == null || !bienThe.SanPham.TrangThai)
             {
@@ -193,10 +197,25 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 }
             }
 
+            // Đồng bộ lại giá bán & tồn kho mới nhất từ CSDL (chống lệch giá / bán âm kho)
+            foreach (var item in cart)
+            {
+                var bt = await _sanPhamDAL.LayBienTheTheoIdAsync(item.MaBienThe);
+                if (bt == null || bt.SanPham == null || !bt.SanPham.TrangThai || bt.SoLuongTon < item.SoLuong)
+                {
+                    return Json(new { success = false, message = $"Sản phẩm '{item.TenSanPham}' (Size {item.KichThuoc} - {item.MauSac}) đã thay đổi tồn kho hoặc ngừng kinh doanh!" });
+                }
+                item.DonGia = bt.SanPham.GiaBan;
+                item.SoLuongTon = bt.SoLuongTon;
+            }
+
+            decimal tongTienHang = cart.Sum(c => c.ThanhTien);
+            decimal giamGiaHopLe = Math.Clamp(model.GiamGia, 0m, tongTienHang);
+
             var result = await _banHangDAL.TaoHoaDonAsync(
                 userId,
                 maKhachHang,
-                model.GiamGia,
+                giamGiaHopLe,
                 model.PhuongThucThanhToan,
                 model.GhiChu,
                 cart);

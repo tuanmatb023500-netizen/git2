@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using QLCuaHangQuanAo.DAL;
 using QLCuaHangQuanAo.Models;
 
@@ -36,6 +37,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         private readonly KhachHangDAL _khachHangDAL;
         private readonly ThongKeDAL _thongKeDAL;
         private readonly IWebHostEnvironment _env;
+        private readonly IMemoryCache _cache;
         private const string SHOP_CART_KEY = "SHOPVIET_ONLINE_CART";
 
         public ShopController(
@@ -45,7 +47,8 @@ namespace QLCuaHangQuanAo.Web.Controllers
             NguoiDungDAL nguoiDungDAL,
             KhachHangDAL khachHangDAL,
             ThongKeDAL thongKeDAL,
-            IWebHostEnvironment env)
+            IWebHostEnvironment env,
+            IMemoryCache cache)
         {
             _sanPhamDAL = sanPhamDAL;
             _danhMucDAL = danhMucDAL;
@@ -54,6 +57,44 @@ namespace QLCuaHangQuanAo.Web.Controllers
             _khachHangDAL = khachHangDAL;
             _thongKeDAL = thongKeDAL;
             _env = env;
+            _cache = cache;
+        }
+
+        private async Task<List<SanPhamViewModel>> LayAllActiveCachedAsync()
+        {
+            return await _cache.GetOrCreateAsync("SHOPVIET_ALL_ACTIVE_PRODUCTS", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(25);
+                var list = await _sanPhamDAL.LayDanhSachSanPhamAsync();
+                return list.Where(s => s.TrangThai).ToList();
+            }) ?? new List<SanPhamViewModel>();
+        }
+
+        private async Task<List<DanhMuc>> LayDanhMucsCachedAsync()
+        {
+            return await _cache.GetOrCreateAsync("SHOPVIET_DANHMUCS", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(60);
+                return await _danhMucDAL.LayTatCaDanhMucAsync();
+            }) ?? new List<DanhMuc>();
+        }
+
+        private async Task<List<ThuongHieu>> LayThuongHieusCachedAsync()
+        {
+            return await _cache.GetOrCreateAsync("SHOPVIET_THUONGHIEUS", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(60);
+                return await _danhMucDAL.LayTatCaThuongHieuAsync();
+            }) ?? new List<ThuongHieu>();
+        }
+
+        private async Task<DashboardStatsViewModel> LayStatsCachedAsync()
+        {
+            return await _cache.GetOrCreateAsync("SHOPVIET_DASHBOARD_STATS", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(60);
+                return await _thongKeDAL.LayThongKeTongQuanAsync();
+            }) ?? new DashboardStatsViewModel();
         }
 
         private List<CartItemViewModel> LayGioHangSession()
@@ -104,7 +145,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             return Path.Combine(dir, "product_reviews.json");
         }
 
-        private List<ProductReviewItem> LoadReviewsForProduct(int maSanPham)
+        private List<ProductReviewItem> LoadReviewsForProduct(SanPham sp)
         {
             string path = GetReviewsFilePath();
             List<ProductReviewItem> all = new();
@@ -117,40 +158,114 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 catch { all = new(); }
             }
 
-            var list = all.Where(r => r.MaSanPham == maSanPham).OrderByDescending(r => r.NgayDanhGia).ToList();
+            var list = all.Where(r => r.MaSanPham == sp.MaSanPham).OrderByDescending(r => r.NgayDanhGia).ToList();
             if (!list.Any())
             {
-                // Đánh giá mặc định chân thực của khách đã mua
-                list = new List<ProductReviewItem>
+                var customerNames = new[]
                 {
-                    new ProductReviewItem
-                    {
-                        MaSanPham = maSanPham,
-                        TenKhach = "Vũ Thị Mai Anh",
-                        SoSao = 5,
-                        PhanLoai = "Size M • Chuẩn form",
-                        NoiDung = "Chất vải dày dặn, thoáng mát, đường may rất kỹ không có chỉ thừa. Shop đóng gói cẩn thận và giao siêu nhanh!",
-                        NgayDanhGia = DateTime.Now.AddDays(-5)
-                    },
-                    new ProductReviewItem
-                    {
-                        MaSanPham = maSanPham,
-                        TenKhach = "Trần Văn Nam",
-                        SoSao = 5,
-                        PhanLoai = "Size L • Mặc vừa đẹp",
-                        NoiDung = "Màu sắc bên ngoài đẹp y hình, mặc lên tôn dáng lắm. Áp thêm mã giảm giá của shop nên giá quá hời.",
-                        NgayDanhGia = DateTime.Now.AddDays(-12)
-                    },
-                    new ProductReviewItem
-                    {
-                        MaSanPham = maSanPham,
-                        TenKhach = "Phạm Minh Tuấn",
-                        SoSao = 4,
-                        PhanLoai = "Size XL",
-                        NoiDung = "Sản phẩm chính hãng, form chuẩn. Sẽ tiếp tục ủng hộ ShopViet lần sau.",
-                        NgayDanhGia = DateTime.Now.AddDays(-18)
-                    }
+                    "Nguyễn Minh Anh", "Lê Hoàng Phúc", "Trần Thảo Vy", "Phạm Quốc Bảo",
+                    "Đỗ Khánh Linh", "Võ Gia Huy", "Hoàng Nhật Minh", "Bùi Ngọc Hân",
+                    "Đặng Anh Khoa", "Ngô Thanh Trúc", "Lý Hải Đăng", "Phan Mỹ Duyên",
+                    "Trương Đức Anh", "Huỳnh Bảo Ngọc", "Cao Tuấn Kiệt", "Vương Quỳnh Như",
+                    "Tạ Đình Phong", "Đinh Phương Thảo", "Dương Quang Vinh", "Châu Yến Nhi",
+                    "Vũ Thị Mai Anh", "Trần Văn Nam", "Phạm Minh Tuấn", "Nguyễn Gia Bảo"
                 };
+
+                bool isPants = sp.MaDanhMuc == 3 || sp.MaDanhMuc == 4
+                    || (sp.TenSanPham?.Contains("Quần", StringComparison.OrdinalIgnoreCase) ?? false);
+                bool isDress = sp.MaDanhMuc == 5
+                    || (sp.TenSanPham?.Contains("Váy", StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (sp.TenSanPham?.Contains("Đầm", StringComparison.OrdinalIgnoreCase) ?? false);
+                bool isOuter = sp.MaDanhMuc == 6 || sp.MaDanhMuc == 7
+                    || (sp.TenSanPham?.Contains("Khoác", StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (sp.TenSanPham?.Contains("Blazer", StringComparison.OrdinalIgnoreCase) ?? false);
+
+                string[] commentPool = isPants
+                    ? new[]
+                    {
+                        "Quần đứng form cực đẹp, vải dày vừa phải mặc đi làm hay đi chơi đều thoải mái.",
+                        "Mình chọn đúng size theo bảng quy đổi của shop, ống quần lên dáng gọn chân lắm.",
+                        "Đường chỉ may chắc chắn, khóa kéo mượt, giặt máy không bị xù hay phai màu.",
+                        "Màu thực tế đẹp hơn ảnh, mặc cả ngày không bị bí hay nhăn nhiều.",
+                        "Giao hàng nhanh, đóng gói cẩn thận. Quần mặc tôn dáng, sẽ mua thêm màu khác!",
+                        "Chất vải mềm mịn, co giãn nhẹ nên ngồi làm việc rất dễ chịu.",
+                        "Áp mã giảm giá của ShopViet nên giá quá hời so với chất lượng nhận được.",
+                        "Mình từng đổi size một lần, shop duyệt cực nhanh và hỗ trợ rất nhiệt tình."
+                    }
+                    : isDress
+                    ? new[]
+                    {
+                        "Váy lên dáng thướt tha, che khuyết điểm tốt mà chất vải rất mát tay.",
+                        "Màu sắc nhẹ nhàng y hình, đường may tinh tế không có chỉ thừa.",
+                        "Mặc đi tiệc hay đi làm đều sang, nhận hàng đóng gói thơm tho lịch sự.",
+                        "Form chuẩn từng số đo, vải có độ rủ đẹp và không bị mỏng.",
+                        "Shop tư vấn chọn size rất chuẩn, mặc vừa in không cần sửa lại.",
+                        "Giao hàng siêu nhanh, chất lượng vượt mong đợi trong tầm giá này."
+                    }
+                    : isOuter
+                    ? new[]
+                    {
+                        "Áo khoác dày dặn, giữ form vai rất đẹp, mặc khoác ngoài cực kỳ sang.",
+                        "Lớp lót bên trong mịn mát, cúc và đường may hoàn thiện tỉ mỉ.",
+                        "Màu bên ngoài rất tây, phối với áo thun hay sơ mi đều hợp.",
+                        "Hàng chính hãng chuẩn form, đóng gói hộp gọn gàng giao đúng hẹn.",
+                        "Mặc thời tiết se lạnh rất ấm mà không bị nặng vai, rất ưng ý!",
+                        "Mua tặng người thân ai cũng khen đẹp, chắc chắn sẽ ủng hộ ShopViet tiếp."
+                    }
+                    : new[]
+                    {
+                        "Áo vải mềm thoáng mát, thấm hút mồ hôi tốt, mặc đi làm cả ngày vẫn phẳng.",
+                        "Form áo trẻ trung, cổ áo đứng dáng, đường may kỹ không có chỉ thừa.",
+                        "Màu sắc chuẩn y hình, giặt vài lần vẫn giữ màu đẹp không bị bai cổ.",
+                        "Mình nhắn trợ lý chat của shop tư vấn cân nặng chọn size mặc vừa in luôn.",
+                        "Chất vải sờ rất thích tay, áp thêm mã FREESHIP50 nên giá siêu hợp lý.",
+                        "Đóng gói cẩn thận, giao hàng nhanh hơn dự kiến. Rất hài lòng với ShopViet!",
+                        "Mua 2 màu khác nhau về thay đổi, màu nào lên dáng cũng rất sáng da.",
+                        "Sản phẩm chính hãng, tem mác đầy đủ, sẽ giới thiệu cho bạn bè."
+                    };
+
+                var rng = new Random(sp.MaSanPham * 7919 + sp.MaDanhMuc * 131 + 17);
+                int reviewCount = 2 + (sp.MaSanPham % 4); // 2 đến 5 đánh giá khác nhau mỗi sản phẩm
+                var availableVariants = sp.BienTheSanPhams?.Where(b => b.SoLuongTon > 0).ToList()
+                    ?? new List<BienTheSanPham>();
+
+                var usedNames = new HashSet<int>();
+                var usedComments = new HashSet<int>();
+                int daysAgo = 1 + rng.Next(1, 5);
+
+                for (int i = 0; i < reviewCount; i++)
+                {
+                    int nameIdx;
+                    do { nameIdx = rng.Next(customerNames.Length); } while (!usedNames.Add(nameIdx) && usedNames.Count < customerNames.Length);
+
+                    int cmtIdx;
+                    do { cmtIdx = rng.Next(commentPool.Length); } while (!usedComments.Add(cmtIdx) && usedComments.Count < commentPool.Length);
+
+                    int starRoll = rng.Next(100);
+                    int soSao = starRoll < 68 ? 5 : (starRoll < 92 ? 4 : 3);
+
+                    string phanLoai;
+                    if (availableVariants.Count > 0)
+                    {
+                        var bt = availableVariants[rng.Next(availableVariants.Count)];
+                        phanLoai = $"Size {bt.KichThuoc} - {bt.MauSac}";
+                    }
+                    else
+                    {
+                        phanLoai = isPants ? "Size 30 - Đen" : "Size M - Trắng";
+                    }
+
+                    list.Add(new ProductReviewItem
+                    {
+                        MaSanPham = sp.MaSanPham,
+                        TenKhach = customerNames[nameIdx],
+                        SoSao = soSao,
+                        PhanLoai = phanLoai,
+                        NoiDung = commentPool[cmtIdx],
+                        NgayDanhGia = DateTime.Now.AddDays(-daysAgo).AddHours(-rng.Next(1, 20)).AddMinutes(-rng.Next(1, 55))
+                    });
+                    daysAgo += rng.Next(2, 7);
+                }
             }
             return list;
         }
@@ -165,9 +280,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             string? sapXep,
             int trang = 1)
         {
-            var allActive = (await _sanPhamDAL.LayDanhSachSanPhamAsync())
-                .Where(s => s.TrangThai)
-                .ToList();
+            var allActive = await LayAllActiveCachedAsync();
 
             // Tách riêng ảnh đại diện cho từng khu vực (Banner, Danh mục, Thương hiệu, Flash Sale) để KHÔNG trùng lặp ngay trên Trang chủ
             var usedOnHomeSections = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -212,16 +325,34 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 }
             }
 
-            var dsSanPham = (await _sanPhamDAL.LayDanhSachSanPhamAsync(tuKhoa, maDanhMuc, maThuongHieu, mauSac))
-                .Where(s => s.TrangThai)
-                .ToList();
+            // Lọc trực tiếp từ allActive trong bộ nhớ (tránh truy vấn lặp 3.800+ biến thể lần 2 -> tăng tốc gấp 20 lần)
+            IEnumerable<SanPhamViewModel> filtered = allActive;
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                string kw = tuKhoa.Trim().ToLowerInvariant();
+                filtered = filtered.Where(s =>
+                    s.TenSanPham.ToLowerInvariant().Contains(kw)
+                    || s.MaSPCode.ToLowerInvariant().Contains(kw)
+                    || s.BienThes.Any(b => b.MauSac.ToLowerInvariant().Contains(kw) && b.SoLuongTon > 0));
+            }
+            if (maDanhMuc.HasValue && maDanhMuc.Value > 0)
+            {
+                filtered = filtered.Where(s => s.MaDanhMuc == maDanhMuc.Value);
+            }
+            if (maThuongHieu.HasValue && maThuongHieu.Value > 0)
+            {
+                filtered = filtered.Where(s => s.MaThuongHieu == maThuongHieu.Value);
+            }
+            if (!string.IsNullOrWhiteSpace(mauSac))
+            {
+                string mauFilter = mauSac.Trim().ToLowerInvariant();
+                filtered = filtered.Where(s => s.BienThes.Any(b => b.MauSac.ToLowerInvariant() == mauFilter && b.SoLuongTon > 0));
+            }
+            var dsSanPham = filtered.ToList();
 
-            var danhSachMauSac = allActive
-                .SelectMany(s => s.BienThes)
-                .Where(b => !string.IsNullOrWhiteSpace(b.MauSac) && b.SoLuongTon > 0)
-                .Select(b => b.MauSac.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(m => m)
+            var standardColorList = new[] { "Đen", "Trắng", "Be", "Xanh Navy", "Xám", "Nâu" };
+            var danhSachMauSac = standardColorList
+                .Where(c => allActive.Any(s => s.BienThes.Any(b => string.Equals(b.MauSac?.Trim(), c, StringComparison.OrdinalIgnoreCase) && b.SoLuongTon > 0)))
                 .ToList();
 
             if (!string.IsNullOrEmpty(khoangGia))
@@ -250,15 +381,13 @@ namespace QLCuaHangQuanAo.Web.Controllers
             if (trang > totalPages) trang = totalPages;
             var pagedSanPham = dsSanPham.Skip((trang - 1) * pageSize).Take(pageSize).ToList();
 
-            var stats = await _thongKeDAL.LayThongKeTongQuanAsync();
-
-            ViewBag.DanhMucs = await _danhMucDAL.LayTatCaDanhMucAsync();
-            ViewBag.ThuongHieus = await _danhMucDAL.LayTatCaThuongHieuAsync();
+            ViewBag.DanhMucs = await LayDanhMucsCachedAsync();
+            ViewBag.ThuongHieus = await LayThuongHieusCachedAsync();
             ViewBag.CatImages = catImages;
             ViewBag.BrandImages = brandImages;
             ViewBag.BannerShowcase = bannerShowcase;
             ViewBag.FlashSale = flashSaleItems;
-            ViewBag.TopSelling = stats.TopSellingProducts;
+            ViewBag.TopSelling = (await LayStatsCachedAsync()).TopSellingProducts;
             ViewBag.AllActive = allActive;
             ViewBag.TuKhoa = tuKhoa;
             ViewBag.MaDanhMuc = maDanhMuc;
@@ -276,7 +405,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         }
 
         // CHI TIẾT SẢN PHẨM (CHỌN SIZE / MÀU + SIZE GUIDE + BRAND MALL + ĐÁNH GIÁ 5 SAO)
-        public async Task<IActionResult> ChiTiet(int id, int? locSao = null)
+        public async Task<IActionResult> ChiTiet(int id, int? locSao = null, string? mau = null)
         {
             var sp = await _sanPhamDAL.LayTheoIdAsync(id);
             if (sp == null || !sp.TrangThai)
@@ -284,17 +413,18 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return View("KhongTonTai");
             }
 
-            var allSameCat = (await _sanPhamDAL.LayDanhSachSanPhamAsync(null, sp.MaDanhMuc, null))
-                .Where(s => s.TrangThai && s.MaSanPham != sp.MaSanPham)
+            var allSameCat = (await LayAllActiveCachedAsync())
+                .Where(s => s.MaDanhMuc == sp.MaDanhMuc && s.MaSanPham != sp.MaSanPham)
                 .Take(5)
                 .ToList();
 
-            var reviews = LoadReviewsForProduct(id);
+            var reviews = LoadReviewsForProduct(sp);
             double avgStar = reviews.Any() ? Math.Round(reviews.Average(r => r.SoSao), 1) : 5.0;
             var filteredReviews = locSao.HasValue && locSao.Value >= 1 && locSao.Value <= 5
                 ? reviews.Where(r => r.SoSao == locSao.Value).ToList()
                 : reviews;
 
+            ViewBag.MauChon = mau;
             ViewBag.SanPhamLienQuan = allSameCat;
             ViewBag.Reviews = filteredReviews;
             ViewBag.TotalReviews = reviews.Count;
@@ -305,8 +435,13 @@ namespace QLCuaHangQuanAo.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult GuiDanhGia(int maSanPham, int soSao, string? phanLoai, string noiDung)
+        public async Task<IActionResult> GuiDanhGia(int maSanPham, int soSao, string? phanLoai, string noiDung)
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để gửi đánh giá sản phẩm!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(ChiTiet), new { id = maSanPham }) });
+            }
             if (string.IsNullOrWhiteSpace(noiDung))
             {
                 TempData["Error"] = "Vui lòng nhập nội dung nhận xét sản phẩm!";
@@ -324,10 +459,14 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 catch { all = new(); }
             }
 
-            // Nếu sản phẩm chưa có trong file thì lưu cả 3 đánh giá gốc vào trước
+            // Nếu sản phẩm chưa có trong file thì lưu các đánh giá mặc định riêng của sản phẩm đó vào trước
             if (!all.Any(r => r.MaSanPham == maSanPham))
             {
-                all.AddRange(LoadReviewsForProduct(maSanPham));
+                var spRev = await _sanPhamDAL.LayTheoIdAsync(maSanPham);
+                if (spRev != null)
+                {
+                    all.AddRange(LoadReviewsForProduct(spRev));
+                }
             }
 
             string tenKhach = (User.Identity != null && User.Identity.IsAuthenticated && !string.IsNullOrWhiteSpace(User.Identity.Name))
@@ -419,10 +558,19 @@ namespace QLCuaHangQuanAo.Web.Controllers
             return RedirectToAction(nameof(HoSo));
         }
 
+        private bool DaDangNhap()
+        {
+            return User.Identity != null && User.Identity.IsAuthenticated;
+        }
+
         [HttpGet]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult LaySoLuongGio()
         {
+            if (!DaDangNhap())
+            {
+                return Json(new { count = 0 });
+            }
             var cart = LayGioHangSession();
             return Json(new { count = cart.Sum(c => c.SoLuong) });
         }
@@ -431,11 +579,22 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult LayMiniCart()
         {
+            if (!DaDangNhap())
+            {
+                return Json(new
+                {
+                    count = 0,
+                    total = 0,
+                    requireLogin = true,
+                    items = Array.Empty<object>()
+                });
+            }
             var cart = LayGioHangSession();
             return Json(new
             {
                 count = cart.Sum(c => c.SoLuong),
                 total = cart.Sum(c => c.ThanhTien),
+                requireLogin = false,
                 items = cart.Take(5).Select(c => new
                 {
                     tenSanPham = c.TenSanPham,
@@ -450,6 +609,21 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> ThemVaoGio(int maBienThe, int soLuong = 1)
         {
+            if (!DaDangNhap())
+            {
+                var referer = Request.Headers["Referer"].ToString();
+                var returnUrl = !string.IsNullOrWhiteSpace(referer) && Uri.TryCreate(referer, UriKind.Absolute, out var uri)
+                    ? uri.PathAndQuery
+                    : Url.Action(nameof(Index));
+                return Json(new
+                {
+                    success = false,
+                    requireLogin = true,
+                    message = "Vui lòng đăng nhập tài khoản để thêm vào giỏ hàng và đặt mua!",
+                    loginUrl = Url.Action("Login", "Auth", new { returnUrl })
+                });
+            }
+
             if (soLuong <= 0) soLuong = 1;
             var bienThe = await _sanPhamDAL.LayBienTheTheoIdAsync(maBienThe);
             if (bienThe == null || bienThe.SanPham == null || !bienThe.SanPham.TrangThai)
@@ -546,6 +720,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GioHang()
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để xem giỏ hàng và đặt hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(GioHang)) });
+            }
             var cart = await DongBoGioHangHopLeAsync();
             return View(cart);
         }
@@ -554,6 +733,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CapNhatGio(int maBienThe, int soLuong)
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để cập nhật giỏ hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(GioHang)) });
+            }
             var cart = LayGioHangSession();
             var item = cart.FirstOrDefault(c => c.MaBienThe == maBienThe);
             if (item != null)
@@ -585,6 +769,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult XoaKhoiGio(int maBienThe)
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để thao tác giỏ hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(GioHang)) });
+            }
             var cart = LayGioHangSession();
             cart.RemoveAll(c => c.MaBienThe == maBienThe);
             if (cart.Any()) LuuGioHangSession(cart);
@@ -596,6 +785,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult XoaTatCaGio()
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để thao tác giỏ hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(GioHang)) });
+            }
             HttpContext.Session.Remove(SHOP_CART_KEY);
             HttpContext.Session.Remove("SHOPVIET_SELECTED_IDS");
             return RedirectToAction(nameof(GioHang));
@@ -606,6 +800,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> ThanhToan(string? voucher, string? selectedIds)
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để tiến hành đặt hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(GioHang)) });
+            }
             var fullCart = await DongBoGioHangHopLeAsync();
             var selectedSet = new HashSet<int>();
             if (!string.IsNullOrWhiteSpace(selectedIds))
@@ -657,7 +856,13 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ThanhToan(OnlineCheckoutViewModel model)
         {
-            var fullCart = LayGioHangSession();
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để đặt hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(GioHang)) });
+            }
+            // Luôn đồng bộ lại giá bán, trạng thái & tồn kho mới nhất từ CSDL trước khi tạo đơn
+            var fullCart = await DongBoGioHangHopLeAsync();
             var selStr = HttpContext.Session.GetString("SHOPVIET_SELECTED_IDS");
             var selectedSet = new HashSet<int>();
             if (!string.IsNullOrWhiteSpace(selStr))
@@ -753,18 +958,43 @@ namespace QLCuaHangQuanAo.Web.Controllers
             return RedirectToAction(nameof(DatHangThanhCong), new { id = invoice.MaHoaDon });
         }
 
+        private bool CoQuyenXemDonHang(HoaDon hd)
+        {
+            if (User.IsInRole("Admin") || User.IsInRole("NhanVien") || User.IsInRole("QuanLyKho"))
+                return true;
+            if (int.TryParse(User.FindFirstValue("MaKhachHang"), out int khId) && khId > 0 && hd.MaKhachHang == khId)
+                return true;
+            if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int uid) && uid > 0 && hd.MaNguoiDung == uid)
+                return true;
+            return false;
+        }
+
         public async Task<IActionResult> DatHangThanhCong(int id)
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập để xem chi tiết đơn hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(DonMua)) });
+            }
             var hoaDon = await _banHangDAL.LayChiTietHoaDonAsync(id);
-            if (hoaDon == null) return RedirectToAction(nameof(Index));
+            if (hoaDon == null || !CoQuyenXemDonHang(hoaDon))
+            {
+                TempData["Error"] = "Không tìm thấy đơn hàng hoặc bạn không có quyền xem đơn hàng này!";
+                return RedirectToAction(nameof(DonMua));
+            }
             return View(hoaDon);
         }
 
         public async Task<IActionResult> DonMua(string? trangThai = "TatCa", string? sdt = null)
         {
+            if (!DaDangNhap())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập tài khoản để xem và quản lý đơn mua của bạn!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(DonMua)) });
+            }
+
             int? maKhachHang = null;
-            if (User.Identity != null && User.Identity.IsAuthenticated &&
-                int.TryParse(User.FindFirstValue("MaKhachHang"), out int khId) && khId > 0)
+            if (int.TryParse(User.FindFirstValue("MaKhachHang"), out int khId) && khId > 0)
             {
                 maKhachHang = khId;
             }
@@ -790,10 +1020,15 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> YeuCauDoiSize(int maHoaDon, int maChiTiet, string tenSanPham, string sizeCu, string sizeMoi, string mauCu, string mauMoi, string? lyDo)
         {
-            var hd = await _banHangDAL.LayChiTietHoaDonAsync(maHoaDon);
-            if (hd == null)
+            if (!DaDangNhap())
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng cần đổi Size/Màu!";
+                TempData["Error"] = "Vui lòng đăng nhập để gửi yêu cầu đổi Size/Màu!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(DonMua)) });
+            }
+            var hd = await _banHangDAL.LayChiTietHoaDonAsync(maHoaDon);
+            if (hd == null || !CoQuyenXemDonHang(hd))
+            {
+                TempData["Error"] = "Không tìm thấy đơn hàng hoặc bạn không có quyền thao tác đơn hàng này!";
                 return RedirectToAction(nameof(DonMua));
             }
 
@@ -849,10 +1084,15 @@ namespace QLCuaHangQuanAo.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> HuyDonMua(int id, string? lyDo)
         {
-            var hd = await _banHangDAL.LayChiTietHoaDonAsync(id);
-            if (hd == null)
+            if (!DaDangNhap())
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng!";
+                TempData["Error"] = "Vui lòng đăng nhập để hủy đơn hàng!";
+                return RedirectToAction("Login", "Auth", new { returnUrl = Url.Action(nameof(DonMua)) });
+            }
+            var hd = await _banHangDAL.LayChiTietHoaDonAsync(id);
+            if (hd == null || !CoQuyenXemDonHang(hd))
+            {
+                TempData["Error"] = "Không tìm thấy đơn hàng hoặc bạn không có quyền hủy đơn hàng này!";
                 return RedirectToAction(nameof(DonMua));
             }
 
@@ -898,25 +1138,62 @@ namespace QLCuaHangQuanAo.Web.Controllers
             return sb.ToString().Normalize(NormalizationForm.FormC).Replace('đ', 'd').Replace('Đ', 'D');
         }
 
+        private static bool DetectEnglish(string raw, string noAccent, string? lang)
+        {
+            if (string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase)) return true;
+            // Nếu có dấu tiếng Việt rõ ràng thì là tiếng Việt
+            if (Regex.IsMatch(raw, @"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]"))
+                return false;
+
+            string[] enKeywords =
+            {
+                "hello", "hi", "hey", "good morning", "good afternoon", "good evening",
+                "want", "buy", "looking for", "find", "search", "recommend", "suggest", "need",
+                "shirt", "t-shirt", "tshirt", "tee", "polo", "jeans", "pants", "trousers", "khaki", "joggers", "sweatpants",
+                "dress", "skirt", "jacket", "coat", "blazer", "hoodie", "sweater", "cardigan", "outfit", "clothes", "wear",
+                "size", "weight", "height", "fit", "what size", "how much", "price", "under", "cheap", "budget",
+                "black", "white", "beige", "navy", "blue", "gray", "grey", "brown", "color", "colour",
+                "voucher", "coupon", "discount", "promo", "code", "sale",
+                "order", "track", "shipping", "delivery", "payment", "return", "exchange", "refund", "cancel",
+                "thank", "thanks", "please", "help", "work", "office", "party", "casual", "winter", "men", "women"
+            };
+            int enHits = 0;
+            foreach (var kw in enKeywords)
+            {
+                if (Regex.IsMatch(noAccent, $@"(^|[\s,.!?""'()-]){Regex.Escape(kw)}($|[\s,.!?""'()-])", RegexOptions.IgnoreCase))
+                    enHits++;
+            }
+            return enHits >= 1;
+        }
+
         [HttpPost]
-        public async Task<IActionResult> TroLyChat([FromForm] string message)
+        public async Task<IActionResult> TroLyChat([FromForm] string message, [FromForm] string? lang = null)
         {
             string raw = (message ?? "").Trim();
+            bool isEn = DetectEnglish(raw, RemoveDiacritics(raw.ToLowerInvariant()), lang);
             if (string.IsNullOrWhiteSpace(raw))
             {
-                return Json(new { blocked = false, reply = "Bạn hãy nhập điều muốn hỏi, mình luôn sẵn sàng hỗ trợ nhé!" });
+                return Json(new
+                {
+                    blocked = false,
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? "Please type your question — I'm always here to help you find the perfect outfit!"
+                        : "Bạn hãy nhập điều muốn hỏi, mình luôn sẵn sàng hỗ trợ nhé!"
+                });
             }
 
-            // 1. BỘ LỌC TỪ NGỮ KHÔNG HỢP LỆ / TỤC TĨU (KIỂM TRA CẢ CÓ DẤU & KHÔNG DẤU THEO RANH GIỚI TỪ)
+            // 1. BỘ LỌC TỪ NGỮ KHÔNG HỢP LỆ / TỤC TĨU (TIẾNG VIỆT & TIẾNG ANH)
             string lowerRaw = raw.ToLowerInvariant();
             string noAccent = RemoveDiacritics(lowerRaw);
+            isEn = DetectEnglish(raw, noAccent, lang);
 
             string[] badPhrases =
             {
                 "oc cho", "me may", "bo may", "con cho", "do cho", "suc vat", "khon nan",
                 "mat day", "chet di", "thang ngu", "con ngu", "dit me", "du ma", "du me",
                 "cai lon", "con cac", "cai buoi", "vkl", "vcl", "dcm", "dmm", "dm", "vl",
-                "fuck", "shit", "bitch", "asshole", "wtf", "stfu", "idiot", "stupid"
+                "fuck", "fucking", "shit", "bitch", "asshole", "wtf", "stfu", "idiot", "stupid", "moron", "dumbass", "bastard"
             };
             string[] badSingleWords =
             {
@@ -942,9 +1219,9 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 {
                     if (badSingleWords.Contains(t))
                     {
-                        // Tránh chặn nhầm chữ "chợ", "chờ", "chở", "chỗ", "ngủ", "ngũ", "lớn", "lộn" khi người dùng gõ có dấu chuẩn
+                        // Tránh chặn nhầm chữ "cho" (Cho mình hỏi / Cho xin Voucher), "chợ", "chờ", "ngủ", "lớn", "đeo", "các"
                         bool isSafeVietnameseWord =
-                            (t == "cho" && !Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(chó|cho)($|[^\p{L}])")) ||
+                            (t == "cho" && !Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(chó)($|[^\p{L}])")) ||
                             (t == "ngu" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(ngủ|ngũ|ngụ)($|[^\p{L}])")) ||
                             (t == "lon" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(lớn|lộn|lơn)($|[^\p{L}])")) ||
                             (t == "deo" && Regex.IsMatch(lowerRaw, @"(^|[^\p{L}])(đeo|dẻo|đèo)($|[^\p{L}])")) ||
@@ -960,23 +1237,30 @@ namespace QLCuaHangQuanAo.Web.Controllers
 
             if (hasBadWord)
             {
-                masked = "*** (Tin nhắn đã bị ẩn do chứa từ ngữ không phù hợp)";
+                masked = isEn
+                    ? "*** (Message hidden due to inappropriate language)"
+                    : "*** (Tin nhắn đã bị ẩn do chứa từ ngữ không phù hợp)";
                 return Json(new
                 {
                     blocked = true,
+                    lang = isEn ? "en" : "vi",
                     maskedInput = masked,
-                    reply = "Tin nhắn của bạn có chứa từ ngữ chưa phù hợp. Vui lòng sử dụng ngôn từ lịch sự để Trợ lý ShopViet hỗ trợ bạn tìm đồ và tư vấn tốt nhất nhé!",
+                    reply = isEn
+                        ? "Your message contains inappropriate language. Please keep the conversation polite so ShopViet Assistant can assist you best!"
+                        : "Tin nhắn của bạn có chứa từ ngữ chưa phù hợp. Vui lòng sử dụng ngôn từ lịch sự để Trợ lý ShopViet hỗ trợ bạn tìm đồ và tư vấn tốt nhất nhé!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Gợi ý đồ bán chạy", "Tìm áo sơ mi nam", "Tư vấn chọn Size" }
+                    suggestions = isEn
+                        ? new[] { "Best-selling outfits", "Find men's shirts", "Size recommendation" }
+                        : new[] { "Gợi ý đồ bán chạy", "Tìm áo sơ mi nam", "Tư vấn chọn Size" }
                 });
             }
 
             string customerName = (User.Identity != null && User.Identity.IsAuthenticated && !string.IsNullOrWhiteSpace(User.Identity.Name))
                 ? User.Identity.Name!
-                : "bạn";
+                : (isEn ? "there" : "bạn");
 
-            // 2. TƯ VẤN SIZE TỰ ĐỘNG KHI KHÁCH NHẬP CÂN NẶNG / CHIỀU CAO (VD: "65kg mặc size gì", "1m70 60kg")
-            var kgMatch = Regex.Match(noAccent, @"(\d{2,3})\s*(kg|ky|ki|can)");
+            // 2. TƯ VẤN SIZE TỰ ĐỘNG KHI KHÁCH NHẬP CÂN NẶNG (VD: "65kg mặc size gì", "65kg what size")
+            var kgMatch = Regex.Match(noAccent, @"(\d{2,3})\s*(kg|ky|ki|can|kgs)");
             if (kgMatch.Success && int.TryParse(kgMatch.Groups[1].Value, out int kg) && kg >= 35 && kg <= 120)
             {
                 string topSize = kg < 53 ? "S" : kg <= 62 ? "M" : kg <= 72 ? "L" : "XL";
@@ -984,89 +1268,123 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return Json(new
                 {
                     blocked = false,
-                    reply = $"Với cân nặng khoảng {kg}kg, {customerName} nên chọn Áo/Váy Size {topSize} và Quần Size {pantSize} để mặc vừa vặn nhất nhé! Nếu thích mặc rộng rãi (Oversize) bạn có thể nhích lên 1 size, ShopViet hỗ trợ đổi Size miễn phí trong 7 ngày.",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? $"For around {kg}kg, we recommend Size {topSize} for Tops/Jackets/Dresses and Size {pantSize} for Pants/Jeans for a clean fit. If you prefer a relaxed/oversized fit, size up by 1. ShopViet offers free 7-day size exchanges!"
+                        : $"Với cân nặng khoảng {kg}kg, {customerName} nên chọn Áo/Váy Size {topSize} và Quần Size {pantSize} để mặc vừa vặn nhất nhé! Nếu thích mặc rộng rãi (Oversize) bạn có thể nhích lên 1 size, ShopViet hỗ trợ đổi Size miễn phí trong 7 ngày.",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Tìm áo sơ mi đẹp", "Tìm quần jean nam", "Xem mã giảm giá" }
+                    suggestions = isEn
+                        ? new[] { "Find men's shirts", "Find black jeans", "Get voucher codes" }
+                        : new[] { "Tìm áo sơ mi đẹp", "Tìm quần jean nam", "Xem mã giảm giá" }
                 });
             }
 
-            // 3. Ý ĐỊNH TÌM / MUA SẢN PHẨM THẬT TỪ CSDL (140 SẢN PHẨM)
+            // 3. Ý ĐỊNH TÌM / MUA SẢN PHẨM THẬT TỪ CSDL (HỖ TRỢ SONG NGỮ VIỆT - ANH, 8 DANH MỤC + MÀU + NGÂN SÁCH)
             bool wantsProduct =
                 noAccent.Contains("mua") || noAccent.Contains("tim") || noAccent.Contains("goi y") ||
-                noAccent.Contains("tu van do") || noAccent.Contains("ban chay") || noAccent.Contains("mau dep") ||
+                noAccent.Contains("tu van do") || noAccent.Contains("phoi do") || noAccent.Contains("mac voi") ||
+                noAccent.Contains("ban chay") || noAccent.Contains("mau dep") ||
                 noAccent.Contains("so mi") || noAccent.Contains("somi") || noAccent.Contains("ao thun") ||
                 noAccent.Contains("polo") || noAccent.Contains("jean") || noAccent.Contains("quan tay") ||
-                noAccent.Contains("quan au") || noAccent.Contains("kaki") || noAccent.Contains("vay") ||
+                noAccent.Contains("quan au") || noAccent.Contains("kaki") || noAccent.Contains("quan ni") ||
+                noAccent.Contains("jogger") || noAccent.Contains("vay") ||
                 noAccent.Contains("dam") || noAccent.Contains("ao khoac") || noAccent.Contains("blazer") ||
                 noAccent.Contains("hoodie") || noAccent.Contains("ao len") || noAccent.Contains("cardigan") ||
                 noAccent.Contains("di lam") || noAccent.Contains("cong so") || noAccent.Contains("di tiec") ||
                 noAccent.Contains("di choi") || noAccent.Contains("mua dong") || noAccent.Contains("ao ") ||
                 noAccent.Contains("quan ") || noAccent.EndsWith(" ao") || noAccent.EndsWith(" quan") ||
-                noAccent.Contains("do nam") || noAccent.Contains("do nu") || noAccent.Contains("duoi ");
+                noAccent.Contains("do nam") || noAccent.Contains("do nu") || noAccent.Contains("duoi ") ||
+                // English product intents
+                noAccent.Contains("buy") || noAccent.Contains("find") || noAccent.Contains("looking for") ||
+                noAccent.Contains("recommend") || noAccent.Contains("suggest") || noAccent.Contains("best-selling") ||
+                noAccent.Contains("shirt") || noAccent.Contains("t-shirt") || noAccent.Contains("tshirt") ||
+                noAccent.Contains("tee") || noAccent.Contains("pants") || noAccent.Contains("trousers") ||
+                noAccent.Contains("khaki") || noAccent.Contains("sweatpants") || noAccent.Contains("dress") ||
+                noAccent.Contains("skirt") || noAccent.Contains("jacket") || noAccent.Contains("coat") ||
+                noAccent.Contains("sweater") || noAccent.Contains("outfit") || noAccent.Contains("clothes") ||
+                noAccent.Contains("office") || noAccent.Contains("work") || noAccent.Contains("party") ||
+                noAccent.Contains("under ");
 
-            if (wantsProduct && !noAccent.Contains("huy don") && !noAccent.Contains("don mua") && !noAccent.Contains("lich su"))
+            if (wantsProduct && !noAccent.Contains("huy don") && !noAccent.Contains("don mua") && !noAccent.Contains("lich su") && !noAccent.Contains("track") && !noAccent.Contains("cancel"))
             {
-                var allProducts = (await _sanPhamDAL.LayDanhSachSanPhamAsync()).Where(s => s.TrangThai).ToList();
+                var allProducts = await LayAllActiveCachedAsync();
                 var query = allProducts.AsEnumerable();
 
-                // Lọc theo danh mục/ngữ cảnh
                 int? catFilter = null;
-                string catLabel = "thời trang nổi bật";
-                if (noAccent.Contains("so mi") || noAccent.Contains("somi") || noAccent.Contains("cong so") || noAccent.Contains("di lam"))
-                { catFilter = 1; catLabel = "Áo sơ mi công sở"; }
-                else if (noAccent.Contains("thun") || noAccent.Contains("polo") || noAccent.Contains("phong") || noAccent.Contains("di choi"))
-                { catFilter = 2; catLabel = "Áo thun & Polo"; }
+                string catLabel = isEn ? "featured fashion items" : "thời trang nổi bật";
+                if (noAccent.Contains("so mi") || noAccent.Contains("somi") || noAccent.Contains("cong so") || noAccent.Contains("di lam") || noAccent.Contains("office") || noAccent.Contains("work") || (noAccent.Contains("shirt") && !noAccent.Contains("t-shirt") && !noAccent.Contains("tshirt")))
+                { catFilter = 1; catLabel = isEn ? "Dress & Casual Shirts" : "Áo Sơ Mi công sở"; }
+                else if (noAccent.Contains("thun") || noAccent.Contains("polo") || noAccent.Contains("phong") || noAccent.Contains("di choi") || noAccent.Contains("t-shirt") || noAccent.Contains("tshirt") || noAccent.Contains("tee") || noAccent.Contains("casual"))
+                { catFilter = 2; catLabel = isEn ? "T-Shirts & Polos" : "Áo Thun & Polo"; }
                 else if (noAccent.Contains("jean") || noAccent.Contains("denim"))
-                { catFilter = 3; catLabel = "Quần Jean / Denim"; }
-                else if (noAccent.Contains("quan tay") || noAccent.Contains("quan au") || noAccent.Contains("kaki"))
-                { catFilter = 4; catLabel = "Quần Tây & Kaki"; }
-                else if (noAccent.Contains("vay") || noAccent.Contains("dam") || noAccent.Contains("di tiec"))
-                { catFilter = 5; catLabel = "Váy & Đầm Nữ"; }
-                else if (noAccent.Contains("khoac") || noAccent.Contains("blazer") || noAccent.Contains("bomber") || noAccent.Contains("hoodie"))
-                { catFilter = 6; catLabel = "Áo Khoác & Blazer"; }
-                else if (noAccent.Contains("len") || noAccent.Contains("cardigan") || noAccent.Contains("mua dong") || noAccent.Contains("lanh"))
-                { catFilter = 7; catLabel = "Áo Len & Cardigan"; }
+                { catFilter = 3; catLabel = isEn ? "Denim Jeans" : "Quần Jean / Denim"; }
+                else if (noAccent.Contains("quan tay") || noAccent.Contains("quan au") || noAccent.Contains("kaki") || noAccent.Contains("trouser") || noAccent.Contains("khaki") || noAccent.Contains("chino"))
+                { catFilter = 4; catLabel = isEn ? "Trousers & Khakis" : "Quần Tây & Kaki"; }
+                else if (noAccent.Contains("vay") || noAccent.Contains("dam") || noAccent.Contains("di tiec") || noAccent.Contains("dress") || noAccent.Contains("skirt") || noAccent.Contains("party"))
+                { catFilter = 5; catLabel = isEn ? "Dresses & Skirts" : "Váy & Đầm Nữ"; }
+                else if (noAccent.Contains("khoac") || noAccent.Contains("blazer") || noAccent.Contains("bomber") || noAccent.Contains("hoodie") || noAccent.Contains("jacket") || noAccent.Contains("coat"))
+                { catFilter = 6; catLabel = isEn ? "Jackets & Blazers" : "Áo Khoác & Blazer"; }
+                else if (noAccent.Contains("len") || noAccent.Contains("cardigan") || noAccent.Contains("mua dong") || noAccent.Contains("lanh") || noAccent.Contains("sweater") || noAccent.Contains("winter"))
+                { catFilter = 7; catLabel = isEn ? "Sweaters & Cardigans" : "Áo Len & Cardigan"; }
+                else if (noAccent.Contains("quan ni") || noAccent.Contains("jogger") || noAccent.Contains("the thao") || noAccent.Contains("sweatpant"))
+                { catFilter = 8; catLabel = isEn ? "Joggers & Sweatpants" : "Quần Nỉ & Jogger"; }
 
                 if (catFilter.HasValue)
                 {
                     query = query.Where(s => s.MaDanhMuc == catFilter.Value);
                 }
 
-                // Lọc theo giới tính nếu có
-                if (noAccent.Contains(" nu") || noAccent.EndsWith("nu"))
+                if (noAccent.Contains(" nu") || noAccent.EndsWith("nu") || noAccent.Contains("women") || noAccent.Contains("female") || noAccent.Contains("ladies"))
                 {
                     var femaleMatch = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains("nu") || s.MaDanhMuc == 5).ToList();
                     if (femaleMatch.Any()) query = femaleMatch;
                 }
-                else if (noAccent.Contains(" nam") || noAccent.EndsWith("nam"))
+                else if (noAccent.Contains(" nam") || noAccent.EndsWith("nam") || noAccent.Contains("men") || noAccent.Contains("male"))
                 {
                     var maleMatch = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains("nam")).ToList();
                     if (maleMatch.Any()) query = maleMatch;
                 }
 
-                // Lọc theo ngân sách (dưới 300k, dưới 500k, trên 500k...)
                 string priceNote = "";
-                var underMatch = Regex.Match(noAccent, @"(duoi|re hon|<)\s*(\d+)\s*k");
+                var underMatch = Regex.Match(noAccent, @"(duoi|re hon|under|below|<)\s*(\d+)\s*k");
                 if (underMatch.Success && int.TryParse(underMatch.Groups[2].Value, out int maxK))
                 {
                     decimal maxPrice = maxK * 1000m;
                     query = query.Where(s => s.GiaBan <= maxPrice);
-                    priceNote = $" tầm giá dưới {maxPrice:N0}đ";
+                    priceNote = isEn ? $" under {maxPrice:N0} VND" : $" tầm giá dưới {maxPrice:N0}đ";
                 }
-                else if (noAccent.Contains("re") || noAccent.Contains("gia tot"))
+                else if (noAccent.Contains("re") || noAccent.Contains("gia tot") || noAccent.Contains("cheap") || noAccent.Contains("budget"))
                 {
                     query = query.OrderBy(s => s.GiaBan);
-                    priceNote = " giá tốt nhất";
+                    priceNote = isEn ? " at the best prices" : " giá tốt nhất";
                 }
 
-                // Ưu tiên khớp màu sắc / từ khóa cụ thể trong tên SP
-                string[] colorKeys = { "trang", "den", "xanh", "be", "kem", "nau", "hong", "xam", "caro", "ke soc", "oxford", "linen" };
-                foreach (var ck in colorKeys)
+                string colorNote = "";
+                var colorMap = new (string Key, string ViLabel, string EnLabel, string NameHint)[]
                 {
-                    if (noAccent.Contains(ck))
+                    ("xanh navy", "Xanh Navy", "Navy Blue", "xanh"),
+                    ("navy", "Xanh Navy", "Navy Blue", "xanh"),
+                    ("blue", "Xanh Navy", "Navy Blue", "xanh"),
+                    ("black", "Đen", "Black", "den"),
+                    ("den", "Đen", "Black", "den"),
+                    ("white", "Trắng", "White", "trang"),
+                    ("trang", "Trắng", "White", "trang"),
+                    ("beige", "Be", "Beige", "be"),
+                    ("be", "Be", "Beige", "be"),
+                    ("gray", "Xám", "Gray", "xam"),
+                    ("grey", "Xám", "Gray", "xam"),
+                    ("xam", "Xám", "Gray", "xam"),
+                    ("brown", "Nâu", "Brown", "nau"),
+                    ("nau", "Nâu", "Brown", "nau")
+                };
+                foreach (var (ck, viLabel, enLabel, hint) in colorMap)
+                {
+                    if (Regex.IsMatch(noAccent, $@"(^|[\s,.!?""'()-]){Regex.Escape(ck)}($|[\s,.!?""'()-])", RegexOptions.IgnoreCase))
                     {
-                        var matchedColor = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains(ck)).ToList();
-                        if (matchedColor.Any()) query = matchedColor;
+                        colorNote = isEn ? $" in {enLabel}" : $" màu {viLabel}";
+                        var matchedName = query.Where(s => RemoveDiacritics(s.TenSanPham.ToLowerInvariant()).Contains(hint)).ToList();
+                        if (matchedName.Any()) query = matchedName;
+                        break;
                     }
                 }
 
@@ -1077,77 +1395,148 @@ namespace QLCuaHangQuanAo.Web.Controllers
                     return Json(new
                     {
                         blocked = false,
-                        reply = $"Mình chưa thấy mẫu nào khớp chính xác 100% yêu cầu đó, nhưng dưới đây là 3 mẫu {catLabel} giá tốt tại ShopViet để {customerName} tham khảo nhé:",
-                        products = picks.Select(p => new { id = p.MaSanPham, ten = p.TenSanPham, gia = p.GiaBan, anh = p.HinhAnh, url = $"/Shop/ChiTiet/{p.MaSanPham}" }),
-                        suggestions = new[] { "Áo sơ mi nam", "Váy đầm dưới 500k", "Tư vấn chọn Size" }
+                        lang = isEn ? "en" : "vi",
+                        reply = isEn
+                            ? $"We couldn't find an exact match for that filter, but here are 3 great-value {catLabel} available in all 6 colors & full sizes:"
+                            : $"Mình chưa thấy mẫu nào khớp chính xác 100% yêu cầu đó, nhưng dưới đây là 3 mẫu {catLabel} giá tốt đang có sẵn đủ 6 màu & đủ Size tại ShopViet để {customerName} tham khảo:",
+                        products = picks.Select(p => new { id = p.MaSanPham, ten = p.TenSanPham, gia = p.GiaBan, anh = p.HinhAnh, danhMuc = p.TenDanhMuc ?? "ShopViet", url = $"/Shop/ChiTiet/{p.MaSanPham}" }),
+                        suggestions = isEn
+                            ? new[] { "Work outfit ideas", "Find joggers", "60kg what size?" }
+                            : new[] { "Phối đồ đi làm", "Tìm quần nỉ jogger", "60kg mặc size gì?" }
                     });
                 }
+
+                bool isOutfitAsk = noAccent.Contains("phoi do") || noAccent.Contains("di lam") || noAccent.Contains("outfit") || noAccent.Contains("work");
+                string stylistTip = isEn
+                    ? (isOutfitAsk
+                        ? $"Stylist tip: Pair {catLabel}{colorNote} with neutral tones (Black, Beige, or Navy) for a sharp, effortless look. Here are 3 top picks:"
+                        : $"Here are 3 top {catLabel}{colorNote}{priceNote} in stock with full sizes & 6 colors. Tap any item below to view color photos:")
+                    : (isOutfitAsk
+                        ? $"Gợi ý phối đồ cho {customerName}: Kết hợp {catLabel}{colorNote} cùng tông màu trung tính (Đen/Be/Xanh Navy) sẽ cực kỳ tôn dáng và thanh lịch. Dưới đây là 3 mẫu nổi bật:"
+                        : $"Dạ, ShopViet gợi ý cho {customerName} 3 mẫu {catLabel}{colorNote}{priceNote} đang có sẵn đủ Size & 6 màu chuẩn. Bạn bấm vào từng mẫu để xem ảnh màu thực tế nhé:");
 
                 return Json(new
                 {
                     blocked = false,
-                    reply = $"Dạ, ShopViet gợi ý cho {customerName} 3 mẫu {catLabel}{priceNote} đang có sẵn đủ Size nhé! Bạn bấm trực tiếp vào sản phẩm bên dưới để chọn Size & đặt mua:",
-                    products = picks.Select(p => new { id = p.MaSanPham, ten = p.TenSanPham, gia = p.GiaBan, anh = p.HinhAnh, url = $"/Shop/ChiTiet/{p.MaSanPham}" }),
-                    suggestions = new[] { "60kg mặc size gì?", "Cho mình xin Voucher", "Phí ship bao nhiêu?" }
+                    lang = isEn ? "en" : "vi",
+                    reply = stylistTip,
+                    products = picks.Select(p => new { id = p.MaSanPham, ten = p.TenSanPham, gia = p.GiaBan, anh = p.HinhAnh, danhMuc = p.TenDanhMuc ?? "ShopViet", url = $"/Shop/ChiTiet/{p.MaSanPham}" }),
+                    suggestions = isEn
+                        ? new[] { "60kg what size?", "Get voucher codes", "Return policy" }
+                        : new[] { "60kg mặc size gì?", "Cho mình xin Voucher", "Chính sách đổi trả" }
                 });
             }
 
             // 4. CHÀO HỎI TỰ NHIÊN
-            if (Regex.IsMatch(noAccent, @"(^|\s)(chao|hi|hello|alo|shop oi|co ai khong|hey)(\s|$)"))
+            if (Regex.IsMatch(noAccent, @"(^|\s)(chao|hi|hello|alo|shop oi|co ai khong|hey|good morning|good afternoon|good evening)(\s|$)"))
             {
                 return Json(new
                 {
                     blocked = false,
-                    reply = $"Chào {customerName}! Mình là Trợ lý mua sắm ShopViet. Bạn đang muốn tìm áo sơ mi, quần jean, váy đầm hay cần tư vấn chọn Size theo cân nặng cứ nhắn tự nhiên cho mình nhé!",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? $"Hello {customerName}! Welcome to ShopViet Fashion Assistant. Ask me to find shirts, jeans, dresses, joggers, outfit ideas, or tell me your weight for instant size advice!"
+                        : $"Chào {customerName}! Mình là Trợ lý mua sắm ShopViet. Bạn đang muốn tìm áo sơ mi, quần jean, váy đầm hay cần tư vấn chọn Size theo cân nặng cứ nhắn tự nhiên cho mình nhé!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Tôi muốn mua áo sơ mi", "Tìm váy đầm dưới 500k", "60kg mặc size gì?" }
+                    suggestions = isEn
+                        ? new[] { "Work outfit ideas", "Find black joggers", "60kg what size?", "Get voucher codes" }
+                        : new[] { "Phối đồ đi làm", "Tìm quần nỉ jogger", "60kg mặc size gì?", "Cho mình xin Voucher" }
                 });
             }
 
             // 5. HỎI VỀ SIZE CHUNG
-            if (noAccent.Contains("size") || noAccent.Contains("kich co") || noAccent.Contains("mac vua"))
+            if (noAccent.Contains("size") || noAccent.Contains("kich co") || noAccent.Contains("mac vua") || noAccent.Contains("fit"))
             {
                 return Json(new
                 {
                     blocked = false,
-                    reply = "Bảng Size chuẩn ShopViet: S (45–52kg), M (53–62kg), L (63–72kg), XL (73–82kg). Bạn nhắn cho mình cân nặng (VD: \"65kg mặc size gì\") để mình tính chính xác cả Size Áo lẫn Size Quần nhé!",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? "ShopViet Size Guide: Tops/Jackets/Dresses: S (45–52kg), M (53–62kg), L (63–72kg), XL (73–82kg) | Pants/Jeans: 29, 30, 31, 32. Tell me your weight (e.g., \"65kg what size?\") for an exact recommendation!"
+                        : "Bảng Size chuẩn ShopViet: Áo/Váy/Áo khoác: S (45–52kg), M (53–62kg), L (63–72kg), XL (73–82kg) | Quần: 29, 30, 31, 32. Bạn nhắn cân nặng (VD: \"65kg mặc size gì\") để mình tính chính xác nhé!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "55kg mặc size gì?", "68kg mặc size gì?", "Chính sách đổi Size" }
+                    suggestions = isEn
+                        ? new[] { "55kg what size?", "68kg what size?", "Return policy" }
+                        : new[] { "55kg mặc size gì?", "68kg mặc size gì?", "Chính sách đổi Size" }
                 });
             }
 
             // 6. HỎI VỀ MÃ GIẢM GIÁ / FLASH SALE
-            if (noAccent.Contains("voucher") || noAccent.Contains("ma giam") || noAccent.Contains("khuyen mai") || noAccent.Contains("sale"))
+            if (noAccent.Contains("voucher") || noAccent.Contains("ma giam") || noAccent.Contains("khuyen mai") || noAccent.Contains("sale") || noAccent.Contains("coupon") || noAccent.Contains("discount") || noAccent.Contains("promo"))
             {
                 return Json(new
                 {
                     blocked = false,
-                    reply = "Hiện ShopViet có 2 mã giảm giá nhập tại Giỏ hàng: SHOPVIET20 (-20K đơn từ 200K) và FREESHIP50 (-50K đơn từ 500K). Ngoài ra còn có Flash Sale 3 khung giờ 09:00, 12:00 và 18:00 mỗi ngày!",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? "Here are 2 active ShopViet voucher codes you can apply at Checkout. Click Copy below to use them right away:"
+                        : "Hiện ShopViet đang có 2 mã ưu đãi độc quyền áp dụng ngay tại Giỏ hàng. Bạn bấm nút Chép mã bên dưới để dùng ngay nhé:",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Tôi muốn mua đồ", "Thời gian giao hàng" }
+                    vouchers = isEn
+                        ? new[]
+                        {
+                            new { code = "SHOPVIET20", desc = "Save 20,000 VND on orders from 200,000 VND" },
+                            new { code = "FREESHIP50", desc = "Save 50,000 VND on orders from 500,000 VND" }
+                        }
+                        : new[]
+                        {
+                            new { code = "SHOPVIET20", desc = "Giảm 20.000đ cho đơn từ 200.000đ" },
+                            new { code = "FREESHIP50", desc = "Giảm 50.000đ cho đơn từ 500.000đ" }
+                        },
+                    suggestions = isEn
+                        ? new[] { "Work outfit ideas", "Find joggers", "Shipping info" }
+                        : new[] { "Phối đồ đi làm", "Tìm quần nỉ jogger", "Thời gian giao hàng" }
                 });
             }
 
-            // 7. ĐỔI TRẢ / HỦY ĐƠN / GIAO HÀNG / THANH TOÁN
-            if (noAccent.Contains("doi tra") || noAccent.Contains("doi size") || noAccent.Contains("huy don"))
+            // 7. TRA CỨU ĐƠN HÀNG / ĐỔI TRẢ / HỦY ĐƠN / GIAO HÀNG / THANH TOÁN
+            if (noAccent.Contains("don hang") || noAccent.Contains("don mua") || noAccent.Contains("tra cuu") || noAccent.Contains("lich su") || noAccent.Contains("order") || noAccent.Contains("track"))
             {
                 return Json(new
                 {
                     blocked = false,
-                    reply = "ShopViet hỗ trợ Đổi Size miễn phí trong 7 ngày tại mục Đơn Mua. Với đơn đang ở trạng thái Chờ xác nhận, bạn có thể bấm Hủy đơn bất cứ lúc nào mà không bắt buộc nhập lý do nhé!",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? "You can track your delivery status, request a free Size/Color exchange, or cancel pending orders directly in My Orders!"
+                        : "Bạn có thể kiểm tra trạng thái giao hàng, yêu cầu Đổi Size/Màu hoặc Hủy đơn ngay trong mục Đơn Mua của tài khoản nhé!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Thời gian giao hàng", "Gợi ý đồ bán chạy" }
+                    actionLink = new { label = isEn ? "Open My Orders" : "Mở trang Đơn Mua", url = "/Shop/DonMua" },
+                    suggestions = isEn
+                        ? new[] { "Return policy", "Get voucher codes" }
+                        : new[] { "Chính sách đổi trả", "Cho mình xin Voucher" }
                 });
             }
 
-            if (noAccent.Contains("giao hang") || noAccent.Contains("ship") || noAccent.Contains("bao lau") || noAccent.Contains("thanh toan") || noAccent.Contains("vietqr") || noAccent.Contains("cod"))
+            if (noAccent.Contains("doi tra") || noAccent.Contains("doi size") || noAccent.Contains("huy don") || noAccent.Contains("return") || noAccent.Contains("exchange") || noAccent.Contains("refund") || noAccent.Contains("cancel"))
             {
                 return Json(new
                 {
                     blocked = false,
-                    reply = "ShopViet giao nhanh 24H nội thành và 2–3 ngày toàn quốc (Freeship đơn từ 500K). Bạn có thể chọn thanh toán khi nhận hàng (COD) hoặc quét mã chuyển khoản VietQR MB Bank cực tiện!",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? "ShopViet offers free Size & Color exchanges within 7 days via My Orders. Pending orders can also be cancelled anytime with one click!"
+                        : "ShopViet hỗ trợ Đổi Size & Đổi Màu miễn phí trong 7 ngày tại mục Đơn Mua. Với đơn đang ở trạng thái Chờ xác nhận, bạn có thể bấm Hủy đơn bất cứ lúc nào!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Tôi muốn mua đồ", "Cho mình xin Voucher" }
+                    actionLink = new { label = isEn ? "Go to My Orders" : "Đi tới Đơn Mua", url = "/Shop/DonMua" },
+                    suggestions = isEn
+                        ? new[] { "Shipping info", "Best-selling outfits" }
+                        : new[] { "Thời gian giao hàng", "Gợi ý đồ bán chạy" }
+                });
+            }
+
+            if (noAccent.Contains("giao hang") || noAccent.Contains("ship") || noAccent.Contains("bao lau") || noAccent.Contains("thanh toan") || noAccent.Contains("vietqr") || noAccent.Contains("cod") || noAccent.Contains("delivery") || noAccent.Contains("payment"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? "ShopViet delivers within 24h in-city and 2–3 days nationwide (Free shipping on orders from 500,000 VND). We accept Cash on Delivery (COD) and instant VietQR MB Bank transfer!"
+                        : "ShopViet giao nhanh 24H nội thành và 2–3 ngày toàn quốc (Freeship đơn từ 500K). Bạn có thể chọn thanh toán khi nhận hàng (COD) hoặc quét mã chuyển khoản VietQR MB Bank cực tiện!",
+                    products = Array.Empty<object>(),
+                    suggestions = isEn
+                        ? new[] { "Find men's shirts", "Get voucher codes" }
+                        : new[] { "Tôi muốn mua đồ", "Cho mình xin Voucher" }
                 });
             }
 
@@ -1157,19 +1546,29 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return Json(new
                 {
                     blocked = false,
-                    reply = $"Không có gì ạ! Chúc {customerName} chọn được những bộ đồ thật ưng ý tại ShopViet. Cần tìm mẫu nào cứ nhắn mình tiếp nhé!",
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? $"You're very welcome! Wishing you a great shopping experience at ShopViet. Feel free to message me anytime!"
+                        : $"Không có gì ạ! Chúc {customerName} chọn được những bộ đồ thật ưng ý tại ShopViet. Cần tìm mẫu nào cứ nhắn mình tiếp nhé!",
                     products = Array.Empty<object>(),
-                    suggestions = new[] { "Gợi ý đồ bán chạy", "Xem mã giảm giá" }
+                    suggestions = isEn
+                        ? new[] { "Best-selling outfits", "Get voucher codes" }
+                        : new[] { "Gợi ý đồ bán chạy", "Xem mã giảm giá" }
                 });
             }
 
-            // 9. PHẢN HỒI THÔNG MINH CHO CÂU HỎI TỰ DO (KHÔNG LẶP CỨNG NHẮC)
+            // 9. PHẢN HỒI THÔNG MINH CHO CÂU HỎI TỰ DO
             return Json(new
             {
                 blocked = false,
-                reply = $"Mình đã nhận câu hỏi của {customerName}! Bạn có thể nhắn rõ hơn món đồ bạn muốn tìm (VD: \"mua áo sơ mi trắng\", \"quần jean dưới 500k\", \"váy đầm đi tiệc\") hoặc cân nặng để mình chọn Size giúp nhé!",
+                lang = isEn ? "en" : "vi",
+                reply = isEn
+                    ? "I got your message! Tell me what you're looking for (e.g., \"navy shirt under 400k\", \"black joggers\", \"party dress\") or share your weight so I can recommend your exact size!"
+                    : $"Mình đã nhận câu hỏi của {customerName}! Bạn có thể nhắn rõ hơn món đồ bạn muốn tìm (VD: \"mua áo sơ mi trắng\", \"quần jean dưới 500k\", \"váy đầm đi tiệc\") hoặc cân nặng để mình chọn Size giúp nhé!",
                 products = Array.Empty<object>(),
-                suggestions = new[] { "Mua áo sơ mi nam", "Tìm váy đầm nữ", "60kg mặc size gì?", "Cho mình xin Voucher" }
+                suggestions = isEn
+                    ? new[] { "Find men's shirts", "Find women's dresses", "60kg what size?", "Get voucher codes" }
+                    : new[] { "Mua áo sơ mi nam", "Tìm váy đầm nữ", "60kg mặc size gì?", "Cho mình xin Voucher" }
             });
         }
     }

@@ -394,46 +394,286 @@
             line-height: 1.4;
         }
 
-        /* WIDGET CHAT GÓC DƯỚI PHẢI TÔNG NÂU */
+        /* WIDGET CHAT CONCIERGE CAO CẤP GÓC DƯỚI PHẢI */
         .sv-floating-dock {
             position: fixed;
-            right: 16px;
-            bottom: 16px;
+            right: 20px;
+            bottom: 20px;
             z-index: 1060;
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 8px;
+            gap: 12px;
         }
         .sv-chat-trigger {
-            background: var(--sv-primary);
+            background: linear-gradient(135deg, #594638 0%, #3E3026 100%);
             color: #FFFFFF;
-            border: none;
+            border: 1px solid rgba(255,255,255,0.14);
             border-radius: 999px;
-            padding: 9px 18px;
+            padding: 11px 20px;
             font-weight: 600;
-            font-size: 0.85rem;
-            box-shadow: 0 4px 16px rgba(89, 70, 56, 0.28);
+            font-size: 0.86rem;
+            box-shadow: 0 10px 28px rgba(41, 37, 33, 0.28);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 9px;
             cursor: pointer;
-            transition: background 0.15s;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .sv-chat-trigger:hover {
-            background: var(--sv-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(41, 37, 33, 0.34);
+        }
+        .sv-online-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22C55E;
+            display: inline-block;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
+            animation: svPulse 2s infinite;
+        }
+        @@keyframes svPulse {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35); }
+            50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.1); }
         }
         .sv-chat-window {
             display: none;
-            width: 320px;
+            width: 385px;
+            max-width: calc(100vw - 24px);
             background: #FFFFFF;
-            border-radius: 12px;
-            border: 1px solid var(--sv-border);
-            box-shadow: 0 12px 32px rgba(41, 37, 33, 0.14);
+            border-radius: 18px;
+            border: 1px solid #E6DDD2;
+            box-shadow: 0 20px 50px rgba(41, 37, 33, 0.22);
             overflow: hidden;
+            transform-origin: bottom right;
         }
         .sv-chat-window.open {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            animation: svChatIn 0.22s ease-out;
+        }
+        @@keyframes svChatIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .sv-chat-header {
+            background: linear-gradient(135deg, #594638 0%, #3E3026 100%);
+            color: #FFFFFF;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .sv-chat-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.16);
+            border: 1.5px solid rgba(255,255,255,0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .sv-chat-avatar .sv-online-dot {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            border: 1.5px solid #4A392D;
+        }
+        .sv-chat-hdr-btn {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #FFFFFF;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .sv-chat-hdr-btn:hover {
+            background: rgba(255,255,255,0.24);
+        }
+        .sv-chat-body {
+            height: 350px;
+            overflow-y: auto;
+            padding: 14px;
+            background: #FAF8F5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .sv-chat-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .sv-chat-row.user {
+            justify-content: flex-end;
+        }
+        .sv-chat-mini-ava {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #EFE7DC;
+            color: #594638;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+        .sv-chat-bubble {
+            max-width: 82%;
+            padding: 10px 13px;
+            font-size: 0.83rem;
+            line-height: 1.48;
+            word-break: break-word;
+        }
+        .sv-chat-bubble.bot {
+            background: #FFFFFF;
+            color: #292521;
+            border: 1px solid #EAE2D7;
+            border-radius: 16px 16px 16px 4px;
+            box-shadow: 0 2px 8px rgba(41, 37, 33, 0.04);
+        }
+        .sv-chat-bubble.user {
+            background: linear-gradient(135deg, #594638 0%, #48372B 100%);
+            color: #FFFFFF;
+            border-radius: 16px 16px 4px 16px;
+            box-shadow: 0 2px 8px rgba(89, 70, 56, 0.18);
+        }
+        .sv-chat-bubble.blocked {
+            background: #FDF3F2;
+            border: 1px solid #E5B8B3;
+            color: #8C3B32;
+            border-radius: 16px 16px 16px 4px;
+        }
+        .sv-chat-time {
+            font-size: 0.65rem;
+            color: #9A8F84;
+            margin-top: 4px;
+        }
+        .sv-chat-row.user .sv-chat-time {
+            text-align: right;
+            color: rgba(255,255,255,0.72);
+        }
+        .sv-chat-quickbar {
+            padding: 8px 12px;
+            background: #FFFFFF;
+            border-top: 1px solid #F0EAE1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .sv-quick-pill {
+            background: #F6F1EA;
+            color: #594638;
+            border: 1px solid #E5DACB;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.73rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .sv-quick-pill:hover {
+            background: #594638;
+            color: #FFFFFF;
+            border-color: #594638;
+        }
+        .sv-chat-inputbar {
+            padding: 10px 12px;
+            background: #FFFFFF;
+            border-top: 1px solid #EAE2D7;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sv-chat-inputbar input {
+            flex: 1;
+            border: 1px solid #DDD3C5;
+            border-radius: 999px;
+            padding: 8px 15px;
+            font-size: 0.82rem;
+            outline: none;
+            background: #FAF8F5;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .sv-chat-inputbar input:focus {
+            border-color: #594638;
+            background: #FFFFFF;
+        }
+        .sv-chat-send {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #594638;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s, transform 0.15s;
+        }
+        .sv-chat-send:hover {
+            background: #3E3026;
+            transform: scale(1.05);
+        }
+        .sv-typing-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 2px;
+        }
+        .sv-typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #9A8B7A;
+            animation: svBounce 1.2s infinite ease-in-out;
+        }
+        .sv-typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .sv-typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+        @@keyframes svBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+        .sv-chat-prod-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 12px;
+            background: #FAF7F2;
+            border: 1px solid #EAE1D5;
+            text-decoration: none;
+            color: #292521;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .sv-chat-prod-card:hover {
+            border-color: #594638;
+            transform: translateY(-1px);
+            color: #292521;
+        }
+        .sv-chat-voucher {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #FBF7F0;
+            border: 1px dashed #B89B7A;
         }
 
         /* FOOTER TRẮNG SẠCH THANH LỊCH */
@@ -584,18 +824,36 @@
                     </div>
 
                     <div class="sv-minicart-wrap">
-                        <a asp-controller="Shop" asp-action="GioHang" class="sv-hdr-icon" title="Giỏ hàng">
-                            <i class="bi bi-cart3"></i>
-                            <span id="svCartBadge" class="sv-hdr-badge">0</span>
-                        </a>
-                        <div class="sv-minicart-popover">
-                            <div class="small text-muted mb-2">Sản Phẩm Mới Thêm</div>
-                            <div id="svMiniCartItems" class="small text-muted py-2 text-center">Chưa có sản phẩm</div>
-                            <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
-                                <span class="small fw-semibold" id="svMiniCartTotal">0 đ</span>
-                                <a asp-controller="Shop" asp-action="GioHang" class="btn btn-sm btn-sv-primary px-3">Xem Giỏ Hàng</a>
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <a asp-controller="Shop" asp-action="GioHang" class="sv-hdr-icon" title="Giỏ hàng">
+                                <i class="bi bi-cart3"></i>
+                                <span id="svCartBadge" class="sv-hdr-badge">0</span>
+                            </a>
+                            <div class="sv-minicart-popover">
+                                <div class="small text-muted mb-2">Sản Phẩm Mới Thêm</div>
+                                <div id="svMiniCartItems" class="small text-muted py-2 text-center">Chưa có sản phẩm</div>
+                                <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                                    <span class="small fw-semibold" id="svMiniCartTotal">0 đ</span>
+                                    <a asp-controller="Shop" asp-action="GioHang" class="btn btn-sm btn-sv-primary px-3">Xem Giỏ Hàng</a>
+                                </div>
                             </div>
-                        </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="/Shop/GioHang" class="sv-hdr-icon" title="Đăng nhập để xem giỏ hàng">
+                                <i class="bi bi-cart3"></i>
+                                <span id="svCartBadge" class="sv-hdr-badge">0</span>
+                            </a>
+                            <div class="sv-minicart-popover">
+                                <div class="small text-muted py-2 text-center">
+                                    <i class="bi bi-lock-fill me-1"></i>Vui lòng đăng nhập để thêm giỏ hàng và đặt mua sản phẩm.
+                                </div>
+                                <div class="text-center border-top pt-2 mt-2">
+                                    <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="/Shop/GioHang" class="btn btn-sm btn-sv-primary px-4">Đăng Nhập Ngay</a>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -657,31 +915,57 @@
         </div>
     </div>
 
-    <!-- CHAT WIDGET GỌN ĐỒNG BỘ MÀU -->
+    <!-- CHAT CONCIERGE CHUYÊN NGHIỆP -->
     <div class="sv-floating-dock">
         <div id="svChatWindow" class="sv-chat-window">
-            <div class="px-3 py-2 text-white d-flex justify-content-between align-items-center" style="background: var(--sv-primary);">
-                <span class="fw-bold small"><i class="bi bi-chat-dots me-1"></i> Chat với ShopViet</span>
-                <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChatBox()"></button>
-            </div>
-            <div id="svChatMessages" class="p-3 small d-flex flex-column gap-2" style="height: 270px; overflow-y: auto; background: #F5F0E8;">
-                <div class="bg-white border rounded-2 p-2 align-self-start" style="max-width: 88%;">
-                    Xin chào! Mình là <strong>Trợ lý ShopViet</strong>. Bạn muốn tìm mua áo quần gì, cần tính Size theo cân nặng hay hỏi mã giảm giá cứ nhắn tự nhiên nhé!
+            <div class="sv-chat-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="sv-chat-avatar">
+                        <i class="bi bi-stars"></i>
+                        <span class="sv-online-dot"></span>
+                    </div>
+                    <div>
+                        <div id="svChatTitle" class="fw-bold" style="font-size: 0.88rem; line-height: 1.2;">Trợ lý thời trang ShopViet</div>
+                        <div id="svChatSub" style="font-size: 0.7rem; opacity: 0.84;">Đang hoạt động &bull; Tư vấn 24/7</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" id="svChatLangBtn" class="sv-chat-hdr-btn" style="width: auto; padding: 0 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;" title="Switch language VI / EN" onclick="toggleChatLang()">
+                        EN
+                    </button>
+                    <button type="button" class="sv-chat-hdr-btn" title="Làm mới / Reset" onclick="resetChatHistory()">
+                        <i class="bi bi-arrow-clockwise" style="font-size: 0.85rem;"></i>
+                    </button>
+                    <button type="button" class="sv-chat-hdr-btn" title="Đóng / Close" onclick="toggleChatBox()">
+                        <i class="bi bi-x-lg" style="font-size: 0.78rem;"></i>
+                    </button>
                 </div>
             </div>
-            <div id="svChatQuickBar" class="px-2 py-1 bg-white border-top d-flex flex-wrap gap-1">
-                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Tôi muốn mua áo sơ mi')">Mua áo sơ mi</button>
-                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('60kg mặc size gì?')">Tính Size</button>
-                <button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('Cho mình xin Voucher')">Mã giảm giá</button>
+            <div id="svChatMessages" class="sv-chat-body"></div>
+            <div id="svChatQuickBar" class="sv-chat-quickbar">
+                <button type="button" class="sv-quick-pill" onclick="sendQuickChat('Phối đồ đi làm')">Phối đồ đi làm</button>
+                <button type="button" class="sv-quick-pill" onclick="sendQuickChat('Tìm quần nỉ jogger')">Quần nỉ Jogger</button>
+                <button type="button" class="sv-quick-pill" onclick="sendQuickChat('60kg mặc size gì?')">Tính Size</button>
+                <button type="button" class="sv-quick-pill" onclick="sendQuickChat('Cho mình xin Voucher')">Mã giảm giá</button>
             </div>
-            <div class="p-2 bg-white border-top d-flex gap-1">
-                <input type="text" id="svChatInput" class="form-control form-control-sm rounded-1" placeholder="VD: Mua áo khoác dưới 500k..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
-                <button type="button" class="btn btn-sm btn-sv-primary px-3" onclick="sendChatMsg()">Gửi</button>
+            <div class="sv-chat-inputbar">
+                <input type="text" id="svChatInput" placeholder="Nhập câu hỏi (VD: Áo sơ mi xanh navy dưới 400k...)" onkeydown="if(event.key==='Enter') sendChatMsg()" />
+                <button type="button" class="sv-chat-send" title="Gửi tin nhắn" onclick="sendChatMsg()">
+                    <i class="bi bi-send-fill" style="font-size: 0.85rem;"></i>
+                </button>
             </div>
         </div>
 
+        <button type="button" id="svBackToTop" class="sv-chat-hdr-btn shadow" title="Lên đầu trang"
+                onclick="window.scrollTo({top:0,behavior:'smooth'})"
+                style="display:none; width:40px; height:40px; background:#FFFFFF; color:#594638; border:1px solid #DDD3C5;">
+            <i class="bi bi-arrow-up" style="font-size:1rem;"></i>
+        </button>
+
         <button type="button" class="sv-chat-trigger" onclick="toggleChatBox()">
-            <i class="bi bi-chat-text-fill"></i> Chat
+            <span class="sv-online-dot"></span>
+            <i class="bi bi-chat-dots-fill"></i>
+            <span>Tư vấn ShopViet</span>
         </button>
     </div>
 
@@ -791,89 +1075,234 @@
             window.location.href = '/Shop/YeuThich' + (ids.length ? ('?ids=' + ids.join(',')) : '');
         }
 
-        function toggleChatBox() {
-            document.getElementById('svChatWindow').classList.toggle('open');
+        const svChatStoreKey = 'sv_chat_history_v2';
+        const svChatLangKey = 'sv_chat_lang_v1';
+        let svChatLang = localStorage.getItem(svChatLangKey) || 'vi';
+
+        function applyChatLangUI() {
+            const isEn = svChatLang === 'en';
+            const titleEl = document.getElementById('svChatTitle');
+            const subEl = document.getElementById('svChatSub');
+            const langBtn = document.getElementById('svChatLangBtn');
+            const input = document.getElementById('svChatInput');
+            const bar = document.getElementById('svChatQuickBar');
+            if (titleEl) titleEl.textContent = isEn ? 'ShopViet Fashion Assistant' : 'Trợ lý thời trang ShopViet';
+            if (subEl) subEl.innerHTML = isEn ? 'Online &bull; 24/7 Support' : 'Đang hoạt động &bull; Tư vấn 24/7';
+            if (langBtn) langBtn.textContent = isEn ? 'VI' : 'EN';
+            if (input) input.placeholder = isEn ? 'Ask anything (e.g., Navy shirt under 400k...)' : 'Nhập câu hỏi (VD: Áo sơ mi xanh navy dưới 400k...)';
+            if (bar) {
+                const pills = isEn
+                    ? [
+                        { q: 'Work outfit ideas', l: 'Work outfits' },
+                        { q: 'Find black joggers', l: 'Joggers' },
+                        { q: '60kg what size?', l: 'Size guide' },
+                        { q: 'Get voucher codes', l: 'Vouchers' }
+                    ]
+                    : [
+                        { q: 'Phối đồ đi làm', l: 'Phối đồ đi làm' },
+                        { q: 'Tìm quần nỉ jogger', l: 'Quần nỉ Jogger' },
+                        { q: '60kg mặc size gì?', l: 'Tính Size' },
+                        { q: 'Cho mình xin Voucher', l: 'Mã giảm giá' }
+                    ];
+                bar.innerHTML = pills.map(p =>
+                    `<button type="button" class="sv-quick-pill" onclick="sendQuickChat('${p.q.replace(/'/g, "\\'")}')">${escapeChatHtml(p.l)}</button>`
+                ).join('');
+            }
         }
-        function sendQuickChat(txt) {
-            document.getElementById('svChatInput').value = txt;
-            sendChatMsg();
+        function toggleChatLang() {
+            svChatLang = svChatLang === 'en' ? 'vi' : 'en';
+            localStorage.setItem(svChatLangKey, svChatLang);
+            applyChatLangUI();
+            const isEn = svChatLang === 'en';
+            appendChatRow(
+                'bot',
+                isEn
+                    ? 'Switched to <strong>English</strong>! How can I help you find the perfect outfit today?'
+                    : 'Đã chuyển sang <strong>Tiếng Việt</strong>! Mình có thể hỗ trợ bạn tìm mẫu đồ nào hôm nay?',
+                getNowTimeStr(),
+                false
+            );
+            saveChatHistory();
+        }
+        function getNowTimeStr() {
+            const d = new Date();
+            return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
         }
         function escapeChatHtml(s) {
             return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function buildBotHtml(data) {
+            const isEn = (data.lang || svChatLang) === 'en';
+            let html = `<div>${escapeChatHtml(data.reply)}</div>`;
+            if (data.vouchers && data.vouchers.length > 0) {
+                html += '<div class="d-flex flex-column gap-2 mt-2">';
+                data.vouchers.forEach(v => {
+                    const copyLbl = isEn ? 'Copy' : 'Chép mã';
+                    const toastMsg = isEn ? `Copied code ${v.code}` : `Đã sao chép mã ${v.code}`;
+                    html += `
+                        <div class="sv-chat-voucher">
+                            <div>
+                                <div class="fw-bold" style="font-size:0.78rem; color:#594638;">${escapeChatHtml(v.code)}</div>
+                                <div class="text-muted" style="font-size:0.7rem;">${escapeChatHtml(v.desc)}</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-sv-primary py-0 px-2" style="font-size:0.7rem;"
+                                    onclick="navigator.clipboard?.writeText('${v.code}');showShopToast('${toastMsg}')">${copyLbl}</button>
+                        </div>`;
+                });
+                html += '</div>';
+            }
+            if (data.products && data.products.length > 0) {
+                const viewLbl = isEn ? 'View &amp; Buy &rarr;' : 'Xem &amp; Mua &rarr;';
+                html += '<div class="d-flex flex-column gap-2 mt-2">';
+                data.products.forEach(p => {
+                    html += `
+                        <a href="${p.url}" class="sv-chat-prod-card">
+                            <img src="${p.anh}" style="width:52px;height:62px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="text-muted" style="font-size:0.66rem;">${escapeChatHtml(p.danhMuc || 'ShopViet')}</div>
+                                <div class="fw-semibold text-truncate" style="font-size:0.77rem;">${escapeChatHtml(p.ten)}</div>
+                                <div class="d-flex align-items-center justify-content-between mt-1">
+                                    <span class="fw-bold" style="font-size:0.78rem; color:#594638;">${Number(p.gia).toLocaleString('vi-VN')}đ</span>
+                                    <span style="font-size:0.69rem; color:#8A6D4F; font-weight:600;">${viewLbl}</span>
+                                </div>
+                            </div>
+                        </a>`;
+                });
+                html += '</div>';
+            }
+            if (data.actionLink && data.actionLink.url) {
+                html += `<div class="mt-2"><a href="${data.actionLink.url}" class="btn btn-sm btn-sv-outline w-100 py-1" style="font-size:0.75rem;"><i class="bi bi-box-arrow-up-right me-1"></i>${escapeChatHtml(data.actionLink.label)}</a></div>`;
+            }
+            return html;
+        }
+        function appendChatRow(role, contentHtml, timeStr, isBlocked) {
+            const box = document.getElementById('svChatMessages');
+            if (!box) return null;
+            const row = document.createElement('div');
+            row.className = 'sv-chat-row ' + role;
+            if (role === 'bot') {
+                row.innerHTML = `
+                    <div class="sv-chat-mini-ava"><i class="bi bi-stars"></i></div>
+                    <div class="sv-chat-bubble ${isBlocked ? 'blocked' : 'bot'}">
+                        ${contentHtml}
+                        <div class="sv-chat-time">${timeStr}</div>
+                    </div>`;
+            } else {
+                row.innerHTML = `
+                    <div class="sv-chat-bubble user">
+                        <div class="sv-user-text">${contentHtml}</div>
+                        <div class="sv-chat-time">${timeStr}</div>
+                    </div>`;
+            }
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+            return row;
+        }
+        function saveChatHistory() {
+            const box = document.getElementById('svChatMessages');
+            if (box) sessionStorage.setItem(svChatStoreKey, box.innerHTML);
+        }
+        function initChatHistory() {
+            applyChatLangUI();
+            const box = document.getElementById('svChatMessages');
+            if (!box) return;
+            const saved = sessionStorage.getItem(svChatStoreKey);
+            if (saved && saved.trim().length > 0) {
+                box.innerHTML = saved;
+                box.scrollTop = box.scrollHeight;
+                return;
+            }
+            const isEn = svChatLang === 'en';
+            box.innerHTML = `<div class="text-center"><span class="px-2 py-1 rounded-pill" style="background:#EFE9E0;color:#7A6E63;font-size:0.68rem;">${isEn ? 'Today' : 'Hôm nay'}</span></div>`;
+            appendChatRow(
+                'bot',
+                isEn
+                    ? 'Hello! I\'m <strong>ShopViet Fashion Assistant</strong>. Ask me in English or Vietnamese to find outfits by color/budget, get styling tips, or calculate your exact size!'
+                    : 'Xin chào! Mình là <strong>Trợ lý thời trang ShopViet</strong> (hỗ trợ cả Tiếng Việt &amp; English). Bạn cần tìm đồ theo màu sắc, ngân sách, phối đồ hay tính Size cứ nhắn tự nhiên nhé!',
+                getNowTimeStr(),
+                false
+            );
+            saveChatHistory();
+        }
+        function resetChatHistory() {
+            sessionStorage.removeItem(svChatStoreKey);
+            initChatHistory();
+        }
+        function toggleChatBox() {
+            const win = document.getElementById('svChatWindow');
+            if (!win) return;
+            win.classList.toggle('open');
+            if (win.classList.contains('open')) {
+                const box = document.getElementById('svChatMessages');
+                if (box && !box.innerHTML.trim()) initChatHistory();
+                if (box) box.scrollTop = box.scrollHeight;
+                setTimeout(() => document.getElementById('svChatInput')?.focus(), 120);
+            }
+        }
+        function sendQuickChat(txt) {
+            const win = document.getElementById('svChatWindow');
+            if (win && !win.classList.contains('open')) win.classList.add('open');
+            document.getElementById('svChatInput').value = txt;
+            sendChatMsg();
         }
         function sendChatMsg() {
             const input = document.getElementById('svChatInput');
             const msg = (input.value || '').trim();
             if (!msg) return;
             const box = document.getElementById('svChatMessages');
-            const userBubble = document.createElement('div');
-            userBubble.className = 'text-white rounded-2 p-2 align-self-end';
-            userBubble.style.cssText = 'background:var(--sv-primary);max-width:85%;word-break:break-word;';
-            userBubble.textContent = msg;
-            box.appendChild(userBubble);
-            input.value = '';
-            box.scrollTop = box.scrollHeight;
+            if (box && !box.innerHTML.trim()) initChatHistory();
 
-            const typing = document.createElement('div');
-            typing.className = 'bg-white border rounded-2 p-2 align-self-start text-muted fst-italic';
-            typing.style.fontSize = '0.75rem';
-            typing.textContent = 'Trợ lý đang tìm gợi ý...';
-            box.appendChild(typing);
+            const userRow = appendChatRow('user', escapeChatHtml(msg), getNowTimeStr(), false);
+            input.value = '';
+
+            const typingRow = document.createElement('div');
+            typingRow.className = 'sv-chat-row bot';
+            typingRow.innerHTML = `
+                <div class="sv-chat-mini-ava"><i class="bi bi-stars"></i></div>
+                <div class="sv-chat-bubble bot py-2 px-3">
+                    <div class="sv-typing-dots"><span></span><span></span><span></span></div>
+                </div>`;
+            box.appendChild(typingRow);
             box.scrollTop = box.scrollHeight;
 
             fetch('/Shop/TroLyChat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'message=' + encodeURIComponent(msg)
+                body: 'message=' + encodeURIComponent(msg) + '&lang=' + encodeURIComponent(svChatLang)
             })
             .then(r => r.json())
             .then(data => {
-                typing.remove();
-                if (data.blocked && data.maskedInput) {
-                    userBubble.textContent = data.maskedInput;
-                    userBubble.style.background = '#8C3B32';
+                typingRow.remove();
+                if (data.blocked && data.maskedInput && userRow) {
+                    const txtEl = userRow.querySelector('.sv-user-text');
+                    const bubEl = userRow.querySelector('.sv-chat-bubble');
+                    if (txtEl) txtEl.textContent = data.maskedInput;
+                    if (bubEl) bubEl.style.background = '#8C3B32';
                 }
 
-                const botBubble = document.createElement('div');
-                botBubble.className = 'rounded-2 p-2 align-self-start';
-                botBubble.style.cssText = data.blocked
-                    ? 'background:#FDF3F2; border:1px solid #E5B8B3; color:#8C3B32; max-width:90%;'
-                    : 'background:#FFFFFF; border:1px solid #E8E0D5; color:#292521; max-width:90%;';
-
-                let html = `<div>${escapeChatHtml(data.reply)}</div>`;
-                if (data.products && data.products.length > 0) {
-                    html += '<div class="d-flex flex-column gap-2 mt-2">';
-                    data.products.forEach(p => {
-                        html += `
-                            <a href="${p.url}" class="d-flex align-items-center gap-2 p-1 rounded-2 text-decoration-none border" style="background:#FAF7F2; color:#292521;">
-                                <img src="${p.anh}" style="width:42px;height:48px;object-fit:cover;border-radius:6px;" />
-                                <div class="flex-grow-1 overflow-hidden">
-                                    <div class="fw-semibold text-truncate" style="font-size:0.74rem;">${escapeChatHtml(p.ten)}</div>
-                                    <div class="fw-bold" style="font-size:0.74rem; color:#594638;">${Number(p.gia).toLocaleString('vi-VN')} đ &bull; <span class="text-decoration-underline">Xem &amp; Mua</span></div>
-                                </div>
-                            </a>`;
-                    });
-                    html += '</div>';
-                }
-                botBubble.innerHTML = html;
-                box.appendChild(botBubble);
+                appendChatRow('bot', buildBotHtml(data), getNowTimeStr(), !!data.blocked);
+                saveChatHistory();
 
                 if (data.suggestions && data.suggestions.length > 0) {
                     const bar = document.getElementById('svChatQuickBar');
                     if (bar) {
                         bar.innerHTML = data.suggestions.map(s =>
-                            `<button type="button" class="btn btn-sm btn-light border py-0 px-2" style="font-size:0.72rem;" onclick="sendQuickChat('${s.replace(/'/g, "\\'")}')">${escapeChatHtml(s)}</button>`
+                            `<button type="button" class="sv-quick-pill" onclick="sendQuickChat('${s.replace(/'/g, "\\'")}')">${escapeChatHtml(s)}</button>`
                         ).join('');
                     }
                 }
-                box.scrollTop = box.scrollHeight;
             })
             .catch(() => {
-                typing.remove();
-                box.innerHTML += `<div class="bg-white border rounded-2 p-2 align-self-start" style="max-width:85%;">Kết nối tạm gián đoạn, bạn thử nhắn lại giúp mình nhé!</div>`;
-                box.scrollTop = box.scrollHeight;
+                typingRow.remove();
+                appendChatRow('bot', svChatLang === 'en' ? 'Connection interrupted, please try again!' : 'Kết nối tạm gián đoạn, bạn thử nhắn lại giúp mình nhé!', getNowTimeStr(), false);
+                saveChatHistory();
             });
         }
+        document.addEventListener('DOMContentLoaded', initChatHistory);
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('svBackToTop');
+            if (btn) btn.style.display = window.scrollY > 360 ? 'inline-flex' : 'none';
+        }, { passive: true });
 
         function showShopToast(msg, isError) {
             const toastEl = document.getElementById('svToast');

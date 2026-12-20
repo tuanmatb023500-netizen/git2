@@ -93,20 +93,27 @@
                                     </span>
                                 </div>
 
-                                <div class="d-flex flex-wrap gap-1 mt-auto">
+                                <div class="mt-auto pt-2 border-top">
                                     @if (sp.BienThes != null && sp.BienThes.Any())
                                     {
-                                        @foreach (var bt in sp.BienThes)
-                                        {
-                                            <button type="button" 
-                                                    class="btn btn-sm btn-outline-primary py-0 px-2 d-flex align-items-center gap-1 rounded-pill"
-                                                    style="font-size: 0.74rem;"
-                                                    onclick="addToCart(@bt.MaBienThe)" title="Thêm Size @bt.KichThuoc - @bt.MauSac (Còn @bt.SoLuongTon)">
-                                                <i class="bi bi-plus"></i>
-                                                <span class="fw-bold">@bt.KichThuoc</span>
-                                                <span class="badge bg-primary text-white" style="font-size: 0.65rem;">@bt.SoLuongTon</span>
+                                        <div class="input-group input-group-sm">
+                                            <select id="posVar_@sp.MaSanPham" class="form-select form-select-sm bg-light border-secondary-subtle" style="font-size: 0.74rem;">
+                                                @foreach (var bt in sp.BienThes)
+                                                {
+                                                    <option value="@bt.MaBienThe">Size @bt.KichThuoc - @bt.MauSac (Còn @bt.SoLuongTon)</option>
+                                                }
+                                            </select>
+                                            <button type="button"
+                                                    class="btn btn-primary btn-sm fw-semibold px-2"
+                                                    onclick="addToCart(document.getElementById('posVar_@sp.MaSanPham').value)"
+                                                    title="Thêm phân loại đã chọn vào hóa đơn">
+                                                <i class="bi bi-plus-lg"></i> Thêm
                                             </button>
-                                        }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Hết biến thể</span>
                                     }
                                 </div>
                             </div>

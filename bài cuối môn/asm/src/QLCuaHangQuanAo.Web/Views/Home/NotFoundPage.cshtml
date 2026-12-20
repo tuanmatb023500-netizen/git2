@@ -1,0 +1,26 @@
+@{
+    Layout = "~/Views/Shared/_ShopLayout.cshtml";
+    ViewData["Title"] = "Không Tìm Thấy Trang";
+}
+
+<div class="sv-container py-5">
+    <div class="sv-section p-5 text-center mx-auto" style="max-width: 560px;">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+             style="width: 84px; height: 84px; background: #F5F0E8; color: var(--sv-primary); font-size: 2.2rem;">
+            <i class="bi bi-compass"></i>
+        </div>
+        <div class="fw-bold mb-1" style="font-size: 2.5rem; color: var(--sv-primary); line-height: 1;">404</div>
+        <h5 class="fw-bold text-dark mb-2">Trang bạn tìm không tồn tại</h5>
+        <p class="text-muted small mb-4">
+            Đường dẫn có thể đã thay đổi hoặc sản phẩm đã ngừng kinh doanh. Bạn hãy quay lại trang chủ ShopViet để khám phá các bộ sưu tập mới nhất nhé!
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-sv-primary px-4 py-2">
+                <i class="bi bi-house-door me-1"></i>Về Trang Chủ ShopViet
+            </a>
+            <button type="button" class="btn btn-sv-outline px-4 py-2" onclick="history.back()">
+                <i class="bi bi-arrow-left me-1"></i>Quay Lại
+            </button>
+        </div>
+    </div>
+</div>

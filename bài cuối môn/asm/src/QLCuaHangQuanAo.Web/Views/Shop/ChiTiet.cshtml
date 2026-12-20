@@ -10,8 +10,119 @@
     double avgStar = ViewBag.AvgStar != null ? (double)ViewBag.AvgStar : 4.9;
     int? locSao = ViewBag.LocSao as int?;
 
-    var bienThes = Model.BienTheSanPhams?.OrderBy(b => b.KichThuoc).ToList() ?? new List<BienTheSanPham>();
-    var firstAvailable = bienThes.FirstOrDefault(b => b.SoLuongTon > 0) ?? bienThes.FirstOrDefault();
+    var rawBienThes = Model.BienTheSanPhams?.ToList() ?? new List<BienTheSanPham>();
+
+    var standardColorsOrder = new[] { "Đen", "Trắng", "Be", "Xanh Navy", "Xám", "Nâu" };
+    bool nameIsTop = Model.TenSanPham.StartsWith("Áo", StringComparison.OrdinalIgnoreCase)
+        || Model.TenSanPham.StartsWith("Váy", StringComparison.OrdinalIgnoreCase)
+        || Model.TenSanPham.StartsWith("Đầm", StringComparison.OrdinalIgnoreCase)
+        || Model.TenSanPham.StartsWith("Chân Váy", StringComparison.OrdinalIgnoreCase);
+    bool isPantsProduct = !nameIsTop && (
+        Model.MaDanhMuc == 3 || Model.MaDanhMuc == 4 || Model.MaDanhMuc == 8
+        || (Model.DanhMuc?.TenDanhMuc?.Contains("Quần", StringComparison.OrdinalIgnoreCase) ?? false)
+        || Model.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase));
+
+    var allowedSizeSet = new HashSet<string>(
+        isPantsProduct ? new[] { "29", "30", "31", "32" } : new[] { "S", "M", "L", "XL" },
+        StringComparer.OrdinalIgnoreCase);
+    var standardColorSet = new HashSet<string>(standardColorsOrder, StringComparer.OrdinalIgnoreCase);
+
+    var filteredBienThes = rawBienThes
+        .Where(b => standardColorSet.Contains((b.MauSac ?? "").Trim()) && allowedSizeSet.Contains((b.KichThuoc ?? "").Trim()))
+        .ToList();
+    var bienThes = filteredBienThes.Any() ? filteredBienThes : rawBienThes;
+
+    var sizeOrder = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["S"] = 1, ["M"] = 2, ["L"] = 3, ["XL"] = 4, ["XXL"] = 5,
+        ["28"] = 10, ["29"] = 11, ["30"] = 12, ["31"] = 13, ["32"] = 14, ["33"] = 15, ["34"] = 16
+    };
+    var colorOrder = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Đen"] = 1, ["Trắng"] = 2, ["Be"] = 3, ["Xanh Navy"] = 4, ["Xám"] = 5, ["Nâu"] = 6
+    };
+    var distinctColors = bienThes
+        .Select(b => (b.MauSac ?? "").Trim())
+        .Where(c => !string.IsNullOrEmpty(c))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(c => colorOrder.TryGetValue(c, out int o) ? o : 99)
+        .ToList();
+    var distinctSizes = bienThes
+        .Select(b => (b.KichThuoc ?? "").Trim())
+        .Where(s => !string.IsNullOrEmpty(s))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(s => sizeOrder.TryGetValue(s, out int o) ? o : 99)
+        .ThenBy(s => s)
+        .ToList();
+
+    // Chọn màu khởi tạo khớp đúng màu ảnh đại diện của sản phẩm
+    string DetectInitialColorFromImg(string? imgPath)
+    {
+        var p = (imgPath ?? "").ToLowerInvariant();
+        if (p.Contains("_den.")) return "Đen";
+        if (p.Contains("_trang.")) return "Trắng";
+        if (p.Contains("_be.")) return "Be";
+        if (p.Contains("_navy.")) return "Xanh Navy";
+        if (p.Contains("_xam.")) return "Xám";
+        if (p.Contains("_nau.")) return "Nâu";
+        return distinctColors.FirstOrDefault() ?? "";
+    }
+    string requestedColor = (ViewBag.MauChon as string ?? "").Trim();
+    string detectedInit = !string.IsNullOrEmpty(requestedColor)
+        ? requestedColor
+        : DetectInitialColorFromImg(Model.HinhAnh);
+    string initialColor = distinctColors.FirstOrDefault(c => string.Equals(c, detectedInit, StringComparison.OrdinalIgnoreCase))
+        ?? distinctColors.FirstOrDefault() ?? "";
+    bool hasRequestedColor = !string.IsNullOrEmpty(requestedColor)
+        && string.Equals(initialColor, requestedColor, StringComparison.OrdinalIgnoreCase);
+    string initialSize = distinctSizes.FirstOrDefault() ?? "";
+    var firstAvailable = bienThes.FirstOrDefault(b =>
+            string.Equals(b.MauSac?.Trim(), initialColor, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(b.KichThuoc?.Trim(), initialSize, StringComparison.OrdinalIgnoreCase) &&
+            b.SoLuongTon > 0)
+        ?? bienThes.FirstOrDefault(b => b.SoLuongTon > 0)
+        ?? bienThes.FirstOrDefault();
+
+    string GetColorHex(string colorName)
+    {
+        var c = (colorName ?? "").Trim().ToLowerInvariant();
+        if (c.Contains("đen")) return "#1E1E1E";
+        if (c.Contains("trắng kem") || c.Contains("kem")) return "#F5EFE6";
+        if (c.Contains("trắng")) return "#FFFFFF";
+        if (c.Contains("be")) return "#E5D5BE";
+        if (c.Contains("navy") || c.Contains("xanh đậm")) return "#1D3557";
+        if (c.Contains("xanh")) return "#3B82F6";
+        if (c.Contains("xám") || c.Contains("ghi")) return "#8C929A";
+        if (c.Contains("nâu")) return "#6B4423";
+        return "#A89F91";
+    }
+
+    // 48 ảnh studio cục bộ khớp 100% đúng loại trang phục & đúng từng màu sắc (tải tức thì 0ms, chạy ổn định kể cả offline)
+    string GetColorPhoto(string colorName)
+    {
+        var c = (colorName ?? "").Trim().ToLowerInvariant();
+        string cKey = c.Contains("đen") ? "den"
+            : c.Contains("trắng") ? "trang"
+            : c.Contains("be") ? "be"
+            : (c.Contains("navy") || c.Contains("xanh")) ? "navy"
+            : (c.Contains("xám") || c.Contains("ghi")) ? "xam"
+            : c.Contains("nâu") ? "nau"
+            : "den";
+
+        string catKey = Model.MaDanhMuc switch
+        {
+            1 => "somi",
+            2 => "aothun",
+            3 => "jean",
+            4 => "quantay",
+            5 => "vaydam",
+            6 => "aokhoac",
+            7 => "aolen",
+            8 => "quanni",
+            _ => isPantsProduct ? "quantay" : "somi"
+        };
+        return $"/images/catalog/{catKey}_{cKey}.jpg";
+    }
     int discPct = ((Model.MaSanPham * 7 + 3) % 10) switch
     {
         0 => 10,
@@ -67,9 +178,39 @@
     <div class="sv-section p-3 p-md-4">
         <div class="row g-4">
             <div class="col-12 col-lg-5">
-                <div class="border rounded-1 overflow-hidden bg-light position-relative mb-2" style="aspect-ratio: 1/1;">
-                    <img src="@Model.HinhAnh" alt="@Model.TenSanPham" class="w-100 h-100" style="object-fit: cover;" />
+                <div class="border rounded-2 overflow-hidden bg-light position-relative mb-2" style="aspect-ratio: 1/1;">
+                    <img id="mainProductImg" src="@(hasRequestedColor ? GetColorPhoto(initialColor) : Model.HinhAnh)" alt="@Model.TenSanPham" class="w-100 h-100"
+                         onerror="this.onerror=null;this.src='@GetColorPhoto(initialColor)';"
+                         style="object-fit: cover; transition: opacity 0.22s ease;" />
+                    <div class="position-absolute bottom-0 start-0 m-2 px-3 py-1 rounded-pill d-inline-flex align-items-center gap-2 shadow-sm"
+                         style="background: rgba(255,255,255,0.94); font-size: 0.78rem;">
+                        <span id="colorBadgeDot" style="width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: @GetColorHex(initialColor); border: 1px solid rgba(0,0,0,0.25);"></span>
+                        <span class="fw-semibold text-dark">Màu: <span id="colorBadgeText">@initialColor</span></span>
+                    </div>
                 </div>
+
+                @if (distinctColors.Count > 1)
+                {
+                    <div class="mb-2" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;">
+                        @foreach (var col in distinctColors)
+                        {
+                            bool isInitCol = string.Equals(col, initialColor, StringComparison.OrdinalIgnoreCase);
+                            <button type="button"
+                                    class="p-0 border rounded-2 overflow-hidden position-relative sv-color-thumb @(isInitCol ? "border-dark border-2" : "")"
+                                    data-color="@col"
+                                    title="Xem màu @col"
+                                    onclick="selectColor('@Html.Raw(col.Replace("'", "\\'"))')"
+                                    style="aspect-ratio: 1/1; background: #f8f5f0; cursor: pointer;">
+                                <img src="@GetColorPhoto(col)" alt="@col" class="w-100 h-100"
+                                     onerror="this.onerror=null;this.src='@Model.HinhAnh';"
+                                     style="object-fit: cover;" />
+                                <span class="position-absolute bottom-0 end-0 m-1"
+                                      style="width: 10px; height: 10px; border-radius: 50%; background: @GetColorHex(col); border: 1.5px solid #ffffff; box-shadow: 0 0 3px rgba(0,0,0,0.45);"></span>
+                            </button>
+                        }
+                    </div>
+                }
+
                 <div class="d-flex justify-content-between align-items-center px-1 small pt-1">
                     <div class="text-muted">
                         Chia sẻ:
@@ -135,23 +276,39 @@
                     </div>
                 </div>
 
-                <!-- PHÂN LOẠI -->
-                <div class="row py-2 align-items-start mb-2">
-                    <div class="col-12 col-sm-3 text-muted small pt-2">Phân Loại</div>
+                <!-- MÀU SẮC -->
+                <div class="row py-2 align-items-start mb-1">
+                    <div class="col-12 col-sm-3 text-muted small pt-2">Màu Sắc</div>
                     <div class="col-12 col-sm-9">
-                        <div class="d-flex flex-wrap gap-2 mb-2" id="variantGroup">
-                            @foreach (var bt in bienThes)
+                        <div class="d-flex flex-wrap gap-2" id="colorGroup">
+                            @foreach (var col in distinctColors)
                             {
-                                bool isSelected = firstAvailable != null && bt.MaBienThe == firstAvailable.MaBienThe;
+                                bool isInitCol = string.Equals(col, initialColor, StringComparison.OrdinalIgnoreCase);
                                 <button type="button"
-                                        class="sv-variant-btn @(isSelected ? "active" : "")"
-                                        data-id="@bt.MaBienThe"
-                                        data-stock="@bt.SoLuongTon"
-                                        data-label="Size @bt.KichThuoc - @bt.MauSac"
-                                        data-barcode="@bt.Barcode"
-                                        @(bt.SoLuongTon <= 0 ? "disabled" : "")
-                                        onclick="selectVariant(this)">
-                                    Size @bt.KichThuoc - @bt.MauSac
+                                        class="sv-variant-btn sv-color-btn d-inline-flex align-items-center gap-2 @(isInitCol ? "active" : "")"
+                                        data-color="@col"
+                                        onclick="selectColor('@Html.Raw(col.Replace("'", "\\'"))')">
+                                    <span style="width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: @GetColorHex(col); border: 1px solid rgba(0,0,0,0.25);"></span>
+                                    <span>@col</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KÍCH THƯỚC -->
+                <div class="row py-2 align-items-start mb-2">
+                    <div class="col-12 col-sm-3 text-muted small pt-2">Kích Thước</div>
+                    <div class="col-12 col-sm-9">
+                        <div class="d-flex flex-wrap gap-2 mb-2" id="sizeGroup">
+                            @foreach (var sz in distinctSizes)
+                            {
+                                bool isInitSz = string.Equals(sz, initialSize, StringComparison.OrdinalIgnoreCase);
+                                <button type="button"
+                                        class="sv-variant-btn sv-size-btn @(isInitSz ? "active" : "")"
+                                        data-size="@sz"
+                                        onclick="selectSize('@Html.Raw(sz.Replace("'", "\\'"))')">
+                                    Size @sz
                                 </button>
                             }
                         </div>
@@ -174,14 +331,37 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap gap-3">
-                    <button type="button" class="btn btn-sv-outline px-4 py-2" onclick="addCurrentToCart(false)">
-                        <i class="bi bi-cart-plus me-2"></i>Thêm Vào Giỏ Hàng
-                    </button>
-                    <button type="button" class="btn btn-sv-primary px-5 py-2" onclick="addCurrentToCart(true)">
-                        Mua Ngay
-                    </button>
-                </div>
+                @{
+                    bool daDangNhap = User.Identity != null && User.Identity.IsAuthenticated;
+                    string loginReturnUrl = Url.Action("ChiTiet", "Shop", new { id = Model.MaSanPham }) ?? "/Shop";
+                }
+                @if (daDangNhap)
+                {
+                    <div class="d-flex flex-wrap gap-3">
+                        <button type="button" class="btn btn-sv-outline px-4 py-2" onclick="addCurrentToCart(false)">
+                            <i class="bi bi-cart-plus me-2"></i>Thêm Vào Giỏ Hàng
+                        </button>
+                        <button type="button" class="btn btn-sv-primary px-5 py-2" onclick="addCurrentToCart(true)">
+                            Mua Ngay
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-3 rounded-2 mb-3" style="background: #FDF8F3; border: 1px solid #E7D5C3;">
+                        <div class="small fw-semibold mb-2" style="color: var(--sv-primary);">
+                            <i class="bi bi-lock-fill me-1"></i>Bạn đang xem sản phẩm ở chế độ khách. Vui lòng đăng nhập để thêm vào giỏ và đặt hàng!
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@loginReturnUrl" class="btn btn-sv-primary px-4 py-2">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng Nhập Để Đặt Hàng
+                            </a>
+                            <a asp-controller="Auth" asp-action="Register" class="btn btn-sv-outline px-4 py-2">
+                                Đăng Ký Tài Khoản
+                            </a>
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     </div>
@@ -347,21 +527,95 @@
 
 @section Scripts {
 <script>
+    const variantsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        bienThes.Select(b => new { id = b.MaBienThe, size = (b.KichThuoc ?? "").Trim(), color = (b.MauSac ?? "").Trim(), stock = b.SoLuongTon })
+    ));
+
+    const defaultPhotoUrl = "@Html.Raw((Model.HinhAnh ?? "").Replace("\"", "\\\""))";
+    const colorVisuals = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        distinctColors.ToDictionary(
+            c => c,
+            c => new { hex = GetColorHex(c), photo = GetColorPhoto(c) }
+        )
+    ));
+
+    let selectedColor = "@Html.Raw(initialColor.Replace("\"", "\\\""))";
+    let selectedSize = "@Html.Raw(initialSize.Replace("\"", "\\\""))";
     let selectedVariantId = @(firstAvailable?.MaBienThe ?? 0);
     let selectedMaxStock = @(firstAvailable?.SoLuongTon ?? 0);
 
-    function selectVariant(btn) {
-        document.querySelectorAll('.sv-variant-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedVariantId = parseInt(btn.dataset.id);
-        selectedMaxStock = parseInt(btn.dataset.stock);
+    function applyColorVisual(colorName) {
+        const vis = colorVisuals[colorName] || { hex: '#A89F91', photo: defaultPhotoUrl };
+        const img = document.getElementById('mainProductImg');
+        const dot = document.getElementById('colorBadgeDot');
+        const txt = document.getElementById('colorBadgeText');
+        if (img && vis.photo && img.getAttribute('src') !== vis.photo) {
+            img.style.opacity = '0.35';
+            setTimeout(() => {
+                img.src = vis.photo;
+                img.style.opacity = '1';
+            }, 110);
+        }
+        if (dot) dot.style.background = vis.hex;
+        if (txt) txt.textContent = colorName;
+
+        document.querySelectorAll('.sv-color-thumb').forEach(t => {
+            const match = t.dataset.color.toLowerCase() === colorName.toLowerCase();
+            t.classList.toggle('border-dark', match);
+            t.classList.toggle('border-2', match);
+        });
+    }
+
+    function syncSelectedVariant() {
+        document.querySelectorAll('.sv-color-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.color.toLowerCase() === selectedColor.toLowerCase());
+        });
+
+        // Kiểm tra tồn kho từng size theo màu đang chọn
+        let currentMatch = variantsData.find(v => v.color.toLowerCase() === selectedColor.toLowerCase() && v.size.toLowerCase() === selectedSize.toLowerCase());
+        if (!currentMatch || currentMatch.stock <= 0) {
+            const fallback = variantsData.find(v => v.color.toLowerCase() === selectedColor.toLowerCase() && v.stock > 0);
+            if (fallback) {
+                selectedSize = fallback.size;
+                currentMatch = fallback;
+            }
+        }
+
+        document.querySelectorAll('.sv-size-btn').forEach(b => {
+            const sz = b.dataset.size;
+            const match = variantsData.find(v => v.color.toLowerCase() === selectedColor.toLowerCase() && v.size.toLowerCase() === sz.toLowerCase());
+            const hasStock = match && match.stock > 0;
+            b.disabled = !hasStock;
+            b.classList.toggle('active', sz.toLowerCase() === selectedSize.toLowerCase() && hasStock);
+        });
+
+        selectedVariantId = currentMatch ? currentMatch.id : 0;
+        selectedMaxStock = currentMatch ? currentMatch.stock : 0;
         document.getElementById('lblSelectedStock').textContent = selectedMaxStock;
+
         const rvVar = document.getElementById('txtReviewVariant');
-        if (rvVar && btn.dataset.label) rvVar.value = btn.dataset.label;
+        if (rvVar && selectedSize && selectedColor) rvVar.value = `Size ${selectedSize} - ${selectedColor}`;
+
         const qtyInput = document.getElementById('txtQty');
-        qtyInput.max = selectedMaxStock;
+        qtyInput.max = Math.max(1, selectedMaxStock);
         if (parseInt(qtyInput.value) > selectedMaxStock) qtyInput.value = Math.max(1, selectedMaxStock);
     }
+
+    function selectColor(colorName) {
+        selectedColor = colorName;
+        applyColorVisual(colorName);
+        syncSelectedVariant();
+    }
+
+    function selectSize(sizeName) {
+        selectedSize = sizeName;
+        syncSelectedVariant();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Giữ ảnh người mẫu thật (Model.HinhAnh) khi vừa mở trang, chỉ đổi sang ảnh màu studio khi khách bấm chọn màu khác
+        syncSelectedVariant();
+    });
 
     function changeQty(delta) {
         const input = document.getElementById('txtQty');
@@ -388,6 +642,11 @@
                     refreshCartBadge();
                     if (buyNow) window.location.href = '/Shop/GioHang';
                     else showShopToast(d.message, false);
+                } else if (d.requireLogin) {
+                    showShopToast(d.message, true);
+                    setTimeout(() => {
+                        window.location.href = d.loginUrl || '/Auth/Login';
+                    }, 900);
                 } else {
                     showShopToast(d.message, true);
                 }

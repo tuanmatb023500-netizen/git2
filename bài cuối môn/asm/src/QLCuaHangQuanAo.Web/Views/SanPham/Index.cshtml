@@ -118,17 +118,16 @@
                                     <span class="badge bg-light text-primary border px-2 py-1 small fw-bold">@sp.MaSPCode</span>
                                     <div class="fw-bold text-dark mt-1">@sp.TenSanPham</div>
                                     <div class="text-muted small mt-1">
-                                        Size: 
                                         @if (sp.BienThes != null && sp.BienThes.Any())
                                         {
-                                            @foreach (var bt in sp.BienThes)
-                                            {
-                                                <span class="badge bg-light text-secondary border me-1">@bt.KichThuoc (@bt.SoLuongTon)</span>
-                                            }
+                                            var uniqueSizes = sp.BienThes.Select(b => b.KichThuoc).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                                            var uniqueColors = sp.BienThes.Select(b => b.MauSac).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                                            <span class="me-2"><strong>Size:</strong> @string.Join(", ", uniqueSizes)</span>
+                                            <span class="badge bg-light text-secondary border">@uniqueColors.Count màu &bull; @sp.BienThes.Count phân loại</span>
                                         }
                                         else
                                         {
-                                            <span>Chưa có</span>
+                                            <span>Chưa có biến thể</span>
                                         }
                                     </div>
                                 </td>
