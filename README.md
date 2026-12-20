@@ -13,6 +13,21 @@
 
 ---
 
+## 📑 Mục lục
+
+1. [Thành viên nhóm thực hiện](#-thành-viên-nhóm-thực-hiện-3-thành-viên)
+2. [Kiến trúc hệ thống 3 tầng](#-kiến-trúc-hệ-thống-3-tầng)
+3. [Tính năng nổi bật](#-tính-năng-nổi-bật)
+   - [Phân hệ Khách hàng — Storefront](#-phân-hệ-khách-hàng--storefront-shop)
+   - [Phân hệ Quản trị — Kênh Người Bán](#-phân-hệ-quản-trị--kênh-người-bán-home-banhang-sanpham-hoadon-thongke)
+   - [Bảo mật & Hiệu năng đã kiểm chứng](#-bảo-mật--hiệu-năng-đã-kiểm-chứng)
+4. [Giao diện & Sơ đồ thực tế](#-giao-diện--sơ-đồ-thực-tế)
+5. [Cấu trúc Repository](#-cấu-trúc-repository)
+6. [Tài liệu & Trình chiếu](#-tài-liệu--trình-chiếu)
+7. [Hướng dẫn Cài đặt & Chạy dự án](#-hướng-dẫn-cài-đặt--chạy-dự-án)
+
+---
+
 ## 👥 Thành viên nhóm thực hiện (3 thành viên)
 
 | STT | Họ và tên | Vai trò | Nhiệm vụ chính | Tài khoản Demo |
