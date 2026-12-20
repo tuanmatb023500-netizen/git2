@@ -15,13 +15,31 @@
     int? activeCat = ViewBag.MaDanhMuc as int?;
     int? activeBrand = ViewBag.MaThuongHieu as int?;
     string? khoangGia = ViewBag.KhoangGia as string;
+    string? mauSac = ViewBag.MauSac as string;
+    var danhSachMauSac = ViewBag.DanhSachMauSac as List<string> ?? new List<string>();
     string? sapXep = ViewBag.SapXep as string;
     string? tuKhoa = ViewBag.TuKhoa as string;
     int trangHienTai = ViewBag.TrangHienTai != null ? (int)ViewBag.TrangHienTai : 1;
     int tongTrang = ViewBag.TongTrang != null ? (int)ViewBag.TongTrang : 1;
     int tongSanPham = ViewBag.TongSanPham != null ? (int)ViewBag.TongSanPham : Model.Count;
     int pageSize = ViewBag.PageSize != null ? (int)ViewBag.PageSize : 18;
-    bool isFiltering = !string.IsNullOrEmpty(tuKhoa) || activeCat.HasValue || activeBrand.HasValue || !string.IsNullOrEmpty(khoangGia) || trangHienTai > 1;
+    bool isFiltering = !string.IsNullOrEmpty(tuKhoa) || activeCat.HasValue || activeBrand.HasValue || !string.IsNullOrEmpty(khoangGia) || !string.IsNullOrEmpty(mauSac) || trangHienTai > 1;
+
+    string GetColorHex(string colorName)
+    {
+        var c = (colorName ?? "").Trim().ToLowerInvariant();
+        if (c.Contains("đen")) return "#1E1E1E";
+        if (c.Contains("trắng")) return "#FFFFFF";
+        if (c.Contains("be") || c.Contains("kem")) return "#E5D5BE";
+        if (c.Contains("navy") || c.Contains("xanh đậm")) return "#1D3557";
+        if (c.Contains("xanh")) return "#3B82F6";
+        if (c.Contains("xám") || c.Contains("ghi")) return "#8C929A";
+        if (c.Contains("nâu")) return "#6B4423";
+        if (c.Contains("đỏ")) return "#C0392B";
+        if (c.Contains("hồng")) return "#E5989B";
+        if (c.Contains("vàng")) return "#E9C46A";
+        return "#A89F91";
+    }
 
     string img1 = showcase.ElementAtOrDefault(0)?.HinhAnh ?? "/images/products/somi_trang.jpg";
     string img2 = showcase.ElementAtOrDefault(1)?.HinhAnh ?? "/images/products/polo_navy.jpg";
@@ -632,18 +650,18 @@
             <input type="hidden" name="tuKhoa" value="@tuKhoa" />
             <span class="small text-muted me-1">Sắp xếp theo</span>
 
-            <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat" asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia"
+            <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat" asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-mauSac="@mauSac"
                class="sv-sort-btn @(string.IsNullOrEmpty(sapXep) ? "active" : "")">Phổ Biến</a>
-            <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat" asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-sapXep="moi-nhat"
+            <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat" asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-mauSac="@mauSac" asp-route-sapXep="moi-nhat"
                class="sv-sort-btn @(sapXep == "moi-nhat" ? "active" : "")">Mới Nhất</a>
 
-            <select name="sapXep" class="form-select form-select-sm rounded-1" style="width: 155px;" onchange="this.form.submit()">
+            <select name="sapXep" class="form-select form-select-sm rounded-1" style="width: 145px;" onchange="this.form.submit()">
                 <option value="">Giá: Mặc định</option>
                 <option value="gia-tang" selected="@(sapXep == "gia-tang")">Giá: Thấp đến Cao</option>
                 <option value="gia-giam" selected="@(sapXep == "gia-giam")">Giá: Cao đến Thấp</option>
             </select>
 
-            <select name="maDanhMuc" class="form-select form-select-sm rounded-1" style="width: 165px;" onchange="this.form.submit()">
+            <select name="maDanhMuc" class="form-select form-select-sm rounded-1" style="width: 155px;" onchange="this.form.submit()">
                 <option value="">Tất cả danh mục</option>
                 @foreach (var dm in danhMucs)
                 {
@@ -651,7 +669,7 @@
                 }
             </select>
 
-            <select name="maThuongHieu" class="form-select form-select-sm rounded-1" style="width: 155px;" onchange="this.form.submit()">
+            <select name="maThuongHieu" class="form-select form-select-sm rounded-1" style="width: 150px;" onchange="this.form.submit()">
                 <option value="">Tất cả thương hiệu</option>
                 @foreach (var th in thuongHieus)
                 {
@@ -659,11 +677,19 @@
                 }
             </select>
 
-            <select name="khoangGia" class="form-select form-select-sm rounded-1" style="width: 150px;" onchange="this.form.submit()">
+            <select name="khoangGia" class="form-select form-select-sm rounded-1" style="width: 135px;" onchange="this.form.submit()">
                 <option value="">Khoảng giá</option>
                 <option value="duoi-300" selected="@(khoangGia == "duoi-300")">Dưới 300.000đ</option>
                 <option value="300-500" selected="@(khoangGia == "300-500")">300K - 500K</option>
                 <option value="tren-500" selected="@(khoangGia == "tren-500")">Trên 500.000đ</option>
+            </select>
+
+            <select name="mauSac" class="form-select form-select-sm rounded-1" style="width: 135px;" onchange="this.form.submit()">
+                <option value="">Tất cả màu</option>
+                @foreach (var m in danhSachMauSac)
+                {
+                    <option value="@m" selected="@(string.Equals(mauSac, m, StringComparison.OrdinalIgnoreCase))">Màu @m</option>
+                }
             </select>
 
             <div class="ms-auto d-flex align-items-center gap-2">
@@ -674,12 +700,44 @@
                 }
             </div>
         </form>
+
+        @if (danhSachMauSac.Any())
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2 pt-2 border-top" style="border-color: #EFE9E0 !important;">
+                <span class="small text-muted fw-medium me-1"><i class="bi bi-palette me-1"></i>Tìm theo màu:</span>
+                <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat" asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-sapXep="@sapXep" asp-fragment="all-products"
+                   class="btn btn-sm rounded-pill px-3 py-0 @(string.IsNullOrEmpty(mauSac) ? "btn-sv-primary" : "btn-outline-secondary")" style="font-size: 0.78rem; line-height: 1.8;">
+                    Tất cả
+                </a>
+                @foreach (var m in danhSachMauSac)
+                {
+                    bool isSelectedColor = string.Equals(mauSac, m, StringComparison.OrdinalIgnoreCase);
+                    <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat" asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-mauSac="@m" asp-route-sapXep="@sapXep" asp-fragment="all-products"
+                       class="btn btn-sm rounded-pill px-2 py-0 d-inline-flex align-items-center gap-1 @(isSelectedColor ? "btn-sv-primary" : "btn-outline-secondary bg-white text-dark")"
+                       style="font-size: 0.78rem; line-height: 1.8; border-color: @(isSelectedColor ? "#594638" : "#DFD6C9");">
+                        <span style="width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: @GetColorHex(m); border: 1px solid rgba(0,0,0,0.22);"></span>
+                        <span>@m</span>
+                    </a>
+                }
+            </div>
+        }
     </div>
 
     <!-- TIÊU ĐỀ GỢI Ý HÔM NAY GỌN ĐẸP -->
     <div class="bg-white rounded-3 border text-center py-2 mb-3" style="border-bottom: 3px solid var(--sv-primary) !important;">
         <span class="fw-bold text-uppercase" style="color: var(--sv-primary); letter-spacing: 0.05em;">
-            @(!string.IsNullOrEmpty(tuKhoa) ? $"KẾT QUẢ TÌM KIẾM: \"{tuKhoa}\"" : "GỢI Ý HÔM NAY")
+            @if (!string.IsNullOrEmpty(tuKhoa))
+            {
+                @($"KẾT QUẢ TÌM KIẾM: \"{tuKhoa}\"")
+            }
+            else if (!string.IsNullOrEmpty(mauSac))
+            {
+                @($"SẢN PHẨM THEO MÀU: {mauSac}")
+            }
+            else
+            {
+                @("GỢI Ý HÔM NAY")
+            }
         </span>
     </div>
 
@@ -747,6 +805,23 @@
                                 </div>
                                 <span class="text-muted" style="font-size: 0.68rem;">Đã bán @fakeSold</span>
                             </div>
+                            @{
+                                var spColors = sp.BienThes
+                                    .Where(b => !string.IsNullOrWhiteSpace(b.MauSac) && b.SoLuongTon > 0)
+                                    .Select(b => b.MauSac.Trim())
+                                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                                    .Take(6)
+                                    .ToList();
+                            }
+                            @if (spColors.Any())
+                            {
+                                <div class="d-flex align-items-center gap-1 mb-2" title="Màu sắc có sẵn: @string.Join(", ", spColors)">
+                                    @foreach (var col in spColors)
+                                    {
+                                        <span style="width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: @GetColorHex(col); border: 1px solid rgba(0,0,0,0.22);"></span>
+                                    }
+                                </div>
+                            }
                             <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-sv-primary btn-sm w-100 py-1" style="font-size: 0.76rem;">
                                 Mua ngay
                             </a>
@@ -771,7 +846,7 @@
                             <a class="page-link rounded-2 px-3"
                                style="color: #594638; border-color: #E8E0D5; background: #FFFFFF;"
                                asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat"
-                               asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia"
+                               asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-mauSac="@mauSac"
                                asp-route-sapXep="@sapXep" asp-route-trang="@(trangHienTai - 1)" asp-fragment="all-products">
                                 &laquo; Trước
                             </a>
@@ -784,7 +859,7 @@
                                 <a class="page-link rounded-2 px-3 fw-semibold"
                                    style="@(isCurrent ? "background: #594638; color: #FFFFFF; border-color: #594638;" : "background: #FFFFFF; color: #594638; border-color: #E8E0D5;")"
                                    asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat"
-                                   asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia"
+                                   asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-mauSac="@mauSac"
                                    asp-route-sapXep="@sapXep" asp-route-trang="@p" asp-fragment="all-products">
                                     @p
                                 </a>
@@ -795,7 +870,7 @@
                             <a class="page-link rounded-2 px-3"
                                style="color: #594638; border-color: #E8E0D5; background: #FFFFFF;"
                                asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-maDanhMuc="@activeCat"
-                               asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia"
+                               asp-route-maThuongHieu="@activeBrand" asp-route-khoangGia="@khoangGia" asp-route-mauSac="@mauSac"
                                asp-route-sapXep="@sapXep" asp-route-trang="@(trangHienTai + 1)" asp-fragment="all-products">
                                 Sau &raquo;
                             </a>

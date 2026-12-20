@@ -161,6 +161,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             int? maDanhMuc,
             int? maThuongHieu,
             string? khoangGia,
+            string? mauSac,
             string? sapXep,
             int trang = 1)
         {
@@ -211,8 +212,16 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 }
             }
 
-            var dsSanPham = (await _sanPhamDAL.LayDanhSachSanPhamAsync(tuKhoa, maDanhMuc, maThuongHieu))
+            var dsSanPham = (await _sanPhamDAL.LayDanhSachSanPhamAsync(tuKhoa, maDanhMuc, maThuongHieu, mauSac))
                 .Where(s => s.TrangThai)
+                .ToList();
+
+            var danhSachMauSac = allActive
+                .SelectMany(s => s.BienThes)
+                .Where(b => !string.IsNullOrWhiteSpace(b.MauSac) && b.SoLuongTon > 0)
+                .Select(b => b.MauSac.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(m => m)
                 .ToList();
 
             if (!string.IsNullOrEmpty(khoangGia))
@@ -255,6 +264,8 @@ namespace QLCuaHangQuanAo.Web.Controllers
             ViewBag.MaDanhMuc = maDanhMuc;
             ViewBag.MaThuongHieu = maThuongHieu;
             ViewBag.KhoangGia = khoangGia;
+            ViewBag.MauSac = mauSac;
+            ViewBag.DanhSachMauSac = danhSachMauSac;
             ViewBag.SapXep = sapXep;
             ViewBag.TrangHienTai = trang;
             ViewBag.TongTrang = totalPages;

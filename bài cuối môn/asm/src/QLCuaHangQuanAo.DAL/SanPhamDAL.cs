@@ -15,7 +15,7 @@ namespace QLCuaHangQuanAo.DAL
             _context = context;
         }
 
-        public async Task<List<SanPhamViewModel>> LayDanhSachSanPhamAsync(string? tuKhoa = null, int? maDanhMuc = null, int? maThuongHieu = null)
+        public async Task<List<SanPhamViewModel>> LayDanhSachSanPhamAsync(string? tuKhoa = null, int? maDanhMuc = null, int? maThuongHieu = null, string? mauSac = null)
         {
             var query = _context.SanPhams
                 .Include(s => s.DanhMuc)
@@ -27,7 +27,10 @@ namespace QLCuaHangQuanAo.DAL
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
                 tuKhoa = tuKhoa.Trim().ToLower();
-                query = query.Where(s => s.TenSanPham.ToLower().Contains(tuKhoa) || s.MaSPCode.ToLower().Contains(tuKhoa));
+                query = query.Where(s =>
+                    s.TenSanPham.ToLower().Contains(tuKhoa)
+                    || s.MaSPCode.ToLower().Contains(tuKhoa)
+                    || s.BienTheSanPhams.Any(b => b.MauSac.ToLower().Contains(tuKhoa) && b.SoLuongTon > 0));
             }
 
             if (maDanhMuc.HasValue && maDanhMuc.Value > 0)
@@ -38,6 +41,12 @@ namespace QLCuaHangQuanAo.DAL
             if (maThuongHieu.HasValue && maThuongHieu.Value > 0)
             {
                 query = query.Where(s => s.MaThuongHieu == maThuongHieu.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(mauSac))
+            {
+                string mauFilter = mauSac.Trim().ToLower();
+                query = query.Where(s => s.BienTheSanPhams.Any(b => b.MauSac.ToLower() == mauFilter && b.SoLuongTon > 0));
             }
 
             var list = await query.OrderByDescending(s => s.MaSanPham).ToListAsync();

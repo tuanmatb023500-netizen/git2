@@ -507,6 +507,68 @@ namespace QLCuaHangQuanAo.DAL
                     await context.SaveChangesAsync();
                 }
             }
+
+            // 5. Đảm bảo TOÀN BỘ sản phẩm đều có đủ Size (Áo: S, M, L, XL | Quần: 29, 30, 31, 32) và đủ 6 Màu sắc cơ bản
+            string[] topSizes = new[] { "S", "M", "L", "XL" };
+            string[] pantSizes = new[] { "29", "30", "31", "32" };
+            string[] standardColors = new[] { "Đen", "Trắng", "Be", "Xanh Navy", "Xám", "Nâu" };
+
+            var allProductsWithVariants = await context.SanPhams
+                .Include(s => s.DanhMuc)
+                .Include(s => s.BienTheSanPhams)
+                .ToListAsync();
+
+            var newVariants = new List<BienTheSanPham>();
+            foreach (var sp in allProductsWithVariants)
+            {
+                bool isPants = sp.MaDanhMuc == 3
+                    || sp.MaDanhMuc == 4
+                    || (sp.DanhMuc?.TenDanhMuc?.Contains("Quần", StringComparison.OrdinalIgnoreCase) ?? false)
+                    || sp.TenSanPham.Contains("Quần", StringComparison.OrdinalIgnoreCase);
+
+                var requiredSizes = isPants ? pantSizes : topSizes;
+                var existingKeys = new HashSet<string>(
+                    sp.BienTheSanPhams.Select(b => $"{b.KichThuoc.Trim().ToUpperInvariant()}|{b.MauSac.Trim().ToUpperInvariant()}"),
+                    StringComparer.OrdinalIgnoreCase);
+
+                int idx = 0;
+                foreach (var size in requiredSizes)
+                {
+                    foreach (var color in standardColors)
+                    {
+                        idx++;
+                        string key = $"{size.ToUpperInvariant()}|{color.ToUpperInvariant()}";
+                        if (!existingKeys.Contains(key))
+                        {
+                            string colorTag = color switch
+                            {
+                                "Đen" => "DEN",
+                                "Trắng" => "TRG",
+                                "Be" => "BE",
+                                "Xanh Navy" => "NVY",
+                                "Xám" => "XAM",
+                                "Nâu" => "NAU",
+                                _ => "CLR"
+                            };
+                            newVariants.Add(new BienTheSanPham
+                            {
+                                MaSanPham = sp.MaSanPham,
+                                KichThuoc = size,
+                                MauSac = color,
+                                SoLuongTon = 15 + ((sp.MaSanPham + idx) % 16),
+                                Barcode = $"{sp.MaSPCode}-{size}-{colorTag}"
+                            });
+                            existingKeys.Add(key);
+                        }
+                    }
+                }
+            }
+
+            if (newVariants.Count > 0)
+            {
+                context.BienTheSanPhams.AddRange(newVariants);
+                await context.SaveChangesAsync();
+            }
         }
     }
 }
