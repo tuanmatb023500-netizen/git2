@@ -1,4 +1,4 @@
-# 🛍️ ShopViet — Hệ thống Quản lý & Bán hàng Cửa hàng Quần áo (v2.0)
+# 🛍️ ShopViet — Hệ thống Quản lý & Bán hàng Cửa hàng Quần áo
 
 ![.NET 8](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-8%20MVC-1D3E8A)
@@ -39,7 +39,7 @@ flowchart LR
 
 ---
 
-## ✨ Tính năng nổi bật (Phiên bản v2.0 mới nhất)
+## ✨ Tính năng nổi bật
 
 ### 🛒 Phân hệ Khách hàng — Storefront (`/Shop`)
 - **8 Danh mục thời trang (161 sản phẩm) & 6 Thương hiệu chính hãng** (`Coolmate`, `Uniqlo`, `Zara`, `Routine`, `Elise`, `H&M`), hiển thị 18 sản phẩm/trang gọn gàng theo phong cách Be – Nâu – Trắng tối giản.
@@ -89,7 +89,7 @@ flowchart LR
 
 ```text
 git2/
-├── README.md                                        # Giới thiệu tổng quan dự án (v2.0)
+├── README.md                                        # Giới thiệu tổng quan dự án
 ├── ARCHITECTURE.md                                  # Tài liệu kiến trúc 3 tầng & luồng nghiệp vụ
 ├── STACK.md                                         # Chi tiết Technical Stack .NET 8
 ├── docs/preview/                                    # Bộ ảnh chụp giao diện thực tế & ERD
@@ -111,7 +111,7 @@ git2/
 
 ## 📚 Tài liệu & Trình chiếu
 
-- 📄 **Báo cáo Word đầy đủ (53 hình, 83 bảng, đã cập nhật Phụ lục v2.0):** [`bài cuối môn/MauTaiLieuHoanChinh_ShopViet.docx`](bài%20cuối%20môn/MauTaiLieuHoanChinh_ShopViet.docx)
+- 📄 **Báo cáo Word đầy đủ (53 hình, 83 bảng):** [`bài cuối môn/MauTaiLieuHoanChinh_ShopViet.docx`](bài%20cuối%20môn/MauTaiLieuHoanChinh_ShopViet.docx)
 - 🏛️ **Tài liệu Kiến trúc hệ thống:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - ⚙️ **Chi tiết Technical Stack:** [`STACK.md`](STACK.md)
 - 🎨 **Slide thuyết trình Canva (14 slide):** [Xem trình chiếu Canva](https://www.canva.com/d/NHhRJujvp0MlLkC)
