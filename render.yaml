@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: shopviet-online
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: online
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false

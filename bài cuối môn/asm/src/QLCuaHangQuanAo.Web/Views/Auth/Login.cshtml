@@ -45,25 +45,25 @@
                     </div>
                 </form>
 
-                <!-- TÀI KHOẢN DEMO NHANH ĐỦ 4 VAI TRÒ -->
+                <!-- ĐĂNG NHẬP NHANH 1 CHẠM ĐỦ 4 VAI TRÒ (BẢN ONLINE DEMO) -->
                 <div class="mt-3 p-3 rounded-3" style="background: #F5F0E8; border: 1px solid #E8E0D5;">
-                    <div class="small fw-semibold text-muted mb-2">Tài khoản trải nghiệm nhanh (Click để điền):</div>
+                    <div class="small fw-semibold text-muted mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Đăng nhập nhanh 1 chạm (Bấm để vào ngay):</div>
                     <div class="d-flex flex-column gap-1 small">
-                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="fillAccount('khach_nam','123456')">
+                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="quickLogin('khach_nam','123456')">
                             <span>Khách hàng – <strong>Nguyễn Hữu Dương</strong> <span class="text-muted">(khach_nam)</span></span>
-                            <span class="text-primary fw-semibold">123456</span>
+                            <span class="badge bg-secondary-subtle text-dark">Vào ngay</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="fillAccount('admin','admin123')">
+                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="quickLogin('admin','admin123')">
                             <span>Quản trị viên – <strong>Mai Anh Tuấn</strong> <span class="text-muted">(admin)</span></span>
-                            <span class="text-primary fw-semibold">admin123</span>
+                            <span class="badge bg-primary">Vào ngay</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="fillAccount('nhanvien','123456')">
+                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="quickLogin('nhanvien','123456')">
                             <span>Nhân viên – <strong>Bùi Kiến Quốc</strong> <span class="text-muted">(nhanvien)</span></span>
-                            <span class="text-primary fw-semibold">123456</span>
+                            <span class="badge bg-secondary-subtle text-dark">Vào ngay</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="fillAccount('kho_anh','123456')">
+                        <button type="button" class="btn btn-sm btn-white bg-white border text-start d-flex justify-content-between align-items-center" onclick="quickLogin('kho_anh','123456')">
                             <span>Thủ kho – <strong>Nguyễn Bá Hoàng Tân</strong> <span class="text-muted">(kho_anh)</span></span>
-                            <span class="text-primary fw-semibold">123456</span>
+                            <span class="badge bg-secondary-subtle text-dark">Vào ngay</span>
                         </button>
                     </div>
                 </div>
@@ -74,9 +74,10 @@
 
 @section Scripts {
 <script>
-    function fillAccount(u, p) {
+    function quickLogin(u, p) {
         document.getElementById('txtUsername').value = u;
         document.getElementById('txtPassword').value = p;
+        document.getElementById('loginForm').submit();
     }
 </script>
 }
