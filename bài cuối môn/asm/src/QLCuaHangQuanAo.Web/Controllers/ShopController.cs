@@ -368,10 +368,11 @@ namespace QLCuaHangQuanAo.Web.Controllers
 
             dsSanPham = sapXep switch
             {
-                "gia-tang" => dsSanPham.OrderBy(s => s.GiaBan).ToList(),
-                "gia-giam" => dsSanPham.OrderByDescending(s => s.GiaBan).ToList(),
+                "gia-tang" => dsSanPham.OrderBy(s => s.GiaBan).ThenBy(s => s.MaSanPham).ToList(),
+                "gia-giam" => dsSanPham.OrderByDescending(s => s.GiaBan).ThenBy(s => s.MaSanPham).ToList(),
                 "moi-nhat" => dsSanPham.OrderByDescending(s => s.MaSanPham).ToList(),
-                _ => dsSanPham.OrderByDescending(s => s.TongSoLuongTon).ToList()
+                // Sắp xếp cố định theo ID xen kẽ danh mục (KHÔNG phụ thuộc tồn kho để giảm số lượng không làm mất/nhảy vị trí SP trên trang chủ)
+                _ => dsSanPham.OrderBy(s => s.MaSanPham % 20).ThenBy(s => s.MaDanhMuc).ThenBy(s => s.MaSanPham).ToList()
             };
 
             const int pageSize = 18; // 3 hàng x 6 cột gọn gàng, chuyên nghiệp
