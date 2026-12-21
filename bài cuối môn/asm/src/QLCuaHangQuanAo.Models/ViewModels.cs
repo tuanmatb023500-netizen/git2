@@ -139,6 +139,7 @@ namespace QLCuaHangQuanAo.Models
         public string HoTen { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+        [RegularExpression(@"^0(3|5|7|8|9)\d{8}$", ErrorMessage = "Số điện thoại phải gồm đúng 10 chữ số hợp lệ tại Việt Nam (VD: 0912345678)")]
         public string SoDienThoai { get; set; } = string.Empty;
 
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]
@@ -153,6 +154,7 @@ namespace QLCuaHangQuanAo.Models
         public string HoTenNguoiNhan { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+        [RegularExpression(@"^0(3|5|7|8|9)\d{8}$", ErrorMessage = "Số điện thoại phải gồm đúng 10 chữ số hợp lệ tại Việt Nam (VD: 0912345678)")]
         public string SoDienThoai { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng")]

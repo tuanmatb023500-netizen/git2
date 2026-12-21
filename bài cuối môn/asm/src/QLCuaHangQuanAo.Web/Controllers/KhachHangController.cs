@@ -43,6 +43,12 @@ namespace QLCuaHangQuanAo.Web.Controllers
         {
             if (ModelState.IsValid)
             {
+                kh.SoDienThoai = kh.SoDienThoai.Trim();
+                if (!NguoiDungDAL.LaSoDienThoaiHopLe(kh.SoDienThoai))
+                {
+                    TempData["Error"] = "Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số di động Việt Nam (VD: 0912345678).";
+                    return RedirectToAction(nameof(Index));
+                }
                 var existed = await _khachHangDAL.LayTheoSoDienThoaiAsync(kh.SoDienThoai);
                 if (existed != null)
                 {
@@ -62,6 +68,18 @@ namespace QLCuaHangQuanAo.Web.Controllers
         {
             if (ModelState.IsValid)
             {
+                kh.SoDienThoai = kh.SoDienThoai.Trim();
+                if (!NguoiDungDAL.LaSoDienThoaiHopLe(kh.SoDienThoai))
+                {
+                    TempData["Error"] = "Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số di động Việt Nam (VD: 0912345678).";
+                    return RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                }
+                var existed = await _khachHangDAL.LayTheoSoDienThoaiAsync(kh.SoDienThoai);
+                if (existed != null && existed.MaKhachHang != kh.MaKhachHang)
+                {
+                    TempData["Error"] = $"Số điện thoại {kh.SoDienThoai} đã thuộc về khách hàng '{existed.HoTen}'!";
+                    return RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                }
                 var success = await _khachHangDAL.CapNhatAsync(kh);
                 if (success)
                 {

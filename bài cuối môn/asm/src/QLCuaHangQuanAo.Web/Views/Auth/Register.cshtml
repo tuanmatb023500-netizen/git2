@@ -31,7 +31,7 @@
                         </div>
                         <div class="col-12 col-sm-6">
                             <label class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
-                            <input asp-for="SoDienThoai" class="form-control rounded-3" placeholder="09xxxxxxxx" required />
+                            <input asp-for="SoDienThoai" type="tel" inputmode="numeric" maxlength="10" pattern="0[35789][0-9]{8}" title="Nhập đúng 10 chữ số di động Việt Nam (đầu số 03, 05, 07, 08, 09)" class="form-control rounded-3" placeholder="09xxxxxxxx (10 số)" required />
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-semibold">Tên đăng nhập <span class="text-danger">*</span></label>
