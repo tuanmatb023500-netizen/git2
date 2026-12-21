@@ -11,6 +11,7 @@ namespace QLCuaHangQuanAo.DAL
     {
         private readonly QLCuaHangQuanAoDbContext _context;
         private static readonly Regex VnPhoneRegex = new(@"^0(3|5|7|8|9)\d{8}$", RegexOptions.Compiled);
+        private static readonly Regex EmailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
 
         public static bool LaSoDienThoaiHopLe(string? sdt)
         {
@@ -18,11 +19,24 @@ namespace QLCuaHangQuanAo.DAL
             return VnPhoneRegex.IsMatch(sdt.Trim());
         }
 
+        public static bool LaEmailHopLe(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email)) return false;
+            return EmailRegex.IsMatch(email.Trim());
+        }
+
         public async Task<bool> KiemTraTrungSoDienThoaiAsync(string sdt, int? excludeUserId = null)
         {
             sdt = sdt.Trim();
             return await _context.NguoiDungs.AnyAsync(u =>
                 u.SoDienThoai == sdt && (!excludeUserId.HasValue || u.MaNguoiDung != excludeUserId.Value));
+        }
+
+        public async Task<bool> KiemTraTrungEmailAsync(string email, int? excludeUserId = null)
+        {
+            string normalized = email.Trim().ToLower();
+            return await _context.NguoiDungs.AnyAsync(u =>
+                u.Email != null && u.Email.ToLower() == normalized && (!excludeUserId.HasValue || u.MaNguoiDung != excludeUserId.Value));
         }
 
         public NguoiDungDAL(QLCuaHangQuanAoDbContext context)
@@ -64,6 +78,12 @@ namespace QLCuaHangQuanAo.DAL
                 if (!LaSoDienThoaiHopLe(nguoiDung.SoDienThoai)) return false;
                 if (await KiemTraTrungSoDienThoaiAsync(nguoiDung.SoDienThoai)) return false;
             }
+            if (!string.IsNullOrWhiteSpace(nguoiDung.Email))
+            {
+                nguoiDung.Email = nguoiDung.Email.Trim();
+                if (!LaEmailHopLe(nguoiDung.Email)) return false;
+                if (await KiemTraTrungEmailAsync(nguoiDung.Email)) return false;
+            }
             if (await _context.NguoiDungs.AnyAsync(u => u.TenDangNhap == nguoiDung.TenDangNhap))
             {
                 return false;
@@ -89,8 +109,19 @@ namespace QLCuaHangQuanAo.DAL
                 existing.SoDienThoai = nguoiDung.SoDienThoai;
             }
 
+            if (!string.IsNullOrWhiteSpace(nguoiDung.Email))
+            {
+                string em = nguoiDung.Email.Trim();
+                if (!LaEmailHopLe(em)) return false;
+                if (await KiemTraTrungEmailAsync(em, nguoiDung.MaNguoiDung)) return false;
+                existing.Email = em;
+            }
+            else
+            {
+                existing.Email = nguoiDung.Email;
+            }
+
             existing.HoTen = nguoiDung.HoTen;
-            existing.Email = nguoiDung.Email;
             if (nguoiDung.MaVaiTro > 0)
             {
                 existing.MaVaiTro = nguoiDung.MaVaiTro;
@@ -174,6 +205,19 @@ namespace QLCuaHangQuanAo.DAL
             if (await KiemTraTrungSoDienThoaiAsync(soDienThoai))
             {
                 return (false, $"Số điện thoại {soDienThoai} đã được đăng ký cho tài khoản khác! Vui lòng dùng số điện thoại khác hoặc đăng nhập.", null);
+            }
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                string emailTrim = email.Trim();
+                if (!LaEmailHopLe(emailTrim))
+                {
+                    return (false, "Định dạng Email không hợp lệ! Vui lòng kiểm tra lại (VD: ten@gmail.com).", null);
+                }
+                if (await KiemTraTrungEmailAsync(emailTrim))
+                {
+                    return (false, $"Email {emailTrim} đã được gắn với một tài khoản khác! Mỗi tài khoản chỉ được sử dụng 1 Email duy nhất.", null);
+                }
             }
 
             // Đảm bảo có vai trò KhachHang trong CSDL

@@ -44,6 +44,20 @@ namespace QLCuaHangQuanAo.Web.Controllers
                         return RedirectToAction(nameof(Index));
                     }
                 }
+                if (!string.IsNullOrWhiteSpace(user.Email))
+                {
+                    string em = user.Email.Trim();
+                    if (!NguoiDungDAL.LaEmailHopLe(em))
+                    {
+                        TempData["Error"] = "Định dạng Email không hợp lệ! Vui lòng kiểm tra lại (VD: ten@gmail.com).";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    if (await _nguoiDungDAL.KiemTraTrungEmailAsync(em))
+                    {
+                        TempData["Error"] = $"Email {em} đã được gắn với một tài khoản khác! Mỗi tài khoản chỉ được dùng 1 Email duy nhất.";
+                        return RedirectToAction(nameof(Index));
+                    }
+                }
                 var success = await _nguoiDungDAL.ThemAsync(user);
                 if (success)
                 {
@@ -74,6 +88,20 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 if (await _nguoiDungDAL.KiemTraTrungSoDienThoaiAsync(sdt, user.MaNguoiDung))
                 {
                     TempData["Error"] = $"Số điện thoại {sdt} đã được sử dụng bởi tài khoản khác!";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(user.Email))
+            {
+                string em = user.Email.Trim();
+                if (!NguoiDungDAL.LaEmailHopLe(em))
+                {
+                    TempData["Error"] = "Định dạng Email không hợp lệ! Vui lòng kiểm tra lại (VD: ten@gmail.com).";
+                    return RedirectToAction(nameof(Index));
+                }
+                if (await _nguoiDungDAL.KiemTraTrungEmailAsync(em, user.MaNguoiDung))
+                {
+                    TempData["Error"] = $"Email {em} đã được gắn với tài khoản khác! Mỗi tài khoản chỉ được dùng 1 Email duy nhất.";
                     return RedirectToAction(nameof(Index));
                 }
             }

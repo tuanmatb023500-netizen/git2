@@ -538,6 +538,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             if (user == null) return RedirectToAction("Login", "Auth");
 
             string? sdtTrim = soDienThoai?.Trim();
+            string? emailTrim = email?.Trim();
             if (!string.IsNullOrWhiteSpace(sdtTrim))
             {
                 if (!NguoiDungDAL.LaSoDienThoaiHopLe(sdtTrim))
@@ -551,9 +552,22 @@ namespace QLCuaHangQuanAo.Web.Controllers
                     return RedirectToAction(nameof(HoSo));
                 }
             }
+            if (!string.IsNullOrWhiteSpace(emailTrim))
+            {
+                if (!NguoiDungDAL.LaEmailHopLe(emailTrim))
+                {
+                    TempData["Error"] = "Định dạng Email không hợp lệ! Vui lòng kiểm tra lại (VD: ten@gmail.com).";
+                    return RedirectToAction(nameof(HoSo));
+                }
+                if (await _nguoiDungDAL.KiemTraTrungEmailAsync(emailTrim, user.MaNguoiDung))
+                {
+                    TempData["Error"] = $"Email {emailTrim} đã được gắn với tài khoản khác! Mỗi tài khoản chỉ được dùng 1 Email duy nhất.";
+                    return RedirectToAction(nameof(HoSo));
+                }
+            }
 
             user.HoTen = hoTen.Trim();
-            user.Email = email?.Trim();
+            user.Email = emailTrim;
             user.SoDienThoai = sdtTrim;
             await _nguoiDungDAL.CapNhatAsync(user);
 
