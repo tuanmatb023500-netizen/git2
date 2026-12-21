@@ -46,9 +46,9 @@ Kho mã nguồn này duy trì **2 nhánh tách biệt** cho hai môi trường t
 
 | STT | Họ và tên | Vai trò | Nhiệm vụ chính | Tài khoản Demo | Đóng góp | Tiến độ |
 | :-: | :--- | :--- | :--- | :--- | :-: | :-: |
-| 1 | **Nguyễn Bá Hoàng Tân** | **Trưởng nhóm** | Điều phối tiến độ, thiết kế CSDL 9 bảng, Quản lý Sản phẩm, Biến thể, Danh mục, Thương hiệu, Xóa mềm & Cảnh báo tồn kho | `kho_anh` / `123456` *(Thủ kho)* | **33%** | **100%** |
-| 2 | **Mai Anh Tuấn** | Thành viên | Kiến trúc 3 tầng ASP.NET Core 8, RBAC & Bảo mật (IDOR, khóa khách), Storefront, Lọc/Đổi ảnh 6 màu, Chat Song ngữ VI/EN, tối ưu tốc độ & Báo cáo | `admin` / `admin123` *(Quản trị viên)* | **34%** | **100%** |
-| 3 | **Bùi Kiến Quốc** | Thành viên | Bán hàng POS (`/BanHang`), Quét Barcode `[F2]`, Quản lý & In Hóa đơn, Đổi Size/Màu 2 chiều, Khách hàng, Thông báo & Unit Test xUnit (5/5 PASS) | `nhanvien` / `123456` *(Nhân viên)* | **33%** | **100%** |
+| 1 | **Nguyễn Bá Hoàng Tân** | **Trưởng nhóm** | Làm báo cáo, slide thuyết trình, điều phối nhóm và hỗ trợ các đầu việc chung | `kho_anh` / `123456` *(Thủ kho)* | **33%** | **100%** |
+| 2 | **Mai Anh Tuấn** | Thành viên | Code chính (Backend, Frontend, CSDL) và các công việc liên quan đến web, triển khai online | `admin` / `admin123` *(Quản trị viên)* | **34%** | **100%** |
+| 3 | **Bùi Kiến Quốc** | Thành viên | Code chính các chức năng web, kiểm thử và hỗ trợ xử lý các công việc liên quan đến web | `nhanvien` / `123456` *(Nhân viên)* | **33%** | **100%** |
 
 > *Lưu ý: Tài khoản `khach_nam` / `123456` (**Nguyễn Hữu Dương**) là tài khoản **Khách hàng Demo** dùng để kiểm thử luồng mua sắm, không phải thành viên nhóm.*
 
