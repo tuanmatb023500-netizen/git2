@@ -140,22 +140,102 @@ namespace QLCuaHangQuanAo.DAL
 
         public static async Task EnsureMinimum20PerCategoryAsync(QLCuaHangQuanAoDbContext context, string? webRootPath = null)
         {
+            // 0. Tự động khởi tạo dữ liệu nền (4 Vai trò, 4 Tài khoản demo, 8 Danh mục, 6 Thương hiệu) khi chạy trên CSDL Neon PostgreSQL mới tinh
+            var baseRoles = new[]
+            {
+                ("Admin", "Quản trị viên toàn hệ thống"),
+                ("NhanVien", "Nhân viên bán hàng POS & xử lý đơn"),
+                ("QuanLyKho", "Thủ kho quản lý sản phẩm & tồn kho"),
+                ("KhachHang", "Khách hàng thành viên mua sắm trực tuyến")
+            };
+            foreach (var (rName, rDesc) in baseRoles)
+            {
+                if (!await context.VaiTros.AnyAsync(v => v.TenVaiTro == rName))
+                {
+                    context.VaiTros.Add(new VaiTro { TenVaiTro = rName, MoTa = rDesc });
+                }
+            }
+            await context.SaveChangesAsync();
+
+            var roleAdmin = await context.VaiTros.FirstAsync(v => v.TenVaiTro == "Admin");
+            var roleNv = await context.VaiTros.FirstAsync(v => v.TenVaiTro == "NhanVien");
+            var roleKho = await context.VaiTros.FirstAsync(v => v.TenVaiTro == "QuanLyKho");
+            var roleKh = await context.VaiTros.FirstAsync(v => v.TenVaiTro == "KhachHang");
+
+            if (!await context.KhachHangs.AnyAsync(k => k.SoDienThoai == "0988776655"))
+            {
+                context.KhachHangs.Add(new KhachHang
+                {
+                    HoTen = "Nguyễn Hữu Dương",
+                    SoDienThoai = "0988776655",
+                    Email = "duong.nguyen@gmail.com",
+                    DiaChi = "Quận Cầu Giấy, TP. Hà Nội",
+                    DiemTichLuy = 0,
+                    NgayTao = DateTime.Now
+                });
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.NguoiDungs.AnyAsync(u => u.TenDangNhap == "admin"))
+            {
+                context.NguoiDungs.Add(new NguoiDung
+                {
+                    TenDangNhap = "admin", MatKhau = "admin123", HoTen = "Mai Anh Tuấn",
+                    Email = "maianhtuan613@gmail.com", SoDienThoai = "0911223344",
+                    MaVaiTro = roleAdmin.MaVaiTro, TrangThai = true, NgayTao = DateTime.Now
+                });
+            }
+            if (!await context.NguoiDungs.AnyAsync(u => u.TenDangNhap == "nhanvien"))
+            {
+                context.NguoiDungs.Add(new NguoiDung
+                {
+                    TenDangNhap = "nhanvien", MatKhau = "123456", HoTen = "Bùi Kiến Quốc",
+                    Email = "quocbktb02343@gmail.com", SoDienThoai = "0922334455",
+                    MaVaiTro = roleNv.MaVaiTro, TrangThai = true, NgayTao = DateTime.Now
+                });
+            }
+            if (!await context.NguoiDungs.AnyAsync(u => u.TenDangNhap == "kho_anh"))
+            {
+                context.NguoiDungs.Add(new NguoiDung
+                {
+                    TenDangNhap = "kho_anh", MatKhau = "123456", HoTen = "Nguyễn Bá Hoàng Tân",
+                    Email = "tan.nguyen@shopviet.vn", SoDienThoai = "0933445566",
+                    MaVaiTro = roleKho.MaVaiTro, TrangThai = true, NgayTao = DateTime.Now
+                });
+            }
+            await context.SaveChangesAsync();
+
+            if (!await context.DanhMucs.AnyAsync())
+            {
+                context.DanhMucs.AddRange(
+                    new DanhMuc { TenDanhMuc = "Áo sơ mi", MoTa = "Áo sơ mi công sở và dạo phố", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Áo thun & Polo", MoTa = "Áo thun cotton và áo polo thể thao", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Quần Jean / Denim", MoTa = "Quần jean nam nữ các dáng", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Quần Tây & Kaki", MoTa = "Quần âu công sở và kaki trẻ trung", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Váy & Đầm Nữ", MoTa = "Váy đầm công sở, dạo phố và dự tiệc", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Áo Khoác & Blazer", MoTa = "Áo khoác gió, denim, hoodie và blazer", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Áo Len & Cardigan", MoTa = "Áo len thu đông và cardigan dệt kim", TrangThai = true },
+                    new DanhMuc { TenDanhMuc = "Quần Nỉ", MoTa = "Quần nỉ jogger và quần nỉ ống rộng", TrangThai = true }
+                );
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.ThuongHieus.AnyAsync())
+            {
+                context.ThuongHieus.AddRange(
+                    new ThuongHieu { TenThuongHieu = "Coolmate", XuatXu = "Việt Nam" },
+                    new ThuongHieu { TenThuongHieu = "Uniqlo", XuatXu = "Nhật Bản" },
+                    new ThuongHieu { TenThuongHieu = "Zara", XuatXu = "Tây Ban Nha" },
+                    new ThuongHieu { TenThuongHieu = "Routine", XuatXu = "Việt Nam" },
+                    new ThuongHieu { TenThuongHieu = "Elise", XuatXu = "Việt Nam" },
+                    new ThuongHieu { TenThuongHieu = "H&M", XuatXu = "Thụy Điển" }
+                );
+                await context.SaveChangesAsync();
+            }
+
             var categories = await context.DanhMucs.OrderBy(c => c.MaDanhMuc).ToListAsync();
             var brands = await context.ThuongHieus.OrderBy(b => b.MaThuongHieu).ToListAsync();
             if (!categories.Any() || !brands.Any()) return;
-
-            // 1. Đảm bảo có sẵn Vai trò KhachHang và tài khoản mẫu khach_nam
-            var roleKh = await context.VaiTros.FirstOrDefaultAsync(v => v.TenVaiTro == "KhachHang");
-            if (roleKh == null)
-            {
-                roleKh = new VaiTro
-                {
-                    TenVaiTro = "KhachHang",
-                    MoTa = "Khách hàng thành viên mua sắm trực tuyến"
-                };
-                context.VaiTros.Add(roleKh);
-                await context.SaveChangesAsync();
-            }
 
             var khNam = await context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == "0988776655");
             if (khNam != null && khNam.HoTen != "Nguyễn Hữu Dương")

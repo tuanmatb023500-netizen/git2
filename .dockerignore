@@ -1,0 +1,12 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+LAB6/
+LAB7/
+LAB8/
+docs/
+**/*.docx
+**/*.pdf
+**/*.zip
+**/*.sql

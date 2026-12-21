@@ -1,17 +1,57 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using QLCuaHangQuanAo.DAL;
+
+// Cho phép DateTime.Now hoạt động mượt với PostgreSQL timestamp without time zone
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Cấu hình Connection String và DbContext
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+// 1. Cấu hình Connection String: hỗ trợ trực tiếp Neon PostgreSQL URI (postgresql://...) hoặc SQL Server local
+static string NormalizePostgresConnection(string raw)
+{
+    raw = raw.Trim();
+    if (!raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+        !raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        return raw;
+    }
+
+    var uri = new Uri(raw);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var csb = new NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.Port > 0 ? uri.Port : 5432,
+        Database = uri.AbsolutePath.TrimStart('/'),
+        Username = Uri.UnescapeDataString(userInfo[0]),
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+        SslMode = SslMode.Require
+    };
+    return csb.ConnectionString;
+}
+
+var rawConn = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? Environment.GetEnvironmentVariable("DATABASE_URL")
     ?? "Server=localhost;Database=QLCuaHangQuanAo;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
 
-builder.Services.AddDbContext<QLCuaHangQuanAoDbContext>(options =>
-    options.UseSqlServer(connectionString));
+bool usePostgres = rawConn.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+    || rawConn.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)
+    || rawConn.Contains("Host=", StringComparison.OrdinalIgnoreCase);
 
-// 2. Đăng ký các lớp DAL và Helper (Mục tiêu G3)
+var connectionString = usePostgres ? NormalizePostgresConnection(rawConn) : rawConn;
+
+builder.Services.AddDbContext<QLCuaHangQuanAoDbContext>(options =>
+{
+    if (usePostgres)
+        options.UseNpgsql(connectionString);
+    else
+        options.UseSqlServer(connectionString);
+});
+
+// 2. Đăng ký các lớp DAL và Helper
 builder.Services.AddSingleton(new DatabaseHelper(connectionString));
 builder.Services.AddScoped<NguoiDungDAL>();
 builder.Services.AddScoped<DanhMucDAL>();
@@ -20,7 +60,7 @@ builder.Services.AddScoped<KhachHangDAL>();
 builder.Services.AddScoped<BanHangDAL>();
 builder.Services.AddScoped<ThongKeDAL>();
 
-// 3. Cấu hình Cookie Authentication & Authorization (Mục tiêu G4)
+// 3. Cấu hình Cookie Authentication & Authorization
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -35,7 +75,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     });
 
-// 4. Cấu hình Session & Memory Cache tăng tốc tải trang
+// 4. Cấu hình Session, Memory Cache & Forwarded Headers cho Render Reverse Proxy
 builder.Services.AddMemoryCache();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -45,18 +85,24 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// 5. Tự động kiểm tra kết nối CSDL khi khởi động
+// 5. Tự động tạo 9 bảng & nạp đủ dữ liệu mẫu khi khởi động trên Neon PostgreSQL
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<QLCuaHangQuanAoDbContext>();
-        // Đảm bảo CSDL được kết nối, đủ 140+ sản phẩm và 100% ảnh không trùng lặp
         context.Database.EnsureCreated();
         await CatalogExpanderSeeder.EnsureMinimum20PerCategoryAsync(context, app.Environment.WebRootPath);
     }
@@ -68,13 +114,17 @@ using (var scope = app.Services.CreateScope())
 }
 
 // 6. Cấu hình HTTP Pipeline
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+}
+else
+{
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseStatusCodePagesWithReExecute("/Home/NotFoundPage");
 
@@ -83,6 +133,9 @@ app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Health check endpoint cho Render
+app.MapGet("/health", () => Results.Ok(new { status = "ok", app = "ShopViet Online" }));
 
 app.MapControllerRoute(
     name: "default",
