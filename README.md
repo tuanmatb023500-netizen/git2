@@ -47,7 +47,7 @@ Kho mã nguồn này duy trì **2 nhánh tách biệt** cho hai môi trường t
 | STT | Họ và tên | Vai trò | Nhiệm vụ chính | Tài khoản Demo | Đóng góp | Tiến độ |
 | :-: | :--- | :--- | :--- | :--- | :-: | :-: |
 | 1 | **Nguyễn Bá Hoàng Tân** | **Trưởng nhóm** | Phân tích yêu cầu, thiết kế sơ đồ UML (Use Case, Activity, Sequence, Class, ERD 9 bảng), viết báo cáo kỹ thuật và thiết kế slide thuyết trình. | `kho_anh` / `123456` *(Thủ kho)* | **33%** | **100%** |
-| 2 | **Mai Anh Tuấn** | Thành viên | Code chính hệ thống (Backend ASP.NET Core 8, CSDL, Bảo mật RBAC), xây dựng giao diện Storefront, tối ưu hiệu năng và triển khai Cloud (Render + Neon). | `admin` / `admin123` *(Quản trị viên)* | **34%** | **100%** |
+| 2 | **Mai Anh Tuấn** | Thành viên | Code chính hệ thống (Backend ASP.NET Core 8, CSDL, Bảo mật RBAC), xây dựng giao diện Storefront, tối ưu hiệu năng và triển khai online. | `admin` / `admin123` *(Quản trị viên)* | **34%** | **100%** |
 | 3 | **Bùi Kiến Quốc** | Thành viên | Code chính phân hệ Bán hàng POS, quản lý Hóa đơn, luồng Đổi Size/Màu, Chuông thông báo và kiểm thử hệ thống (xUnit & E2E). | `nhanvien` / `123456` *(Nhân viên)* | **33%** | **100%** |
 
 > *Lưu ý: Tài khoản `khach_nam` / `123456` (**Nguyễn Hữu Dương**) là tài khoản **Khách hàng Demo** dùng để kiểm thử luồng mua sắm, không phải thành viên nhóm.*
