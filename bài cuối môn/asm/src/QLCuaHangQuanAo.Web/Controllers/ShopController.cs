@@ -1309,7 +1309,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 });
             }
 
-            // 3. Ý ĐỊNH TÌM / MUA SẢN PHẨM THẬT TỪ CSDL (HỖ TRỢ SONG NGỮ VIỆT - ANH, 8 DANH MỤC + MÀU + NGÂN SÁCH)
+            // 3. Ý ĐỊNH TÌM / MUA SẢN PHẨM THẬT TỪ CSDL (CHỈ KHI KHÁCH THỰC SỰ HỎI SẢN PHẨM, DÙNG WORD-BOUNDARY ĐỂ KHÔNG NHẦM "chao ban" -> "ao ")
             bool wantsProduct =
                 noAccent.Contains("mua") || noAccent.Contains("tim") || noAccent.Contains("goi y") ||
                 noAccent.Contains("tu van do") || noAccent.Contains("phoi do") || noAccent.Contains("mac voi") ||
@@ -1317,23 +1317,34 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 noAccent.Contains("so mi") || noAccent.Contains("somi") || noAccent.Contains("ao thun") ||
                 noAccent.Contains("polo") || noAccent.Contains("jean") || noAccent.Contains("quan tay") ||
                 noAccent.Contains("quan au") || noAccent.Contains("kaki") || noAccent.Contains("quan ni") ||
-                noAccent.Contains("jogger") || noAccent.Contains("vay") ||
-                noAccent.Contains("dam") || noAccent.Contains("ao khoac") || noAccent.Contains("blazer") ||
-                noAccent.Contains("hoodie") || noAccent.Contains("ao len") || noAccent.Contains("cardigan") ||
+                noAccent.Contains("jogger") || Regex.IsMatch(noAccent, @"\b(vay|dam|ao|quan|hoodie|blazer|cardigan)\b") ||
                 noAccent.Contains("di lam") || noAccent.Contains("cong so") || noAccent.Contains("di tiec") ||
-                noAccent.Contains("di choi") || noAccent.Contains("mua dong") || noAccent.Contains("ao ") ||
-                noAccent.Contains("quan ") || noAccent.EndsWith(" ao") || noAccent.EndsWith(" quan") ||
-                noAccent.Contains("do nam") || noAccent.Contains("do nu") || noAccent.Contains("duoi ") ||
+                noAccent.Contains("di choi") || noAccent.Contains("mua dong") ||
+                noAccent.Contains("do nam") || noAccent.Contains("do nu") || Regex.IsMatch(noAccent, @"\bduoi\s+\d") ||
                 // English product intents
                 noAccent.Contains("buy") || noAccent.Contains("find") || noAccent.Contains("looking for") ||
                 noAccent.Contains("recommend") || noAccent.Contains("suggest") || noAccent.Contains("best-selling") ||
-                noAccent.Contains("shirt") || noAccent.Contains("t-shirt") || noAccent.Contains("tshirt") ||
-                noAccent.Contains("tee") || noAccent.Contains("pants") || noAccent.Contains("trousers") ||
-                noAccent.Contains("khaki") || noAccent.Contains("sweatpants") || noAccent.Contains("dress") ||
-                noAccent.Contains("skirt") || noAccent.Contains("jacket") || noAccent.Contains("coat") ||
-                noAccent.Contains("sweater") || noAccent.Contains("outfit") || noAccent.Contains("clothes") ||
-                noAccent.Contains("office") || noAccent.Contains("work") || noAccent.Contains("party") ||
-                noAccent.Contains("under ");
+                Regex.IsMatch(noAccent, @"\b(shirt|t-shirt|tshirt|tee|pants|trousers|khaki|sweatpants|dress|skirt|jacket|coat|sweater|outfit|clothes|office|party)\b") ||
+                Regex.IsMatch(noAccent, @"\bunder\s+\d");
+
+            // 2.5. CHÀO HỎI & TRÒ CHUYỆN TỰ NHIÊN (KHÔNG BUNG THẺ SẢN PHẨM KHI KHÁCH CHƯA YÊU CẦU GỢI Ý)
+            bool isGreeting =
+                Regex.IsMatch(noAccent, @"\b(chao|xin chao|hello|hi|hey|alo|shop oi|ban oi|ad oi|admin oi|good morning|good afternoon|good evening|co ai khong)\b");
+            if (isGreeting && !wantsProduct && !noAccent.Contains("voucher") && !noAccent.Contains("ma giam") && !noAccent.Contains("don hang") && !noAccent.Contains("doi size"))
+            {
+                return Json(new
+                {
+                    blocked = false,
+                    lang = isEn ? "en" : "vi",
+                    reply = isEn
+                        ? $"Hello {customerName}! Welcome to ShopViet. How can I help you today? Feel free to ask about sizes, orders, vouchers, or tell me what style you're looking for!"
+                        : $"Chào {customerName} nhé! Mình là Trợ lý thời trang của ShopViet. Hôm nay bạn cần mình hỗ trợ gì ạ? Bạn cứ nhắn tự nhiên về tư vấn Size, mã giảm giá, đơn hàng hoặc mẫu đồ bạn đang quan tâm nhé!",
+                    products = Array.Empty<object>(),
+                    suggestions = isEn
+                        ? new[] { "60kg what size?", "Get voucher codes", "Return policy" }
+                        : new[] { "60kg mặc size gì?", "Cho mình xin Voucher", "Chính sách đổi trả" }
+                });
+            }
 
             if (wantsProduct && !noAccent.Contains("huy don") && !noAccent.Contains("don mua") && !noAccent.Contains("lich su") && !noAccent.Contains("track") && !noAccent.Contains("cancel"))
             {
