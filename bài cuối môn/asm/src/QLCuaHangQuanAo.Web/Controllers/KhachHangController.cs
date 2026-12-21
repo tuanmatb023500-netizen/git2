@@ -55,6 +55,21 @@ namespace QLCuaHangQuanAo.Web.Controllers
                     TempData["Error"] = $"Số điện thoại {kh.SoDienThoai} đã được đăng ký cho khách hàng '{existed.HoTen}'!";
                     return RedirectToAction(nameof(Index));
                 }
+                if (!string.IsNullOrWhiteSpace(kh.Email))
+                {
+                    kh.Email = kh.Email.Trim();
+                    if (!NguoiDungDAL.LaEmailHopLe(kh.Email))
+                    {
+                        TempData["Error"] = "Định dạng Email không hợp lệ! Vui lòng kiểm tra lại (VD: ten@gmail.com).";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    var emailExisted = await _khachHangDAL.LayTheoEmailAsync(kh.Email);
+                    if (emailExisted != null)
+                    {
+                        TempData["Error"] = $"Email {kh.Email} đã thuộc về khách hàng '{emailExisted.HoTen}'!";
+                        return RedirectToAction(nameof(Index));
+                    }
+                }
 
                 await _khachHangDAL.ThemAsync(kh);
                 TempData["Success"] = "Thêm mới hồ sơ khách hàng thành công!";
@@ -64,26 +79,45 @@ namespace QLCuaHangQuanAo.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChinhSua(KhachHang kh)
+        public async Task<IActionResult> ChinhSua(KhachHang kh, string? returnTo = null)
         {
+            string redirectAction = string.Equals(returnTo, "Index", System.StringComparison.OrdinalIgnoreCase)
+                ? nameof(Index)
+                : nameof(ChiTiet);
+
             if (ModelState.IsValid)
             {
                 kh.SoDienThoai = kh.SoDienThoai.Trim();
                 if (!NguoiDungDAL.LaSoDienThoaiHopLe(kh.SoDienThoai))
                 {
                     TempData["Error"] = "Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số di động Việt Nam (VD: 0912345678).";
-                    return RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                    return redirectAction == nameof(Index) ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
                 }
                 var existed = await _khachHangDAL.LayTheoSoDienThoaiAsync(kh.SoDienThoai);
                 if (existed != null && existed.MaKhachHang != kh.MaKhachHang)
                 {
                     TempData["Error"] = $"Số điện thoại {kh.SoDienThoai} đã thuộc về khách hàng '{existed.HoTen}'!";
-                    return RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                    return redirectAction == nameof(Index) ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                }
+                if (!string.IsNullOrWhiteSpace(kh.Email))
+                {
+                    kh.Email = kh.Email.Trim();
+                    if (!NguoiDungDAL.LaEmailHopLe(kh.Email))
+                    {
+                        TempData["Error"] = "Định dạng Email không hợp lệ! Vui lòng kiểm tra lại (VD: ten@gmail.com).";
+                        return redirectAction == nameof(Index) ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                    }
+                    var emailExisted = await _khachHangDAL.LayTheoEmailAsync(kh.Email);
+                    if (emailExisted != null && emailExisted.MaKhachHang != kh.MaKhachHang)
+                    {
+                        TempData["Error"] = $"Email {kh.Email} đã thuộc về khách hàng '{emailExisted.HoTen}'!";
+                        return redirectAction == nameof(Index) ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+                    }
                 }
                 var success = await _khachHangDAL.CapNhatAsync(kh);
                 if (success)
                 {
-                    TempData["Success"] = "Cập nhật thông tin khách hàng thành công!";
+                    TempData["Success"] = "Cập nhật hồ sơ khách hàng thành công!";
                 }
                 else
                 {
@@ -91,7 +125,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 }
             }
 
-            return RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
+            return redirectAction == nameof(Index) ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(ChiTiet), new { id = kh.MaKhachHang });
         }
 
         [Authorize(Roles = "Admin")]
