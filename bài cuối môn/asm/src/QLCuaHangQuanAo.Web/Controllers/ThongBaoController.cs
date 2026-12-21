@@ -207,12 +207,6 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 return (true, false, "cust_" + uname, maKh, phone?.Trim());
             }
 
-            string? guestPhone = HttpContext.Session.GetString("LAST_ORDER_PHONE");
-            if (!string.IsNullOrWhiteSpace(guestPhone))
-            {
-                return (true, false, "guest_" + guestPhone.Trim(), null, guestPhone.Trim());
-            }
-
             return (false, false, "", null, null);
         }
 

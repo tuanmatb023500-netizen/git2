@@ -29,7 +29,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             return View(stats);
         }
 
-        public async Task<IActionResult> CanhBaoTonKho(int nguong = 20)
+        public async Task<IActionResult> CanhBaoTonKho(int nguong = 10)
         {
             ViewBag.Nguong = nguong;
             var dsSapHet = await _thongKeDAL.LayDanhSachSapHetHangAsync(nguong);
@@ -38,7 +38,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> NhapKhoNhanh(int maBienThe, int soLuongThem = 20, int nguong = 20)
+        public async Task<IActionResult> NhapKhoNhanh(int maBienThe, int soLuongThem = 20, int nguong = 10)
         {
             var ok = await _sanPhamDAL.NhapKhoNhanhAsync(maBienThe, soLuongThem);
             if (ok)
