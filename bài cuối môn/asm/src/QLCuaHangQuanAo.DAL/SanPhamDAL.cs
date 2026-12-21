@@ -22,7 +22,7 @@ namespace QLCuaHangQuanAo.DAL
                 .AsSplitQuery()
                 .Include(s => s.DanhMuc)
                 .Include(s => s.ThuongHieu)
-                .Include(s => s.BienTheSanPhams)
+                .Include(s => s.BienTheSanPhams.OrderBy(b => b.MaBienThe))
                 .Where(s => s.TrangThai)
                 .AsQueryable();
 
@@ -78,7 +78,7 @@ namespace QLCuaHangQuanAo.DAL
                 .AsSplitQuery()
                 .Include(s => s.DanhMuc)
                 .Include(s => s.ThuongHieu)
-                .Include(s => s.BienTheSanPhams)
+                .Include(s => s.BienTheSanPhams.OrderBy(b => b.MaBienThe))
                 .FirstOrDefaultAsync(s => s.MaSanPham == id);
         }
 
