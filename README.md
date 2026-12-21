@@ -8,12 +8,14 @@
 ![Course](https://img.shields.io/badge/FPT%20Polytechnic-D%E1%BB%B1%20%C3%A1n%20.NET%201-F97316)
 
 > **Đồ án môn học Dự án .NET 1 — Tháng 12 năm 2026**  
-> Hệ thống hợp nhất giữa **Cổng bán hàng trực tuyến (Storefront `/Shop`)** và **Kênh Người Bán / POS (`/Home`, `/BanHang`, `/SanPham`, `/HoaDon`, `/ThongKe`)** dùng chung cơ sở dữ liệu **Microsoft SQL Server**.
+> **Bản triển khai cloud (nhánh `online`):** `https://shopviet-online.onrender.com` *(Render Docker Singapore + Neon PostgreSQL)*  
+> Hệ thống hợp nhất giữa **Cổng bán hàng trực tuyến (Storefront `/Shop`)** và **Kênh Người Bán / POS (`/Home`, `/BanHang`, `/SanPham`, `/HoaDon`, `/ThongKe`)** dùng chung cơ sở dữ liệu quan hệ.
 
 ---
 
 ## Mục lục
 
+- [0. Phân biệt các nhánh Git (`main` và `online`)](#0-phân-biệt-các-nhánh-git-main-và-online)
 - [1. Thành viên nhóm & Phân công](#1-thành-viên-nhóm--phân-công)
 - [2. Vì sao chọn .NET 8 + ASP.NET Core MVC](#2-vì-sao-chọn-net-8--aspnet-core-mvc)
 - [3. Tính năng chính theo vai trò](#3-tính-năng-chính-theo-vai-trò)
@@ -26,6 +28,17 @@
 - [10. Các nhóm Route & Endpoint chính](#10-các-nhóm-route--endpoint-chính)
 - [11. Build, Kiểm thử & Hiệu năng](#11-build-kiểm-thử--hiệu-năng)
 - [12. Tài liệu, Giao diện & Sơ đồ kèm theo](#12-tài-liệu-giao-diện--sơ-đồ-kèm-theo)
+
+---
+
+## 0. Phân biệt các nhánh Git (`main` và `online`)
+
+Kho mã nguồn này duy trì **2 nhánh tách biệt** cho hai môi trường triển khai khác nhau:
+
+| Nhánh | Cơ sở dữ liệu | Môi trường | Mục đích & điểm chính |
+| :--- | :--- | :--- | :--- |
+| **`main`** *(mặc định)* | **Microsoft SQL Server** (`Microsoft.EntityFrameworkCore.SqlServer`) | Chạy local (Windows / Visual Studio 2022) | Bản nộp bài chính thức, đầy đủ báo cáo Word, script SQL và bài Lab |
+| **`online`** | **PostgreSQL (Neon Serverless)** (`Npgsql.EntityFrameworkCore.PostgreSQL`) | Cloud (**Docker + Render Singapore**) | Bản triển khai công khai kèm `Dockerfile`, `render.yaml`, `/health`, tự khởi tạo 9 bảng + dữ liệu mẫu và **4 nút Đăng nhập nhanh 1 chạm** — xem hướng dẫn tại [`DEPLOY-RENDER-NEON.md`](https://github.com/tuanmatb023500-netizen/git2/blob/online/DEPLOY-RENDER-NEON.md) |
 
 ---
 
