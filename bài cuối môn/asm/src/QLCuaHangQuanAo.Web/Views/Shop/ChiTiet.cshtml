@@ -392,7 +392,7 @@
                     <div class="col"><span class="text-muted">Đánh Giá:</span> <strong class="text-primary ms-1">4.9</strong></div>
                     <div class="col"><span class="text-muted">Tỉ Lệ Phản Hồi:</span> <strong class="text-primary ms-1">99%</strong></div>
                     <div class="col"><span class="text-muted">Tham Gia:</span> <strong class="text-primary ms-1">3 Năm</strong></div>
-                    <div class="col"><span class="text-muted">Sản Phẩm:</span> <strong class="text-primary ms-1">140</strong></div>
+                    <div class="col"><span class="text-muted">Sản Phẩm:</span> <strong class="text-primary ms-1">160</strong></div>
                     <div class="col"><span class="text-muted">Thời Gian Phản Hồi:</span> <strong class="text-primary ms-1">Vài phút</strong></div>
                     <div class="col"><span class="text-muted">Xuất Xứ:</span> <strong class="text-primary ms-1">@(Model.ThuongHieu?.XuatXu ?? "Chính hãng")</strong></div>
                 </div>
@@ -457,24 +457,33 @@
 
         <div class="bg-light rounded-1 p-3 border">
             <div class="fw-semibold small mb-2">Gửi nhận xét của bạn</div>
-            <form asp-action="GuiDanhGia" method="post" class="row g-2">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
-                <div class="col-6 col-md-3">
-                    <select name="soSao" class="form-select form-select-sm rounded-1">
-                        <option value="5">5 Sao - Tuyệt vời</option>
-                        <option value="4">4 Sao - Hài lòng</option>
-                        <option value="3">3 Sao - Bình thường</option>
-                    </select>
+            @if (daDangNhap)
+            {
+                <form asp-action="GuiDanhGia" method="post" class="row g-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                    <div class="col-6 col-md-3">
+                        <select name="soSao" class="form-select form-select-sm rounded-1">
+                            <option value="5">5 Sao - Tuyệt vời</option>
+                            <option value="4">4 Sao - Hài lòng</option>
+                            <option value="3">3 Sao - Bình thường</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input type="text" name="phanLoai" id="txtReviewVariant" value="Size @(firstAvailable?.KichThuoc) - @(firstAvailable?.MauSac)" class="form-control form-control-sm rounded-1" />
+                    </div>
+                    <div class="col-12 col-md-6 d-flex gap-2">
+                        <input type="text" name="noiDung" required class="form-control form-control-sm rounded-1" placeholder="Chia sẻ đánh giá sản phẩm..." />
+                        <button type="submit" class="btn btn-sm btn-sv-primary px-3">Gửi</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="small text-muted">
+                    <i class="bi bi-lock-fill me-1"></i>Vui lòng <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@loginReturnUrl" class="fw-bold text-primary text-decoration-none">đăng nhập tài khoản</a> để gửi đánh giá sản phẩm.
                 </div>
-                <div class="col-6 col-md-3">
-                    <input type="text" name="phanLoai" id="txtReviewVariant" value="Size @(firstAvailable?.KichThuoc) - @(firstAvailable?.MauSac)" class="form-control form-control-sm rounded-1" />
-                </div>
-                <div class="col-12 col-md-6 d-flex gap-2">
-                    <input type="text" name="noiDung" required class="form-control form-control-sm rounded-1" placeholder="Chia sẻ đánh giá sản phẩm..." />
-                    <button type="submit" class="btn btn-sm btn-sv-primary px-3">Gửi</button>
-                </div>
-            </form>
+            }
         </div>
     </div>
 
