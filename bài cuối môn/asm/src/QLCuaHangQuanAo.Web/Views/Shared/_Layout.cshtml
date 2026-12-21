@@ -347,43 +347,20 @@
                 <span>Trang Chủ</span>
             </a>
 
-            <!-- 2. QUẢN LÝ ĐƠN HÀNG (Admin, Nhân viên & Thủ kho) -->
+            <!-- 2. QUẢN LÝ ĐƠN HÀNG (Gộp gọn thành 1 mục, lọc trạng thái trực tiếp bên trong) -->
             @if (isAdmin || isOrderStaff || isWarehouse)
             {
-                <div>
-                    <button class="sc-group-toggle @(grpOrderActive ? "group-active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuDonHang" aria-expanded="true">
-                        <i class="bi bi-clipboard-check sc-ico"></i>
-                        <span>Quản Lý Đơn Hàng</span>
-                        <i class="bi bi-chevron-down sc-chevron"></i>
-                    </button>
-                    <div class="collapse show" id="menuDonHang">
-                        <ul class="sc-sub-list">
-                            <li>
-                                <a class="sc-sub-link @(ctrl == "HoaDon" && act == "Index" && (string.IsNullOrEmpty(qTrangThai) || qTrangThai == "TatCa") ? "active" : "")"
-                                   asp-controller="HoaDon" asp-action="Index">Tất Cả</a>
-                            </li>
-                            <li>
-                                <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Chờ xác nhận" ? "active" : "")"
-                                   asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Chờ xác nhận">Chờ Xác Nhận</a>
-                            </li>
-                            <li>
-                                <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Đang giao" ? "active" : "")"
-                                   asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Đang giao">Đang Giao</a>
-                            </li>
-                            <li>
-                                <a class="sc-sub-link @(ctrl == "HoaDon" && qTrangThai == "Đã hủy" ? "active" : "")"
-                                   asp-controller="HoaDon" asp-action="Index" asp-route-trangThai="Đã hủy">Đơn Hủy</a>
-                            </li>
-                            @if (isAdmin || isOrderStaff)
-                            {
-                                <li>
-                                    <a class="sc-sub-link @(ctrl == "BanHang" ? "active" : "")"
-                                       asp-controller="BanHang" asp-action="Index">Tạo Đơn Mới</a>
-                                </li>
-                            }
-                        </ul>
-                    </div>
-                </div>
+                <a class="sc-single-link @(ctrl == "HoaDon" ? "active" : "")" asp-controller="HoaDon" asp-action="Index">
+                    <i class="bi bi-clipboard-check"></i>
+                    <span>Quản Lý Đơn Hàng</span>
+                </a>
+                @if (isAdmin || isOrderStaff)
+                {
+                    <a class="sc-single-link @(ctrl == "BanHang" ? "active" : "")" asp-controller="BanHang" asp-action="Index">
+                        <i class="bi bi-cart-plus"></i>
+                        <span>Bán Hàng POS</span>
+                    </a>
+                }
             }
 
             <!-- 3. QUẢN LÝ SẢN PHẨM -->
