@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using QLCuaHangQuanAo.Models;
@@ -9,6 +10,20 @@ namespace QLCuaHangQuanAo.DAL
     public class NguoiDungDAL
     {
         private readonly QLCuaHangQuanAoDbContext _context;
+        private static readonly Regex VnPhoneRegex = new(@"^0(3|5|7|8|9)\d{8}$", RegexOptions.Compiled);
+
+        public static bool LaSoDienThoaiHopLe(string? sdt)
+        {
+            if (string.IsNullOrWhiteSpace(sdt)) return false;
+            return VnPhoneRegex.IsMatch(sdt.Trim());
+        }
+
+        public async Task<bool> KiemTraTrungSoDienThoaiAsync(string sdt, int? excludeUserId = null)
+        {
+            sdt = sdt.Trim();
+            return await _context.NguoiDungs.AnyAsync(u =>
+                u.SoDienThoai == sdt && (!excludeUserId.HasValue || u.MaNguoiDung != excludeUserId.Value));
+        }
 
         public NguoiDungDAL(QLCuaHangQuanAoDbContext context)
         {
@@ -42,6 +57,13 @@ namespace QLCuaHangQuanAo.DAL
 
         public async Task<bool> ThemAsync(NguoiDung nguoiDung)
         {
+            nguoiDung.TenDangNhap = nguoiDung.TenDangNhap.Trim();
+            if (!string.IsNullOrWhiteSpace(nguoiDung.SoDienThoai))
+            {
+                nguoiDung.SoDienThoai = nguoiDung.SoDienThoai.Trim();
+                if (!LaSoDienThoaiHopLe(nguoiDung.SoDienThoai)) return false;
+                if (await KiemTraTrungSoDienThoaiAsync(nguoiDung.SoDienThoai)) return false;
+            }
             if (await _context.NguoiDungs.AnyAsync(u => u.TenDangNhap == nguoiDung.TenDangNhap))
             {
                 return false;
@@ -55,9 +77,20 @@ namespace QLCuaHangQuanAo.DAL
             var existing = await _context.NguoiDungs.FindAsync(nguoiDung.MaNguoiDung);
             if (existing == null) return false;
 
+            if (!string.IsNullOrWhiteSpace(nguoiDung.SoDienThoai))
+            {
+                string sdt = nguoiDung.SoDienThoai.Trim();
+                if (!LaSoDienThoaiHopLe(sdt)) return false;
+                if (await KiemTraTrungSoDienThoaiAsync(sdt, nguoiDung.MaNguoiDung)) return false;
+                existing.SoDienThoai = sdt;
+            }
+            else
+            {
+                existing.SoDienThoai = nguoiDung.SoDienThoai;
+            }
+
             existing.HoTen = nguoiDung.HoTen;
             existing.Email = nguoiDung.Email;
-            existing.SoDienThoai = nguoiDung.SoDienThoai;
             if (nguoiDung.MaVaiTro > 0)
             {
                 existing.MaVaiTro = nguoiDung.MaVaiTro;
@@ -128,9 +161,19 @@ namespace QLCuaHangQuanAo.DAL
             tenDangNhap = tenDangNhap.Trim();
             soDienThoai = soDienThoai.Trim();
 
+            if (!LaSoDienThoaiHopLe(soDienThoai))
+            {
+                return (false, "Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số di động Việt Nam (đầu số 03, 05, 07, 08, 09).", null);
+            }
+
             if (await _context.NguoiDungs.AnyAsync(u => u.TenDangNhap == tenDangNhap))
             {
                 return (false, "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác!", null);
+            }
+
+            if (await KiemTraTrungSoDienThoaiAsync(soDienThoai))
+            {
+                return (false, $"Số điện thoại {soDienThoai} đã được đăng ký cho tài khoản khác! Vui lòng dùng số điện thoại khác hoặc đăng nhập.", null);
             }
 
             // Đảm bảo có vai trò KhachHang trong CSDL

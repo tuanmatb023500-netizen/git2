@@ -537,9 +537,24 @@ namespace QLCuaHangQuanAo.Web.Controllers
             var user = await _nguoiDungDAL.LayTheoIdAsync(userId);
             if (user == null) return RedirectToAction("Login", "Auth");
 
+            string? sdtTrim = soDienThoai?.Trim();
+            if (!string.IsNullOrWhiteSpace(sdtTrim))
+            {
+                if (!NguoiDungDAL.LaSoDienThoaiHopLe(sdtTrim))
+                {
+                    TempData["Error"] = "Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số di động Việt Nam (VD: 0912345678).";
+                    return RedirectToAction(nameof(HoSo));
+                }
+                if (await _nguoiDungDAL.KiemTraTrungSoDienThoaiAsync(sdtTrim, user.MaNguoiDung))
+                {
+                    TempData["Error"] = $"Số điện thoại {sdtTrim} đã được sử dụng bởi tài khoản khác!";
+                    return RedirectToAction(nameof(HoSo));
+                }
+            }
+
             user.HoTen = hoTen.Trim();
             user.Email = email?.Trim();
-            user.SoDienThoai = soDienThoai?.Trim();
+            user.SoDienThoai = sdtTrim;
             await _nguoiDungDAL.CapNhatAsync(user);
 
             if (user.MaKhachHang.HasValue)
