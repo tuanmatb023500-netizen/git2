@@ -299,7 +299,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Áo Sơ Mi Cuban Shirt Ngắn Tay Đi Biển", 165000m, 299000m, "Cổ pijama phóng khoáng, chất lụa đũi rủ nhẹ không nhăn nhàu."),
                     ("Áo Sơ Mi Nữ Tay Bồng Công Sở Thanh Lịch", 190000m, 355000m, "Tay bồng nhẹ che khuyết điểm bắp tay, tôn nét dịu dàng hiện đại."),
                     ("Áo Sơ Mi Dạ Kẻ Ô Vuông Thu Đông Ấm Áp", 225000m, 439000m, "Chất dạ mềm mịn không xù lông, mặc đơn hoặc khoác ngoài đều đẹp."),
-                    ("Áo Sơ Mi Linen Kem Dáng Rộng Unisex", 205000m, 379000m, "Sợi Linen thân thiện làn da, bảng màu trung tính chuẩn Hàn Quốc.")
+                    ("Áo Sơ Mi Linen Kem Dáng Rộng Unisex", 205000m, 379000m, "Sợi Linen thân thiện làn da, bảng màu trung tính chuẩn Hàn Quốc."),
+                    ("Áo Sơ Mi Nam Oxford Dài Tay Dáng Chuẩn", 200000m, 385000m, "Vải Oxford dệt dày dặn đứng cổ, dễ phối quần kaki hay quần âu."),
+                    ("Áo Sơ Mi Nữ Lụa Satin Cổ V Quyến Rũ", 220000m, 425000m, "Lụa satin óng mượt nhẹ nhàng, tôn dáng thanh thoát khi đi làm."),
+                    ("Áo Sơ Mi Nam Ngắn Tay Kẻ Caro Nhỏ", 170000m, 319000m, "Họa tiết caro nhỏ tinh tế, thoáng mát cho mùa hè năng động."),
+                    ("Áo Sơ Mi Oversize Unisex Túi Hộp Ngực", 195000m, 365000m, "Form rộng streetwear cá tính, hai túi hộp ngực tiện lợi."),
+                    ("Áo Sơ Mi Nữ Voan Tơ Xếp Ly Cổ Bèo", 195000m, 375000m, "Chất voan tơ mềm rủ nhẹ nhàng, phối chân váy công sở cực xinh."),
+                    ("Áo Sơ Mi Nam Flannel Sọc Đỏ Đô Ấm Áp", 215000m, 415000m, "Chất flannel chải bông mịn, thích hợp khoác ngoài áo thun trắng."),
+                    ("Áo Sơ Mi Nam Trắng Trơn Cổ Bẻ Truyền Thống", 180000m, 339000m, "Sơ mi trắng cơ bản chuẩn form công sở, ít nhăn dễ là ủi."),
+                    ("Áo Sơ Mi Nữ Cổ Tàu Tay Lỡ Thanh Nhã", 185000m, 349000m, "Cổ tàu gọn gàng trẻ trung, chất cotton mềm thấm hút tốt."),
+                    ("Áo Sơ Mi Nam Dệt Gân Micro-Twill Cao Cấp", 230000m, 449000m, "Bề mặt dệt chéo tinh xảo sang trọng, giữ màu bền đẹp."),
+                    ("Áo Sơ Mi Unisex Kaki Mỏng Phối Cúc Gỗ", 205000m, 395000m, "Chất kaki mỏng nhẹ đứng dáng, phong cách Nhật Bản tối giản.")
                 },
                 [2] = new[]
                 {
@@ -312,7 +322,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Áo Thun Nữ Baby Tee Ôm Nhẹ Trẻ Trung", 115000m, 215000m, "Form baby tee gọn gàng, phối chân váy xếp ly hoặc quần ống rộng cực xinh."),
                     ("Áo Thun Dài Tay Henley Phối Cúc Cổ", 145000m, 279000m, "Kiểu cổ 3 cúc nam tính khỏe khoắn, giữ ấm nhẹ cho tiết trời thu."),
                     ("Áo Polo Nữ Pique Phối Màu Thanh Lịch", 140000m, 265000m, "Chất cá sấu cotton mịn màng, tôn dáng thể thao năng động."),
-                    ("Áo Thun Supima Cotton Cao Cấp Mềm Mượt", 155000m, 295000m, "Sợi bông Supima dài gấp rưỡi thông thường, bền màu sau 50 lần giặt.")
+                    ("Áo Thun Supima Cotton Cao Cấp Mềm Mượt", 155000m, 295000m, "Sợi bông Supima dài gấp rưỡi thông thường, bền màu sau 50 lần giặt."),
+                    ("Áo Polo Nam Cổ Phối Sọc Thể Thao", 160000m, 309000m, "Bo cổ dệt sọc trẻ trung, vải cá sấu poly-cotton chống nhăn."),
+                    ("Áo Thun Oversize In Chữ Graphic Đường Phố", 140000m, 269000m, "Mực in lụa cao cấp không bong tróc, form rộng cá tính."),
+                    ("Áo Thun Nam Cổ Tim Slimfit Tôn Dáng", 110000m, 199000m, "Cổ tim gọn gàng tôn bờ vai, vải cotton co giãn thoáng mát."),
+                    ("Áo Polo Nam Dài Tay Thu Đông Lịch Sự", 185000m, 359000m, "Phom ôm vừa vặn, mặc đi làm văn phòng hay dạo phố đều chuẩn."),
+                    ("Áo Thun Nữ Cổ Vuông Tay Ngắn Gân Tăm", 125000m, 235000m, "Chất thun gân tăm mềm ôm nhẹ tôn xương quai xanh tinh tế."),
+                    ("Áo Thun Raglan Phối Tay Thể Thao Unisex", 130000m, 249000m, "Thiết kế tay raglan năng động, chất cotton 230gsm dày vừa."),
+                    ("Áo Polo Nam Khóa Kéo Zip Cổ Hiện Đại", 175000m, 339000m, "Thay cúc truyền thống bằng khóa kéo kim loại sắc sảo."),
+                    ("Áo Thun Wash Vintage Bụi Bặm Unisex", 150000m, 289000m, "Hiệu ứng wash bạc nhẹ phong cách retro, chất vải mềm mịn."),
+                    ("Áo Thun Nữ Croptop Dây Rút Eo Năng Động", 120000m, 225000m, "Dễ điều chỉnh độ dài áo, phối quần jogger hoặc jean cạp cao."),
+                    ("Áo Polo Nam Mercerized Cotton Bóng Mịn", 190000m, 369000m, "Sợi cotton xử lý bóng mượt sang trọng, chống xù lông tuyệt đối.")
                 },
                 [3] = new[]
                 {
@@ -325,7 +345,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Quần Short Denim Nam Xắn Gấu Năng Động", 175000m, 319000m, "Chất bò mềm đã xử lý wash êm ái, thích hợp đi chơi du lịch."),
                     ("Quần Jean Đen Tuyền Không Phai Màu", 275000m, 510000m, "Công nghệ nhuộm khóa màu hiện đại, hạn chế bạc màu tối đa khi giặt."),
                     ("Quần Jean Nữ Ôm Dáng Nâng Mông Tinh Tế", 260000m, 479000m, "Đường cắt cúp hậu tôn vòng 3, sợi thun Spandex đàn hồi cao."),
-                    ("Quần Jean Unisex Dáng Thụng Retro 90s", 305000m, 575000m, "Lấy cảm hứng cổ điển thập niên 90, chất vải bền bỉ cá tính.")
+                    ("Quần Jean Unisex Dáng Thụng Retro 90s", 305000m, 575000m, "Lấy cảm hứng cổ điển thập niên 90, chất vải bền bỉ cá tính."),
+                    ("Quần Jean Nam Straight Fit Xanh Cổ Điển", 270000m, 505000m, "Ống suông thẳng chuẩn mực dễ mặc, phù hợp mọi dáng người."),
+                    ("Quần Jean Nữ Ống Loe Hack Chiều Cao", 290000m, 549000m, "Dáng loe nhẹ cổ điển tôn chân dài miên man, denim co giãn êm."),
+                    ("Quần Jean Nam Rách Gối Nhẹ Trẻ Trung", 285000m, 535000m, "Chi tiết mài rách tinh tế không lộ da quá đà, cá tính mạnh mẽ."),
+                    ("Quần Jean Nữ Baggy Cạp Chun Thoải Mái", 255000m, 475000m, "Form baggy rộng đùi che khuyết điểm tốt, mặc đi học rất đẹp."),
+                    ("Quần Jean Nam Slimfit Xám Khói Hiện Đại", 275000m, 519000m, "Tông xám khói thời thượng dễ phối áo thun trắng hoặc áo khoác da."),
+                    ("Quần Short Jean Nữ Lưng Cao Tua Rua Gấu", 165000m, 309000m, "Gấu tua rua trẻ trung năng động, cạp cao tôn eo gọn gàng."),
+                    ("Quần Jean Cargo Túi Hộp Nam Đường Phố", 310000m, 589000m, "Denim phối túi hộp hai bên sườn cực ngầu, đậm chất streetwear."),
+                    ("Quần Jean Nữ Mom Fit Xanh Mid-Wash", 265000m, 495000m, "Dáng mom jean cổ điển thoải mái vòng hông, dễ phối sneaker."),
+                    ("Quần Jean Nam Selvedge Denim Cao Cấp", 340000m, 649000m, "Vải denim biên đỏ dày dặn chuẩn sưu tầm, càng mặc càng lên màu đẹp."),
+                    ("Quần Jean Nữ Trắng Kem Ống Đứng Tối Giản", 270000m, 509000m, "Màu trắng kem dày dặn không lộ nội y, phối đồ công sở cực sang.")
                 },
                 [4] = new[]
                 {
@@ -338,7 +368,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Quần Âu Nam Đen Tuyền Chuẩn Công Sở", 245000m, 459000m, "Phom chuẩn người Việt từ 50kg đến 85kg, đứng dáng lịch thiệp."),
                     ("Quần Short Tây Nữ Xếp Ly Trước Trẻ Trung", 155000m, 289000m, "Dáng chữ A rộng nhẹ ở ống giúp đùi trông thon gọn hơn."),
                     ("Quần Kaki Ống Đứng Nam Không Xù Lông", 225000m, 415000m, "Bề mặt chải kỹ mịn màng, giữ màu bền đẹp qua nhiều năm."),
-                    ("Quần Tây Nam Xanh Than Lịch Lãm Dự Tiệc", 285000m, 535000m, "Tông xanh navy sang trọng dễ kết hợp áo sơ mi trắng và giày tây.")
+                    ("Quần Tây Nam Xanh Than Lịch Lãm Dự Tiệc", 285000m, 535000m, "Tông xanh navy sang trọng dễ kết hợp áo sơ mi trắng và giày tây."),
+                    ("Quần Tây Nam Xếp Ly Đôi Cổ Điển Ý", 280000m, 525000m, "Hai ly trước tinh tế tạo độ rộng thoải mái khi ngồi làm việc."),
+                    ("Quần Kaki Nữ Cạp Cao Ống Rộng Màu Be", 240000m, 449000m, "Chất kaki cotton đứng dáng, tông màu be sáng rất dễ phối đồ."),
+                    ("Quần Tây Nam Cạp Chun Ẩn Linh Hoạt", 250000m, 469000m, "Bề ngoài chuẩn quần âu lịch sự nhưng co giãn eo cực thoải mái."),
+                    ("Quần Kaki Nam Dáng Regular Xám Đậm", 230000m, 429000m, "Ống vừa vặn gọn gàng, chất vải thoáng khí mặc được cả bốn mùa."),
+                    ("Quần Tây Nữ Cropped Trên Mắt Cá Thanh Lịch", 235000m, 439000m, "Chiều dài ngang mắt cá tôn giày cao gót và dáng thanh mảnh."),
+                    ("Quần Short Kaki Nam Trơn Basic Đi Biển", 150000m, 279000m, "Chiều dài trên gối năng động, hai túi sâu tiện đựng ví điện thoại."),
+                    ("Quần Âu Nam Vải Wool Pha Cao Cấp", 315000m, 599000m, "Sợi wool pha mềm mại ít nhăn, giữ form chuẩn cho dịp trang trọng."),
+                    ("Quần Kaki Jogger Nam Bo Gấu Năng Động", 240000m, 455000m, "Kết hợp chất kaki bền bỉ cùng dáng jogger trẻ trung hiện đại."),
+                    ("Quần Tây Nữ Lưng Cao Phối Khuy Kim Loại", 255000m, 485000m, "Điểm nhấn hai khuy vàng tinh tế ở eo, lên dáng cực kỳ sang."),
+                    ("Quần Chinos Nam Màu Nâu Đất Phong Cách", 240000m, 445000m, "Tông nâu trầm ấm áp, phối áo polo trắng hoặc sơ mi kem rất hợp.")
                 },
                 [5] = new[]
                 {
@@ -351,7 +391,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Đầm Hai Dây Dáng Dài Kèm Áo Khoác Mỏng", 275000m, 520000m, "Set đầm tiện dụng mặc được nhiều kiểu từ dạo phố đến đi cà phê."),
                     ("Đầm Công Sở Cổ Vest Phối Đai Eo Cao Cấp", 295000m, 565000m, "Cổ vest chỉn chu chuyên nghiệp dành cho nữ văn phòng hiện đại."),
                     ("Chân Váy Suông Dài Công Sở Không Nhăn", 215000m, 399000m, "Đường xẻ sau tinh tế giúp bước đi duyên dáng và thoải mái."),
-                    ("Đầm Hoa Nhí Cổ Vuông Tay Phồng Ngọt Ngào", 240000m, 459000m, "Tông màu trang nhã tôn da sáng, phom chuẩn từng đường kim mũi chỉ.")
+                    ("Đầm Hoa Nhí Cổ Vuông Tay Phồng Ngọt Ngào", 240000m, 459000m, "Tông màu trang nhã tôn da sáng, phom chuẩn từng đường kim mũi chỉ."),
+                    ("Đầm Sơ Mi Dáng Suông Kèm Dây Thắt Eo", 250000m, 485000m, "Thiết kế cổ sơ mi thanh lịch, dễ mặc đi làm hoặc dạo phố cuối tuần."),
+                    ("Chân Váy Tennis Xếp Ly Ngắn Trẻ Trung", 155000m, 295000m, "Ly váy sắc nét có quần bảo hộ bên trong, cực hack tuổi."),
+                    ("Đầm Lụa Satin Cổ Đổ Dự Tiệc Quyến Rũ", 320000m, 640000m, "Bề mặt lụa bóng nhẹ sang trọng, tôn bờ vai mềm mại."),
+                    ("Đầm Len Ôm Body Cổ Lọ Thu Đông Ấm Áp", 265000m, 515000m, "Len dệt mịn co giãn tốt ôm dáng nhưng không gây khó chịu."),
+                    ("Chân Váy Jean Dài Xẻ Trước Cá Tính", 225000m, 429000m, "Chất denim đứng form, đường xẻ trước trẻ trung năng động."),
+                    ("Đầm Babydoll Dáng Rộng Cotton Mát Lạnh", 210000m, 399000m, "Phom rộng thoải mái đáng yêu, che khuyết điểm vòng eo cực tốt."),
+                    ("Đầm Peplum Công Sở Tôn Eo Thon Gọn", 290000m, 559000m, "Phần bèo peplum tinh tế tạo đường cong mềm mại và chuyên nghiệp."),
+                    ("Chân Váy Bút Chì Công Sở Co Giãn 4 Chiều", 185000m, 355000m, "Ôm gọn tôn dáng văn phòng, khóa kéo giọt lệ ẩn phía sau."),
+                    ("Đầm Trễ Vai Dáng Xòe Dự Tiệc Nhẹ Nhàng", 285000m, 549000m, "Khoe khéo bờ vai thanh mảnh, chất vải tơ xốp nhẹ nhàng."),
+                    ("Đầm Dạ Tweed Không Tay Phối Áo Sơ Mi", 335000m, 659000m, "Phong cách tiểu thư hiện đại, thích hợp tiết trời se lạnh.")
                 },
                 [6] = new[]
                 {
@@ -364,7 +414,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Áo Phao Cổ Cao Chần Bông Siêu Ấm", 390000m, 760000m, "Bông tấm giữ nhiệt vượt trội không bị dồn bông khi giặt máy."),
                     ("Áo Khoác Dạ Tweed Nữ Viền Chỉ Sang Trọng", 440000m, 860000m, "Thiết kế tiểu thư đài các phù hợp diện Tết và sự kiện trang trọng."),
                     ("Áo Khoác Thể Thao Co Giãn Chạy Bộ", 225000m, 419000m, "Vải dệt thoáng khí vùng lưng, khóa kéo phản quang an toàn buổi tối."),
-                    ("Áo Khoác Nỉ Khóa Kéo Cổ Đứng Tối Giản", 215000m, 399000m, "Không mũ gọn gàng lịch sự, dễ mặc đi học và đi làm hàng ngày.")
+                    ("Áo Khoác Nỉ Khóa Kéo Cổ Đứng Tối Giản", 215000m, 399000m, "Không mũ gọn gàng lịch sự, dễ mặc đi học và đi làm hàng ngày."),
+                    ("Áo Blazer Nam 1 Hàng Khuy Dáng Hàn Quốc", 395000m, 780000m, "Vai độn nhẹ tự nhiên, dễ phối áo thun cổ tròn hoặc sơ mi."),
+                    ("Áo Khoác Bomber Nam Vải Dù Hai Lớp", 285000m, 545000m, "Bo tay bo gấu chắc chắn, túi khóa kéo cánh tay đậm chất phi công."),
+                    ("Áo Khoác Trench Coat Dáng Dài Thanh Lịch", 460000m, 899000m, "Kèm đai thắt eo chuẩn phong cách châu Âu, chống gió hiệu quả."),
+                    ("Áo Khoác Da PU Biker Nam Cá Tính", 410000m, 799000m, "Bề mặt da mềm chống nổ, khóa kéo kim loại bạc sắc nét."),
+                    ("Áo Khoác Kaki Harrington Cổ Điển Nam", 310000m, 599000m, "Cổ bẻ cài khuy đặc trưng, lớp lót caro bên trong cực tinh tế."),
+                    ("Áo Hoodie Zip Unisex Form Rộng Dày Dặn", 235000m, 449000m, "Khóa kéo mượt 2 chiều, nỉ bông mềm giữ ấm tốt mùa lạnh."),
+                    ("Áo Khoác Jean Nam Form Rộng Wash Bụi", 320000m, 619000m, "Denim 13oz dày dặn cứng cáp, túi ngực nắp gập nam tính."),
+                    ("Áo Khoác Dạ Dáng Ngắn Nữ Cổ Ve Rộng", 380000m, 749000m, "Dạ ép mịn không xù lông, giữ ấm tốt mà vẫn gọn nhẹ."),
+                    ("Áo Khoác Chống Nắng Thông Hơi Unisex", 185000m, 349000m, "Chỉ số UPF50+, lỗ thoáng khí dưới cánh tay mát mẻ ngày hè."),
+                    ("Áo Khoác Lông Cừu Nhân Tạo Siêu Mềm", 330000m, 639000m, "Cảm giác bông xốp ấm áp, cổ trụ chắn gió cực tốt.")
                 },
                 [7] = new[]
                 {
@@ -377,7 +437,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Áo Len Nữ Dáng Thụng Phối Màu Pastel", 235000m, 449000m, "Màu sắc nhẹ nhàng tôn da, che dáng tốt và giữ ấm hiệu quả."),
                     ("Áo Gile Nữ Cổ Tim Viền Màu Học Đường", 170000m, 325000m, "Trẻ trung năng động khi diện cùng chân váy xếp ly hoặc quần jean."),
                     ("Áo Khoác Cardigan Nam Dệt Dày Lịch Lãm", 265000m, 499000m, "Thay thế áo khoác nhẹ nơi công sở, đứng dáng và ấm áp."),
-                    ("Áo Len Dệt Kim Mỏng Tay Dài Co Giãn", 205000m, 389000m, "Mềm nhẹ ôm vừa vặn cơ thể, không bai nhão sau thời gian dài sử dụng.")
+                    ("Áo Len Dệt Kim Mỏng Tay Dài Co Giãn", 205000m, 389000m, "Mềm nhẹ ôm vừa vặn cơ thể, không bai nhão sau thời gian dài sử dụng."),
+                    ("Áo Len Vặn Thừng Cổ Tròn Cổ Điển", 255000m, 489000m, "Họa tiết vặn thừng nổi khối sang trọng, len dày ấm áp."),
+                    ("Áo Cardigan Nữ Cúc Ngọc Trai Dáng Ngắn", 215000m, 409000m, "Nữ tính dịu dàng, dễ khoác ngoài đầm hai dây hoặc áo thun."),
+                    ("Áo Len Nam Cổ Tim Cashmere Pha Mềm Mại", 285000m, 549000m, "Mặc ngoài sơ mi công sở cực lịch sự, không gây ngứa da."),
+                    ("Áo Len Oversize Unisex Phối Sọc Tay", 240000m, 459000m, "Form rộng thoải mái chuẩn streetwear mùa lạnh."),
+                    ("Áo Len Nữ Cổ Vuông Tay Bồng Nhẹ Nhàng", 220000m, 419000m, "Thiết kế cổ vuông tôn dáng, len dệt mịn không bai xù."),
+                    ("Áo Gile Len Nam Họa Tiết Quả Trám Retro", 195000m, 369000m, "Họa tiết Argyle cổ điển phong cách Anh Quốc lịch lãm."),
+                    ("Áo Cardigan Len Dáng Dài Kèm Túi Sườn", 260000m, 495000m, "Che nắng gió nhẹ nhàng, tạo cảm giác thướt tha thanh lịch."),
+                    ("Áo Len Cổ Lọ Dày Nam Giữ Nhiệt Tối Đa", 250000m, 479000m, "Cổ gập đôi dày dặn, bảo vệ cổ ấm áp trong ngày đại hàn."),
+                    ("Áo Len Nữ Trễ Vai Dệt Gân Gợi Cảm", 210000m, 399000m, "Gân len co giãn mềm mại, lên dáng mềm dịu đầy cuốn hút."),
+                    ("Áo Len Polo Dệt Lưới Mỏng Nam Dạo Phố", 230000m, 439000m, "Phong cách Old Money thời thượng, thoáng khí mặc được mùa thu.")
                 },
                 [8] = new[]
                 {
@@ -390,7 +460,17 @@ namespace QLCuaHangQuanAo.DAL
                     ("Quần Nỉ Jogger Phối Khóa Kéo Gấu Nam", 205000m, 389000m, "Điểm nhấn khóa kéo cổ chân thời thượng, co giãn linh hoạt khi vận động."),
                     ("Quần Nỉ Lót Lông Cừu Thu Đông Siêu Ấm", 230000m, 439000m, "Lớp lót lông mịn giữ nhiệt vượt trội cho những ngày gió lạnh."),
                     ("Quần Nỉ Short Nam Dây Rút Mặc Nhà & Chạy Bộ", 135000m, 259000m, "Chiều dài trên gối thoáng mát, thấm hút mồ hôi nhanh chóng."),
-                    ("Quần Nỉ Unisex Wash Retro Đường Phố", 210000m, 399000m, "Hiệu ứng wash màu cổ điển cá tính, chất cotton nỉ cao cấp bền màu.")
+                    ("Quần Nỉ Unisex Wash Retro Đường Phố", 210000m, 399000m, "Hiệu ứng wash màu cổ điển cá tính, chất cotton nỉ cao cấp bền màu."),
+                    ("Quần Nỉ Jogger Nữ Bo Chun Gọn Dáng", 180000m, 339000m, "Ôm nhẹ cổ chân tôn giày thể thao, chất nỉ mềm nhẹ."),
+                    ("Quần Nỉ Nam Xếp Ly Giữa Ống Lịch Sự", 200000m, 379000m, "Đường gân nổi dọc ống quần giúp dáng thẳng và chỉn chu hơn."),
+                    ("Quần Nỉ Ống Loe Nhẹ Nữ Phong Cách Y2K", 195000m, 369000m, "Dáng loe nhẹ tôn chân dài, cạp chun mềm không hằn bụng."),
+                    ("Quần Nỉ Nam Phối Viền Phản Quang Chạy Bộ", 190000m, 359000m, "Chi tiết phản quang an toàn khi tập thể dục buổi tối."),
+                    ("Quần Nỉ Baggy Unisex Nỉ Chân Cua 350gsm", 220000m, 419000m, "Vải dày nặng tay chuẩn form streetwear, không bai gối."),
+                    ("Quần Nỉ Short Nữ Cạp Cao Năng Động", 130000m, 249000m, "Thoải mái vận động, dễ phối áo croptop hoặc áo thun oversize."),
+                    ("Quần Nỉ Nam Túi Khóa Kéo Chống Rơi Đồ", 195000m, 369000m, "Hai túi khóa kéo kín đáo bảo vệ ví và điện thoại khi di chuyển."),
+                    ("Quần Nỉ Unisex Phối Line Trắng Cổ Điển", 185000m, 349000m, "Đường kẻ trắng nổi bật dọc hông, phong cách thể thao retro."),
+                    ("Quần Nỉ Nữ Dáng Suông Rút Dây Gấu 2 Kiểu", 205000m, 389000m, "Có dây rút ở gấu tùy biến mặc ống suông hoặc bo jogger cực tiện."),
+                    ("Quần Nỉ Nam Cạp Bản To Giữ Phom Bền Đẹp", 195000m, 375000m, "Lưng chun bản lớn chắc chắn không xoắn chun sau nhiều lần giặt.")
                 }
             };
 
@@ -578,13 +658,14 @@ namespace QLCuaHangQuanAo.DAL
             var allProducts = await context.SanPhams.OrderBy(s => s.MaSanPham).ToListAsync();
             bool anyImageUpdated = false;
             var catItemCounter = new Dictionary<int, int>();
+            var usedProductNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var sp in allProducts)
             {
                 int idxInCat = catItemCounter.TryGetValue(sp.MaDanhMuc, out int cnt) ? cnt : 0;
                 catItemCounter[sp.MaDanhMuc] = idxInCat + 1;
 
-                // Kiểm tra & sửa nếu tên sản phẩm bị lệch danh mục (VD: Đầm nhưng tên là Quần, hoặc Áo ở Quần Nỉ)
+                // Kiểm tra & sửa nếu tên sản phẩm bị lệch danh mục HOẶC bị trùng tên với sản phẩm khác
                 bool nameMismatch = sp.MaDanhMuc switch
                 {
                     1 => !sp.TenSanPham.Contains("Sơ Mi", StringComparison.OrdinalIgnoreCase) && !sp.TenSanPham.Contains("Áo", StringComparison.OrdinalIgnoreCase),
@@ -598,12 +679,28 @@ namespace QLCuaHangQuanAo.DAL
                     _ => false
                 };
 
-                if (nameMismatch && catalogTemplates.TryGetValue(sp.MaDanhMuc, out var catTpls) && catTpls.Length > 0)
+                bool isDuplicateName = !usedProductNames.Add(sp.TenSanPham.Trim());
+                if ((nameMismatch || isDuplicateName) && catalogTemplates.TryGetValue(sp.MaDanhMuc, out var catTpls) && catTpls.Length > 0)
                 {
-                    var tpl = catTpls[idxInCat % catTpls.Length];
-                    sp.TenSanPham = tpl.Name;
-                    sp.MoTa = tpl.MoTa;
-                    anyImageUpdated = true;
+                    var unusedTpl = catTpls.FirstOrDefault(t => !usedProductNames.Contains(t.Name));
+                    if (!string.IsNullOrEmpty(unusedTpl.Name))
+                    {
+                        sp.TenSanPham = unusedTpl.Name;
+                        sp.GiaNhap = unusedTpl.GiaNhap;
+                        sp.GiaBan = unusedTpl.GiaBan;
+                        sp.MoTa = unusedTpl.MoTa;
+                        usedProductNames.Add(sp.TenSanPham);
+                        anyImageUpdated = true;
+                    }
+                    else
+                    {
+                        var tpl = catTpls[idxInCat % catTpls.Length];
+                        string uniqueName = $"{tpl.Name} ({sp.MaSPCode})";
+                        sp.TenSanPham = uniqueName;
+                        sp.MoTa = tpl.MoTa;
+                        usedProductNames.Add(uniqueName);
+                        anyImageUpdated = true;
+                    }
                 }
 
                 var pool = verifiedModelPhotos.TryGetValue(sp.MaDanhMuc, out var p) ? p : verifiedModelPhotos[1];

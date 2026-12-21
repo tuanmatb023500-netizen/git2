@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Caching.Memory;
 using QLCuaHangQuanAo.DAL;
 using QLCuaHangQuanAo.Models;
 
@@ -20,12 +21,20 @@ namespace QLCuaHangQuanAo.Web.Controllers
         private readonly SanPhamDAL _sanPhamDAL;
         private readonly DanhMucDAL _danhMucDAL;
         private readonly IWebHostEnvironment _env;
+        private readonly IMemoryCache _cache;
 
-        public SanPhamController(SanPhamDAL sanPhamDAL, DanhMucDAL danhMucDAL, IWebHostEnvironment env)
+        public SanPhamController(SanPhamDAL sanPhamDAL, DanhMucDAL danhMucDAL, IWebHostEnvironment env, IMemoryCache cache)
         {
             _sanPhamDAL = sanPhamDAL;
             _danhMucDAL = danhMucDAL;
             _env = env;
+            _cache = cache;
+        }
+
+        private void ClearProductCache()
+        {
+            _cache.Remove("SHOPVIET_ALL_ACTIVE_PRODUCTS");
+            _cache.Remove("SHOPVIET_DASHBOARD_STATS");
         }
 
         public async Task<IActionResult> Index(string? tuKhoa, int? maDanhMuc, int? maThuongHieu)
@@ -97,6 +106,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 var success = await _sanPhamDAL.ThemSanPhamAsync(sp, bienTheList);
                 if (success)
                 {
+                    ClearProductCache();
                     TempData["Success"] = "Thêm sản phẩm quần áo mới thành công cùng các biến thể!";
                     return RedirectToAction(nameof(Index));
                 }
@@ -153,6 +163,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
                 var success = await _sanPhamDAL.CapNhatSanPhamAsync(sp);
                 if (success)
                 {
+                    ClearProductCache();
                     TempData["Success"] = "Cập nhật thông tin sản phẩm thành công!";
                     return RedirectToAction(nameof(Index));
                 }
@@ -171,6 +182,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             var (success, softDeleted) = await _sanPhamDAL.XoaHoacNgungBanAsync(id);
             if (success)
             {
+                ClearProductCache();
                 TempData["Success"] = softDeleted
                     ? "Đã xóa sản phẩm khỏi danh sách bán hàng (lịch sử hóa đơn cũ vẫn được bảo toàn)!"
                     : "Xóa sản phẩm thành công!";
@@ -191,6 +203,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             if (ModelState.IsValid)
             {
                 await _sanPhamDAL.ThemBienTheAsync(bt);
+                ClearProductCache();
                 TempData["Success"] = "Thêm biến thể kích thước / màu sắc mới thành công!";
             }
             return RedirectToAction(nameof(ChiTiet), new { id = bt.MaSanPham });
@@ -202,6 +215,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
         public async Task<IActionResult> CapNhatBienThe(BienTheSanPham bt)
         {
             await _sanPhamDAL.CapNhatBienTheAsync(bt);
+            ClearProductCache();
             TempData["Success"] = "Đã cập nhật biến thể và số lượng tồn kho thành công!";
             return RedirectToAction(nameof(ChiTiet), new { id = bt.MaSanPham });
         }
@@ -214,6 +228,7 @@ namespace QLCuaHangQuanAo.Web.Controllers
             var success = await _sanPhamDAL.XoaBienTheAsync(maBienThe);
             if (success)
             {
+                ClearProductCache();
                 TempData["Success"] = "Xóa biến thể thành công!";
             }
             else
