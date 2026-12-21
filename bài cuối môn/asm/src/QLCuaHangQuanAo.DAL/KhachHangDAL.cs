@@ -44,6 +44,12 @@ namespace QLCuaHangQuanAo.DAL
             return await _context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == sdt);
         }
 
+        public async Task<KhachHang?> LayTheoEmailAsync(string email)
+        {
+            string normalized = email.Trim().ToLower();
+            return await _context.KhachHangs.FirstOrDefaultAsync(k => k.Email != null && k.Email.ToLower() == normalized);
+        }
+
         public async Task<KhachHang> ThemHoacLayKhachHangAsync(string hoTen, string soDienThoai)
         {
             var kh = await LayTheoSoDienThoaiAsync(soDienThoai);
@@ -86,6 +92,18 @@ namespace QLCuaHangQuanAo.DAL
             if (kh.DiemTichLuy >= 0)
             {
                 existing.DiemTichLuy = kh.DiemTichLuy;
+            }
+
+            // Đồng bộ tên, SĐT & Email sang tài khoản NguoiDung liên kết (nếu có)
+            var linkedUser = await _context.NguoiDungs.FirstOrDefaultAsync(u => u.MaKhachHang == existing.MaKhachHang);
+            if (linkedUser != null)
+            {
+                linkedUser.HoTen = existing.HoTen;
+                linkedUser.SoDienThoai = existing.SoDienThoai;
+                if (!string.IsNullOrWhiteSpace(existing.Email))
+                {
+                    linkedUser.Email = existing.Email;
+                }
             }
 
             await _context.SaveChangesAsync();
