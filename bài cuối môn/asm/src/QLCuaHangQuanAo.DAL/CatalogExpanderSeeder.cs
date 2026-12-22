@@ -233,7 +233,7 @@ namespace QLCuaHangQuanAo.DAL
                 await context.SaveChangesAsync();
             }
 
-            var categories = await context.DanhMucs.OrderBy(c => c.MaDanhMuc).ToListAsync();
+            var categories = await context.DanhMucs.Where(c => c.TrangThai).OrderBy(c => c.MaDanhMuc).ToListAsync();
             var brands = await context.ThuongHieus.OrderBy(b => b.MaThuongHieu).ToListAsync();
             if (!categories.Any() || !brands.Any()) return;
 

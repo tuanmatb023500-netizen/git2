@@ -20,6 +20,7 @@ namespace QLCuaHangQuanAo.DAL
         {
             return await _context.DanhMucs
                 .Include(d => d.SanPhams)
+                .Where(d => d.TrangThai)
                 .OrderBy(d => d.TenDanhMuc)
                 .ToListAsync();
         }
@@ -43,10 +44,34 @@ namespace QLCuaHangQuanAo.DAL
 
         public async Task<bool> XoaDanhMucAsync(int id)
         {
-            var dm = await _context.DanhMucs.FindAsync(id);
+            var dm = await _context.DanhMucs
+                .Include(d => d.SanPhams)
+                .FirstOrDefaultAsync(d => d.MaDanhMuc == id);
             if (dm == null) return false;
-            _context.DanhMucs.Remove(dm);
-            return await _context.SaveChangesAsync() > 0;
+
+            if (dm.SanPhams != null && dm.SanPhams.Any())
+            {
+                // Xóa mềm danh mục + ngừng bán các SP thuộc danh mục để không lỗi khóa ngoại SQL
+                dm.TrangThai = false;
+                foreach (var sp in dm.SanPhams)
+                {
+                    sp.TrangThai = false;
+                }
+                await _context.SaveChangesAsync();
+                return true;
+            }
+
+            try
+            {
+                _context.DanhMucs.Remove(dm);
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch
+            {
+                dm.TrangThai = false;
+                await _context.SaveChangesAsync();
+                return true;
+            }
         }
 
         // ================= THƯƠNG HIỆU =================
@@ -77,10 +102,18 @@ namespace QLCuaHangQuanAo.DAL
 
         public async Task<bool> XoaThuongHieuAsync(int id)
         {
-            var th = await _context.ThuongHieus.FindAsync(id);
+            var th = await _context.ThuongHieus.Include(t => t.SanPhams).FirstOrDefaultAsync(t => t.MaThuongHieu == id);
             if (th == null) return false;
-            _context.ThuongHieus.Remove(th);
-            return await _context.SaveChangesAsync() > 0;
+            if (th.SanPhams != null && th.SanPhams.Any()) return false;
+            try
+            {
+                _context.ThuongHieus.Remove(th);
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

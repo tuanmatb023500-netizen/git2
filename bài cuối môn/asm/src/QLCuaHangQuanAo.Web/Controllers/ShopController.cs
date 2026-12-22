@@ -382,7 +382,13 @@ namespace QLCuaHangQuanAo.Web.Controllers
             if (trang > totalPages) trang = totalPages;
             var pagedSanPham = dsSanPham.Skip((trang - 1) * pageSize).Take(pageSize).ToList();
 
-            ViewBag.DanhMucs = await LayDanhMucsCachedAsync();
+            // Chỉ hiển thị trên Trang chủ những danh mục đang hoạt động và có ít nhất 1 sản phẩm đang bán
+            var allDanhMucs = await LayDanhMucsCachedAsync();
+            var activeDanhMucs = allDanhMucs
+                .Where(d => d.TrangThai && catImages.ContainsKey(d.MaDanhMuc))
+                .ToList();
+
+            ViewBag.DanhMucs = activeDanhMucs;
             ViewBag.ThuongHieus = await LayThuongHieusCachedAsync();
             ViewBag.CatImages = catImages;
             ViewBag.BrandImages = brandImages;
