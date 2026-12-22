@@ -216,7 +216,7 @@
                 <div class="d-flex justify-content-between align-items-center my-2">
                     <span class="text-muted small">Chiết khấu / Giảm giá:</span>
                     <div class="input-group input-group-sm" style="max-width: 160px;">
-                        <input type="number" id="txtDiscount" value="0" min="0" step="10000" class="form-control text-end fw-bold text-danger" onchange="calculateFinalTotal()" />
+                        <input type="text" inputmode="numeric" id="txtDiscount" value="0" class="form-control text-end fw-bold text-danger" oninput="formatMoneyInput(this); calculateFinalTotal();" />
                         <span class="input-group-text bg-light small">đ</span>
                     </div>
                 </div>
@@ -250,7 +250,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-secondary fw-semibold">Tiền khách đưa:</span>
                         <div class="input-group input-group-sm" style="max-width: 155px;">
-                            <input type="number" id="txtCashGiven" value="0" min="0" step="10000" class="form-control text-end fw-bold text-primary" oninput="calculateChange()" />
+                            <input type="text" inputmode="numeric" id="txtCashGiven" value="0" class="form-control text-end fw-bold text-primary" oninput="formatMoneyInput(this); calculateChange();" />
                             <span class="input-group-text bg-white small">đ</span>
                         </div>
                     </div>
@@ -382,8 +382,20 @@
             });
     }
 
+    function parseVnd(val) {
+        const digits = String(val ?? "").replace(/[^\d]/g, "");
+        return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatMoneyInput(el) {
+        if (!el) return;
+        const num = parseVnd(el.value);
+        el.value = num > 0 ? num.toLocaleString('vi-VN') : "0";
+    }
+
     function applyQuickDiscount(amount) {
-        document.getElementById("txtDiscount").value = amount;
+        const el = document.getElementById("txtDiscount");
+        el.value = amount > 0 ? amount.toLocaleString('vi-VN') : "0";
         calculateFinalTotal();
     }
 
@@ -464,7 +476,7 @@
     }
 
     function calculateFinalTotal() {
-        const discountInput = parseFloat(document.getElementById("txtDiscount").value) || 0;
+        const discountInput = parseVnd(document.getElementById("txtDiscount").value);
         let finalTotal = subTotalAmount - discountInput;
         if (finalTotal < 0) finalTotal = 0;
         currentFinalTotal = finalTotal;
@@ -474,20 +486,34 @@
     }
 
     function setExactCash() {
-        document.getElementById("txtCashGiven").value = currentFinalTotal;
+        const el = document.getElementById("txtCashGiven");
+        el.value = currentFinalTotal > 0 ? currentFinalTotal.toLocaleString('vi-VN') : "0";
         calculateChange();
     }
 
     function setCashPreset(amount) {
-        document.getElementById("txtCashGiven").value = amount;
+        const el = document.getElementById("txtCashGiven");
+        el.value = amount > 0 ? amount.toLocaleString('vi-VN') : "0";
         calculateChange();
     }
 
     function calculateChange() {
-        const given = parseFloat(document.getElementById("txtCashGiven")?.value) || 0;
-        const change = Math.max(0, given - currentFinalTotal);
+        const given = parseVnd(document.getElementById("txtCashGiven")?.value);
         const lbl = document.getElementById("lblCashChange");
-        if (lbl) lbl.innerText = change.toLocaleString('vi-VN') + " đ";
+        if (!lbl) return;
+        if (currentFinalTotal <= 0 || given === 0) {
+            lbl.className = "fw-bold text-success fs-6";
+            lbl.innerText = "0 đ";
+            return;
+        }
+        const diff = given - currentFinalTotal;
+        if (diff < 0) {
+            lbl.className = "fw-bold text-danger fs-6";
+            lbl.innerText = "Thiếu " + Math.abs(diff).toLocaleString('vi-VN') + " đ";
+        } else {
+            lbl.className = "fw-bold text-success fs-6";
+            lbl.innerText = diff.toLocaleString('vi-VN') + " đ";
+        }
     }
 
     function togglePaymentMode() {
@@ -512,7 +538,7 @@
             return;
         }
 
-        const discount = parseFloat(document.getElementById("txtDiscount").value) || 0;
+        const discount = parseVnd(document.getElementById("txtDiscount").value);
         const customerId = document.getElementById("selectKhachHang").value;
         const newName = document.getElementById("newCustomerName").value;
         const newPhone = document.getElementById("newCustomerPhone").value;
